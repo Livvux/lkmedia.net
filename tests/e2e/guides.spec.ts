@@ -31,3 +31,10 @@ test('unknown guide URLs stay 404 instead of redirecting', async ({ request }) =
     expect(response.status(), path).toBe(404);
   }
 });
+
+test('migration guides show the logo row with accessible names', async ({ page }) => {
+  await page.goto('/anleitungen/wordpress-zu-astro');
+  await expect(page.getByRole('img', { name: 'WordPress → Astro' })).toBeVisible();
+  await page.goto('/en/guides/astro-or-nextjs');
+  await expect(page.getByRole('img', { name: 'Astro / Next.js' })).toBeVisible();
+});
