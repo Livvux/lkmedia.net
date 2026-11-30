@@ -72,7 +72,7 @@ test('the featured project follows the scroll position and rests with reduced mo
   const image = page.locator('#arbeit img');
   const scale = () => image.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
   const start = await scale();
-  await page.evaluate(() => scrollBy({ top: 300, behavior: 'instant' }));
+  await image.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(scale).toBeLessThan(start);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(scale).toBeCloseTo(start, 3);
