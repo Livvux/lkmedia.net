@@ -1,20 +1,19 @@
 ---
-// Abschnittskopf der Startseite: Mono-Label, zweistufige Überschrift, optional Text und Link.
+// Abschnittskopf der Startseite: zweistufige Überschrift, optional Text und Link.
+import Arrow from '../Arrow.astro';
 interface Props {
   id: string;
-  label: string;
   title: string;
   quiet?: string;
   sub?: string;
   link?: { label: string; href: string; hreflang?: string };
 }
-const { id, label, title, quiet, sub, link } = Astro.props;
+const { id, title, quiet, sub, link } = Astro.props;
 ---
 <div class="head" data-reveal>
-  <p class="label">{label}</p>
   <h2 id={id} class="section-title">{title}{quiet && <> <span class="quiet">{quiet}</span></>}</h2>
   {sub && <p class="sub">{sub}</p>}
-  {link && <a class="mono-link more" href={link.href} hreflang={link.hreflang}>{link.label} <span aria-hidden="true">→</span></a>}
+  {link && <a class="mono-link more" href={link.href} hreflang={link.hreflang}>{link.label}<Arrow dir="right" /></a>}
 </div>
 
 <style>
@@ -24,8 +23,7 @@ const { id, label, title, quiet, sub, link } = Astro.props;
     align-items: end;
     gap: 20px 48px;
   }
-  .label { grid-column: 1 / -1; }
-  h2 { max-width: 20ch; }
+  h2 { max-width: 18ch; }
   .sub {
     grid-column: 1;
     max-width: 56ch;
@@ -35,12 +33,11 @@ const { id, label, title, quiet, sub, link } = Astro.props;
   }
   .more {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1;
     min-height: 44px;
     white-space: nowrap;
   }
-  .more span { transition: transform 150ms var(--ease-out); }
-  .more:hover span { transform: translateX(3px); }
+  .more:hover :global(.arrow-icon) { transform: translateX(3px); }
   @media (max-width: 760px) {
     .head { grid-template-columns: 1fr; }
     .more { grid-column: 1; grid-row: auto; }

@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import type { HomeContent } from '../../lib/home-content';
 import { routeFor } from '../../lib/i18n';
 import SectionHead from './SectionHead.astro';
+import Arrow from '../Arrow.astro';
 interface Props { proof: HomeContent['proof'] }
 const { proof } = Astro.props;
 
@@ -20,7 +21,7 @@ const hreflang = proof.langNote ? 'de' : undefined;
 ---
 <section id="arbeiten" class="work paper" aria-labelledby="work-title">
   <div class="wrap">
-    <SectionHead id="work-title" label={proof.label} title={proof.title} quiet={proof.quiet} link={{ ...proof.all, hreflang }} />
+    <SectionHead id="work-title" title={proof.title} quiet={proof.quiet} link={{ ...proof.all, hreflang }} />
     <ul class="grid">
       {featured.map((shot, i) => (
         <li class="cell big" data-reveal style={`--d:${(i % 3) * 60}ms`}>
@@ -30,7 +31,7 @@ const hreflang = proof.langNote ? 'de' : undefined;
             </span>
             <span class="meta">
               <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
-              <span class="arrow" aria-hidden="true">↗</span>
+              <span class="arrow"><Arrow /></span>
             </span>
             <span class="scope">{shot.scope}</span>
           </a>
@@ -46,35 +47,33 @@ const hreflang = proof.langNote ? 'de' : undefined;
       ))}
     </ul>
     <details class="archive">
-      <summary>{proof.langNote ? 'More projects' : 'Weitere Projekte'} ({more.length})</summary>
-      <ul>{more.map((shot) => <li><a href={`/cases/${shot.slug}`} hreflang={hreflang}><strong>{shot.client}</strong><span>{shot.scope} {proof.langNote}</span><b aria-hidden="true">↗</b></a></li>)}</ul>
+      <summary>{proof.langNote ? 'More projects' : 'Weitere Projekte'} ({more.length})<svg class="plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></summary>
+      <ul>{more.map((shot) => <li><a href={`/cases/${shot.slug}`} hreflang={hreflang}><strong>{shot.client}</strong><span>{shot.scope} {proof.langNote}</span><b><Arrow /></b></a></li>)}</ul>
     </details>
   </div>
 </section>
 
 <style>
-  .archive { margin-top:32px; border-block:1px solid var(--border-strong); }
-  summary { width:100%; padding-block:16px; cursor:pointer; font-weight:550; }
-  .archive a { display:grid; grid-template-columns:1fr 2fr auto; gap:12px; align-items:baseline; padding-block:12px; border-top:1px solid var(--border); }
-  .archive a:hover strong { text-decoration:underline; }
-  .archive a span { color:var(--fg-muted); }
-  @media(max-width:600px) { .archive a { grid-template-columns:1fr auto; } .archive a span { grid-column:1; } .archive a b { grid-column:2; grid-row:1 / 3; } }
-  .work { background:var(--bg); padding-block:var(--section-space); }
+  .work { padding-block: var(--section-space); }
   .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 64px 28px;
-    margin-top: clamp(48px, 6vw, 72px);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 64px clamp(24px, 4vw, 64px);
+    margin-top: clamp(48px, 6vw, 88px);
   }
-  .tile { display: grid; gap: 6px; }
+  .big:nth-child(2) { margin-top: clamp(0px, 9vw, 152px); }
+  .tile { display: grid; gap: 8px; }
   .frame {
     display: block;
     overflow: hidden;
     aspect-ratio: 16 / 10;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     border: 1px solid var(--border);
+    border-radius: 4px;
     background: var(--bg-elev);
-    transition: border-color 150ms ease-out;
+    box-shadow: 0 1px 2px #0c0d0e0f, 0 18px 40px -24px #0c0d0e40;
+    transition: box-shadow 300ms var(--ease-out);
   }
   .frame img {
     display: block;
@@ -82,41 +81,48 @@ const hreflang = proof.langNote ? 'de' : undefined;
     height: 100%;
     object-fit: cover;
     object-position: top center;
-    transition: transform 400ms var(--ease-out);
+    transition: transform 600ms var(--ease-out);
   }
   .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .client { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
-  .big .client { font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.035em; }
+  .client { font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
   .lang-note { color: var(--fg-dim); font-size: 13px; font-weight: 400; letter-spacing: 0; }
-  .arrow { color: var(--fg-dim); transition: transform 150ms var(--ease-out), color 150ms ease-out; }
+  .arrow { color: var(--fg-dim); transition: color 150ms ease-out; }
+  .arrow :global(.arrow-icon) { width: 20px; height: 20px; }
   .scope { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; }
-  .story {
-    display: grid;
-    margin-top: 16px;
-    border-top: 1px solid var(--border);
-  }
+  .story { display: grid; margin-top: 20px; border-top: 1px solid var(--border-strong); }
   .story div {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: 104px minmax(0, 1fr);
     gap: 12px;
-    padding: 9px 0;
+    padding: 11px 0;
     border-bottom: 1px solid var(--border);
   }
   dt { color: var(--fg-dim); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 3px; }
-  dd { color: var(--fg-muted); font-size: 14px; line-height: 1.5; }
-  .done dt { color: var(--signal); }
-  .done dd { color: var(--fg); }
-  .big .story dd { font-size: 15px; }
-  .tile:hover .frame, .tile:focus-visible .frame { border-color: var(--border-strong); }
-  .tile:hover .arrow { color: var(--signal); transform: translate(2px, -2px); }
+  dd { color: var(--fg-muted); font-size: 15px; line-height: 1.5; }
+  .done dt, .done dd { color: var(--fg); }
+  .tile:hover .arrow, .tile:focus-visible .arrow { color: var(--fg); }
+  .tile:hover .arrow :global(.arrow-icon) { transform: translate(3px, -3px); }
   @media (hover: hover) {
-    .tile:hover img { transform: scale(1.02); }
+    .tile:hover .frame { box-shadow: 0 1px 2px #0c0d0e14, 0 28px 56px -28px #0c0d0e66; }
+    .tile:hover img { transform: scale(1.025); }
   }
-  @media (max-width: 1000px) {
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 20px; }
+  .archive { margin-top: clamp(56px, 7vw, 96px); border-block: 1px solid var(--border-strong); }
+  summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; list-style: none; font-size: 17px; font-weight: 530; }
+  summary::-webkit-details-marker { display: none; }
+  .plus { transition: transform 240ms var(--ease-out); }
+  .archive[open] .plus { transform: rotate(45deg); }
+  .archive a { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border); }
+  .archive a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+  .archive a span { color: var(--fg-muted); }
+  .archive b { color: var(--fg-dim); }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; gap: 56px; }
+    .big:nth-child(2) { margin-top: 0; }
   }
   @media (max-width: 600px) {
-    .grid { grid-template-columns: 1fr; }
     .story div { grid-template-columns: 1fr; gap: 2px; }
+    .archive a { grid-template-columns: 1fr auto; }
+    .archive a span { grid-column: 1; }
+    .archive a b { grid-column: 2; grid-row: 1 / 3; }
   }
 </style>

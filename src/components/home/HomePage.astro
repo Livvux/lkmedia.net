@@ -25,7 +25,8 @@ const articles = await getCollection(
   'posts',
   (p) => p.data.lang === 'de' && !p.data.draft && !p.data.noindex,
 );
-const figures = [new Date().getFullYear() - 2015, cases.length, articles.length];
+const figures = [new Date().getFullYear() - 2015, cases.length, articles.length]
+  .map((value, i) => ({ value, label: c.why.metrics[i] }));
 ---
 
 <div class="home">
@@ -34,10 +35,10 @@ const figures = [new Date().getFullYear() - 2015, cases.length, articles.length]
   <WorkGrid proof={c.proof} />
   <ServiceIndex services={c.services} />
 
-  <section class="paper showcase" aria-labelledby="showcase-title">
+  <section class="showcase" aria-labelledby="showcase-title">
     <div class="wrap">
       <div class="showcase-head">
-        <SectionHead id="showcase-title" label={c.showcase.label} title={c.showcase.title} quiet={c.showcase.quiet} />
+        <SectionHead id="showcase-title" title={c.showcase.title} quiet={c.showcase.quiet} />
         <div class="showcase-text" data-reveal>
           {c.showcase.body.map((p) => <p>{p}</p>)}
         </div>
@@ -45,22 +46,22 @@ const figures = [new Date().getFullYear() - 2015, cases.length, articles.length]
       <div class="showcase-stage">
         <BriefToDraft lang={lang} client:visible />
       </div>
-      <p class="showcase-evidence"><span class="label">{lang === 'en' ? 'Evidence' : 'Beleg'}</span>{c.showcase.evidence}</p>
+      <p class="showcase-evidence"><strong>{lang === 'en' ? 'Evidence' : 'Beleg'}</strong>{c.showcase.evidence}</p>
     </div>
   </section>
 
 
   <div class="paper">
-    <WhyList why={c.why} figures={figures} figuresLabel={lang === 'en' ? 'Facts from this website' : 'Zahlen aus dieser Website'} />
+    <WhyList why={c.why} />
   </div>
 
   <div class="process-band">
     <ProcessSteps process={c.process} />
   </div>
 
+  {c.journal && <LatestPosts journal={c.journal} />}
   <div class="paper">
-    {c.journal && <LatestPosts journal={c.journal} />}
-    <AboutLucas about={c.about} />
+    <AboutLucas about={c.about} figures={figures} />
   </div>
 
   <HomeClose cta={c.cta} />
@@ -74,7 +75,7 @@ const figures = [new Date().getFullYear() - 2015, cases.length, articles.length]
   .showcase { padding-block: var(--section-space); }
   .showcase-head {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
     align-items: end;
     gap: 32px clamp(40px, 6vw, 96px);
   }
@@ -91,6 +92,7 @@ const figures = [new Date().getFullYear() - 2015, cases.length, articles.length]
     color: var(--fg-muted);
     font-size: 15px;
   }
+  .showcase-evidence strong { color: var(--fg); font-weight: 560; }
   .process-band { padding-block: calc(var(--section-space) - 48px); }
   @media (max-width: 900px) {
     .showcase-head { grid-template-columns: 1fr; }

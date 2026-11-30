@@ -20,13 +20,12 @@ export interface Shot {
 }
 
 interface Head {
-  label: string;
   title: string;
   quiet: string;
 }
 
 export interface HomeContent {
-  hero: Omit<Head, "label"> & {
+  hero: Head & {
     lede: string;
     primary: Link;
     secondary: Link;
@@ -35,6 +34,7 @@ export interface HomeContent {
     sub: string;
     items: { title: string; outcome: string; keywords: [string, string, string]; href: string }[];
     packages?: Head & {
+      label: string;
       all: Link;
       items: { name: string; audience: string; price: string; href: string }[];
     };
@@ -211,7 +211,6 @@ const de: HomeContent = {
     secondary: { label: "Projekt ansehen", href: "#arbeit" },
   },
   services: {
-    label: "Leistungen",
     title: "Vier Leistungen,",
     quiet: "ein Ansprechpartner.",
     sub: "Das Werkzeug folgt der Aufgabe: WordPress, wo Ihr Team Inhalte selbst pflegt. Astro oder eigener Code, wo Tempo und Kontrolle zählen.",
@@ -270,7 +269,6 @@ const de: HomeContent = {
     },
   },
   showcase: {
-    label: "KI in der Praxis",
     title: "Aus dem Briefing wird ein Entwurf.",
     quiet: "Veröffentlicht wird erst nach Ihrer Freigabe.",
     body: [
@@ -281,7 +279,6 @@ const de: HomeContent = {
       "Im eigenen Betrieb: Änderungswünsche aus dem Kundenformular werden zu Tickets. Den Stand sehen Kunden auf einer eigenen Statusseite.",
   },
   proof: {
-    label: "Arbeiten",
     title: "Ausgewählte Projekte",
     quiet: "und was dabei herauskam.",
     all: { label: "Alle Projekte", href: routeFor("cases", "de") },
@@ -289,7 +286,6 @@ const de: HomeContent = {
     shots: shotsDe,
   },
   why: {
-    label: "Warum lk media",
     title: "Was Sie bekommen",
     quiet: "und woran Sie es prüfen können.",
     items: [
@@ -347,13 +343,11 @@ const de: HomeContent = {
     ],
   },
   journal: {
-    label: "Insights",
     title: "Neu im Blog.",
     quiet: "Webdesign, SEO und Marketing aus der Praxis.",
     all: { label: "Alle Artikel", href: routeFor("blog", "de") },
   },
   about: {
-    label: "Wer dahintersteht",
     title: "Lucas Kleipoedszus,",
     quiet: "Rastatt.",
     lead: "Ich plane, gestalte und entwickle jedes Projekt selbst. Vom ersten Gespräch bis zum Launch sprechen Sie mit derselben Person.",
@@ -367,7 +361,6 @@ const de: HomeContent = {
       "Lucas Kleipoedszus lächelt am Schreibtisch, im Hintergrund ein zweiter Bildschirm mit Code",
   },
   cta: {
-    label: "Kontakt",
     title: "Erzählen Sie von Ihrem Projekt.",
     quiet: "Sie bekommen eine ehrliche Einschätzung.",
     sub: "Ein paar Sätze genügen: was Sie vorhaben, bis wann und was es schon gibt.",
@@ -392,7 +385,6 @@ const en: HomeContent = {
     secondary: { label: "See the project", href: "#arbeit" },
   },
   services: {
-    label: "Services",
     title: "Four services,",
     quiet: "one contact person.",
     sub: "The tool follows the job: WordPress where your team edits content itself. Astro or custom code where speed and control matter.",
@@ -424,7 +416,6 @@ const en: HomeContent = {
     ],
   },
   showcase: {
-    label: "AI in practice",
     title: "A brief becomes a draft.",
     quiet: "Nothing goes live until you approve it.",
     body: [
@@ -435,7 +426,6 @@ const en: HomeContent = {
       "In our own business: change requests from the client form become tickets, and clients follow their status on a dedicated page.",
   },
   proof: {
-    label: "Work",
     title: "Selected projects",
     quiet: "and what they delivered.",
     all: { label: "All projects (in German)", href: routeFor("cases", "en") },
@@ -444,7 +434,6 @@ const en: HomeContent = {
     shots: shotsEn,
   },
   why: {
-    label: "Why lk media",
     title: "What you get",
     quiet: "and how you can check it.",
     items: [
@@ -502,7 +491,6 @@ const en: HomeContent = {
     ],
   },
   about: {
-    label: "Who is behind it",
     title: "Lucas Kleipoedszus,",
     quiet: "Rastatt, Germany.",
     lead: "I plan, design and build every project myself. From the first call to launch you talk to the same person.",
@@ -515,7 +503,6 @@ const en: HomeContent = {
     photoAlt: "Lucas Kleipoedszus smiling at his desk, a second screen with code behind him",
   },
   cta: {
-    label: "Contact",
     title: "Tell us about your project.",
     quiet: "You get an honest assessment.",
     sub: "A few sentences are enough: what you have in mind, by when, and what already exists.",
