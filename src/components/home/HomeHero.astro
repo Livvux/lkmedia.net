@@ -18,6 +18,13 @@ const en = lang === 'en';
       </div>
     </div>
   </div>
+  <div class="studio">
+    <video muted loop playsinline preload="none" poster="/home/studio-poster.webp" width="1280" height="720" aria-hidden="true">
+      <source src="/home/studio.webm" type='video/webm; codecs="av01.0.05M.10"' />
+      <source src="/home/studio.mp4" type="video/mp4" />
+    </video>
+    <button type="button" class="toggle" aria-pressed="false" hidden>{en ? 'Pause video' : 'Video pausieren'}</button>
+  </div>
   <section id="arbeit" class="project" aria-labelledby="featured-project">
     <div class="caption">
       <h2 id="featured-project">StreamerLoft</h2>
@@ -30,6 +37,27 @@ const en = lang === 'en';
   </section>
 </header>
 
+<script>
+  // Spielt nur im Bild und ohne reduzierte Bewegung; preload="none" lädt bis dahin nur das Poster.
+  const box = document.querySelector<HTMLElement>('.studio');
+  const video = box?.querySelector('video');
+  const toggle = box?.querySelector<HTMLButtonElement>('.toggle');
+  if (box && video && toggle && 'IntersectionObserver' in window) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let paused = reduced.matches;
+    const sync = () => {
+      toggle.setAttribute('aria-pressed', String(paused));
+      if (visible && !paused) video.play().catch(() => {});
+      else video.pause();
+    };
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => { paused = !paused; sync(); });
+    reduced.addEventListener('change', () => { paused = reduced.matches; sync(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(video);
+  }
+</script>
+
 <style>
   .hero { padding-block: clamp(48px, 7.5vw, 112px) clamp(56px, 7vw, 104px); }
   .masthead, .project { display: grid; align-items: end; gap: clamp(28px, 4vw, 64px); }
@@ -41,6 +69,11 @@ const en = lang === 'en';
   .actions { margin-top: 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 22px; }
   .text-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--fg-dim); }
   .text-link:hover { text-decoration-color: currentColor; }
+  .studio { position: relative; margin-top: clamp(40px, 5vw, 72px); overflow: clip; background: var(--bg-elev); }
+  .studio video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .toggle { position: absolute; right: 12px; bottom: 12px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: rgb(0 0 0 / .55); color: #fff; font-size: 13px; backdrop-filter: blur(6px); }
+  .toggle[aria-pressed="true"]::before { content: '▶ '; }
+  .toggle[aria-pressed="false"]::before { content: '❚❚ '; }
   .project { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); align-items: center; margin-top: clamp(48px, 6vw, 88px); padding-top: clamp(24px, 3vw, 44px); border-top: 1px solid var(--border-strong); scroll-margin-top: 78px; }
   h2 { font-size: clamp(25px, 3vw, 43px); letter-spacing: -.035em; font-weight: 510; }
   .caption p { margin: 12px 0; max-width: 34ch; line-height: 1.6; color: var(--fg-muted); }
