@@ -92,8 +92,6 @@
 html {
   color-scheme: dark;
   scrollbar-color: var(--border-strong) var(--bg);
-  accent-color: var(--fg);
-  caret-color: var(--fg);
   scroll-behavior: smooth;
   background: var(--bg);
   color: var(--fg);
@@ -143,6 +141,8 @@ input,
 select,
 textarea {
   font: inherit;
+  caret-color: var(--fg);
+  accent-color: var(--fg);
 }
 
 img {
@@ -406,6 +406,10 @@ img {
   transform: translateX(2px);
 }
 
+.btn:hover .arrow-icon.out {
+  transform: translate(2px, -2px);
+}
+
 .mono-link {
   display: inline-flex;
   align-items: center;
@@ -519,7 +523,8 @@ img {
   }
   .btn:hover,
   .btn:active,
-  .btn:hover svg {
+  .btn:hover svg,
+  .btn:hover .arrow-icon.out {
     transform: none;
   }
   [data-rise],
