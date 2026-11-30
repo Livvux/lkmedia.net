@@ -1,5 +1,6 @@
 ---
 import { routeFor, useTranslations, type Lang } from '../lib/i18n';
+import Arrow from './Arrow.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
@@ -62,9 +63,9 @@ const copy = en
   <div class="wrap">
     <div class="footer-inner">
       <div class="footer-brand">
-        <a class="footer-name" href={routeFor('home', lang)} aria-label={copy.home}>lk media<span aria-hidden="true">↗</span></a>
+        <a class="footer-name" href={routeFor('home', lang)} aria-label={copy.home}>lk media<Arrow /></a>
         <p class="footer-tag">{copy.tag}</p>
-        <a class="footer-contact" href={routeFor('contact', lang)}>{copy.contact} <span aria-hidden="true">↗</span></a>
+        <a class="footer-contact" href={routeFor('contact', lang)}>{copy.contact}<Arrow /></a>
       </div>
       <nav class="footer-cols" aria-label={copy.more}>
         {columns.map((col) => (
@@ -120,7 +121,7 @@ const copy = en
   .footer-contact {
     display: inline-flex;
     align-items: center;
-    gap: 18px;
+    gap: 8px;
     min-height: 44px;
     margin-top: 24px;
     color: var(--fg);
@@ -130,6 +131,8 @@ const copy = en
     transition: text-decoration-color 180ms;
   }
   .footer-contact:hover { text-decoration-color: currentColor; }
+  .footer-name :global(.arrow-icon) { width: .6em; height: .6em; }
+  .footer-name:hover :global(.arrow-icon), .footer-contact:hover :global(.arrow-icon) { transform: translate(3px, -3px); }
   .footer-cols {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));

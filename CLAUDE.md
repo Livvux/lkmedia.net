@@ -63,7 +63,7 @@ Kundenpipeline: `src/lib/site-submit.ts` (Formular-Verarbeitung), `src/lib/pipel
 
 ### Design system
 
-Tokens and shared classes live in `src/styles/global.css`: dark base, `.paper` light band, one accent `--signal` (neutral on the studio homepage, services, contact, about, blog and case pages, green by default; `--signal-ink` is the text on it), Geist / Geist Mono. Use `.wrap`, `.section`, `.display`, `.section-title`, `.lede`, `.label`, `.quiet`, `.btn-*` instead of one-off styles. Product pages keep their own `--tone`.
+Tokens and shared classes live in `src/styles/global.css`: dark base, `.paper` light band, one accent `--signal` (neutral on the studio homepage, services, contact, about, blog and case pages, green by default; `--signal-ink` is the text on it), Geist / Geist Mono. Use `.wrap`, `.section`, `.display`, `.section-title`, `.lede`, `.label`, `.quiet`, `.btn-*` instead of one-off styles. On studio pages `.paper` stays dark, except on the homepage where `.home .paper` is the light ink-on-paper band. Link arrows are the SVG `src/components/Arrow.astro`, not `↗`/`→` glyphs. The homepage has no mono eyebrow labels above headings and no decorative section numbers; its one scroll moment is the studio video opening from the text edge to full bleed. Product pages keep their own `--tone`.
 
 ### Service pages
 

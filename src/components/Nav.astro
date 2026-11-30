@@ -1,5 +1,6 @@
 ---
 import { alternatesFor, routeFor, useTranslations, type Lang } from '../lib/i18n';
+import Arrow from './Arrow.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
@@ -46,7 +47,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
 
     <div class="nav-right">
       {switchHref && <a href={switchHref} class="nav-lang" hreflang={other} lang={other} aria-label={copy.switchLabel}>{copy.switchText}</a>}
-      <a href={`${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? (lang === 'en' ? 'Project enquiry ↗' : 'Projekt anfragen ↗') : t('cta.start')}</a>
+      <a href={`${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
       <button
         type="button"
         class="nav-toggle"
@@ -72,7 +73,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
       {[...items, { href: contactHref, label: t('nav.contact') }].map((i) => (
         <li class="mobile-item">
           <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
-            <span>{i.label}</span><span class="mobile-arrow" aria-hidden="true">↗</span>
+            <span>{i.label}</span><span class="mobile-arrow"><Arrow /></span>
           </a>
         </li>
       ))}
@@ -220,10 +221,10 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     color: var(--fg);
   }
   .mobile-arrow {
-    font-size: 20px;
-    font-weight: 400;
+    display: inline-flex;
     color: var(--fg-dim);
   }
+  .mobile-arrow :global(.arrow-icon) { width: 20px; height: 20px; }
   @keyframes menu-enter {
     from { opacity: 0; transform: translateY(-8px); }
     to { opacity: 1; transform: none; }
