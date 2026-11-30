@@ -18,6 +18,12 @@ const publishedPosts = [
   '/blog/google-bewertungen-handwerker/',
   '/blog/karriereseite-handwerksbetrieb/',
   '/blog/local-seo-handwerker-einsatzgebiet/',
+  '/anleitungen/astro-oder-nextjs',
+  '/anleitungen/wordpress-zu-astro',
+  '/anleitungen/wordpress-zu-nextjs',
+  '/en/guides/astro-or-nextjs',
+  '/en/guides/wordpress-to-astro',
+  '/en/guides/wordpress-to-nextjs',
 ];
 
 const editorialIllustrations = [

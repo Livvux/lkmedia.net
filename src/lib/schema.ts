@@ -63,12 +63,13 @@ export const blogPosting = (post: {
   author: string;
   image?: string;
   url: string;
+  lang?: "de" | "en";
 }) => ({
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "@id": `${new URL(post.url, "https://lkmedia.net").href}#article`,
   url: new URL(post.url, "https://lkmedia.net").href,
-  inLanguage: "de-DE",
+  inLanguage: post.lang === "en" ? "en" : "de-DE",
   headline: post.title,
   description: post.description,
   datePublished: post.pubDate.toISOString(),

@@ -18,6 +18,7 @@ const body = `# lkmedia
 - [Fahrschule Webdesign](https://lkmedia.net/fahrschule-webdesign)
 - [Websites für Handwerker (handwerkweb)](https://lkmedia.net/handwerk)
 - [Grok Bot für WordPress](https://lkmedia.net/grok-bot-wordpress)
+- [Anleitungen: Von WordPress zu Astro oder Next.js](https://lkmedia.net/anleitungen): Komplett-Umzug und Headless, mit geprüften Code-Beispielen.
 - [Kontakt](https://lkmedia.net/kontakt)
 - [Referenzen und Fallstudien](https://lkmedia.net/cases): Projektbeispiele und dokumentierte Ergebnisse.
 - [Über Lucas Kleipoedszus](https://lkmedia.net/ueber): Gründer, Entwickler und Autor.
@@ -28,6 +29,7 @@ const body = `# lkmedia
 - [AI & automation](https://lkmedia.net/en/ai-automation)
 - [Web development](https://lkmedia.net/en/web-development)
 - [Grok bot for WordPress](https://lkmedia.net/en/grok-bot-wordpress)
+- [Guides: from WordPress to Astro or Next.js](https://lkmedia.net/en/guides): Full migration and headless, with checked code samples.
 
 ## Contact
 - lucas@lkmedia.net

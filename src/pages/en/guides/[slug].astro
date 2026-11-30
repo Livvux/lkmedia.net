@@ -1,0 +1,17 @@
+---
+import { getCollection, render } from 'astro:content';
+import Guide from '../../../layouts/Guide.astro';
+import { routeFor } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides', (g) => g.data.lang === 'en');
+  return guides.map((entry) => ({
+    params: { slug: routeFor(entry.data.route, 'en').split('/').pop() },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<Guide entry={entry}><Content /></Guide>

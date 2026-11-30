@@ -1,0 +1,75 @@
+---
+title: "WordPress ablösen: Astro oder Next.js?"
+description: "Astro, Next.js oder doch WordPress behalten? Entscheidungshilfe für den Umzug: Komplett-Umzug oder Headless, Kriterien, Aufwand und typische Fehler."
+lang: de
+route: guideChoose
+order: 1
+pubDate: 2026-11-30
+image: /guides/astro-oder-nextjs-de.svg
+imageAlt: "Entscheidungsschema: WordPress behalten, Astro oder Next.js, jeweils mit Komplett-Umzug oder Headless"
+---
+
+Wer von WordPress weg will, muss zwei Fragen getrennt beantworten: **Welches Framework?** und **Bleibt WordPress als Redaktionssystem?** Diese Anleitung hilft bei beiden. Die eigentliche Umsetzung steht in den Anleitungen [WordPress zu Astro](/anleitungen/wordpress-zu-astro) und [WordPress zu Next.js](/anleitungen/wordpress-zu-nextjs).
+
+## Die Kurzantwort
+
+- **Astro**, wenn die Website vor allem Inhalte zeigt: Unternehmensseite, Blog, Dokumentation, Landingpages. Astro liefert standardmäßig HTML ohne JavaScript aus und lädt Interaktivität nur dort, wo eine Komponente sie braucht.
+- **Next.js**, wenn die Website eher eine Anwendung ist: Kundenbereich, Konfigurator, Login, viele Daten pro Nutzer, Inhalte, die sich pro Anfrage ändern. Next.js ist ein React-Framework mit Server-Komponenten, Caching und API-Routen.
+- **WordPress behalten**, wenn ein Team täglich selbst Inhalte pflegt, viele Plugins echte Arbeit leisten (Shop, Mitgliederbereich, Buchungen) und niemand Code anfassen soll. Ein Framework-Wechsel löst keine Probleme, die eigentlich an Hosting, Theme oder Plugin-Wildwuchs liegen.
+
+## Komplett-Umzug oder Headless?
+
+Unabhängig vom Framework gibt es zwei Wege.
+
+| | Komplett-Umzug | Headless |
+| --- | --- | --- |
+| WordPress danach | wird abgeschaltet | bleibt als Redaktionssystem |
+| Inhalte liegen | als Dateien im Git-Repository | weiter in der WordPress-Datenbank |
+| Redaktion | über Code, Pull Requests oder ein Git-basiertes CMS | wie bisher im WordPress-Backend |
+| Laufende Pflege | kein PHP, keine Plugin-Updates | WordPress muss weiter gewartet werden |
+| Passt, wenn | Inhalte selten wechseln oder Entwickler sie pflegen | Redakteure WordPress kennen und behalten wollen |
+
+**Faustregel:** Ändern sich Inhalte seltener als einmal pro Woche und pflegt sie jemand, der mit Git umgehen kann, ist der Komplett-Umzug einfacher. Schreibt ein Redaktionsteam regelmäßig, ist Headless meist der ehrlichere Weg.
+
+## Entscheidungskriterien im Detail
+
+### Interaktivität
+
+Zählen Sie die Stellen, an denen die Website mehr tut als Inhalte anzeigen. Ein Kontaktformular, eine Bildergalerie und ein Cookie-Hinweis sind wenig. Ein Login mit Kundendaten, ein Konfigurator oder ein Dashboard sind viel. Wenig spricht für Astro, viel für Next.js.
+
+### Aktualität der Inhalte
+
+Beide Frameworks können Seiten beim Build erzeugen. Kommen neue Inhalte aus WordPress, muss die Website danach neu gebaut oder ihr Cache erneuert werden:
+
+- **Astro** baut statisch und braucht bei Headless einen Deploy-Hook, der nach dem Veröffentlichen einen neuen Build startet. Einzelne Seiten können mit `export const prerender = false` auch pro Anfrage gerendert werden, dafür braucht Astro einen Server-Adapter.
+- **Next.js** kann einzelne Daten gezielt neu laden (`revalidateTag`), ohne die ganze Website neu zu bauen. Das lohnt sich ab vielen hundert Seiten oder häufigen Änderungen.
+
+### Team und Wartung
+
+Next.js-Projekte setzen React-Kenntnisse voraus. Astro-Komponenten sind näher an HTML und lassen sich mit weniger Vorwissen pflegen, können aber React-, Vue- oder Svelte-Komponenten einbinden. Fragen Sie, wer die Website in zwei Jahren pflegt, nicht nur, wer sie baut.
+
+### Hosting
+
+Eine statische Astro-Website läuft auf jedem Webspace oder CDN. Next.js entfaltet Funktionen wie Revalidierung und Server-Komponenten nur mit einem Node-Server oder einer Plattform, die Next.js unterstützt. Prüfen Sie vorher, wo die Website laufen soll.
+
+## Was bei beiden Wegen gleich bleibt
+
+Die meisten Probleme bei einem Umzug haben nichts mit dem Framework zu tun:
+
+1. **URL-Inventar:** Jede alte URL braucht ein Ziel. Ohne Weiterleitungen verliert die Website Rankings und Backlinks.
+2. **Weiterleitungen mit Statuscode:** 301 oder 308, serverseitig. Eine Weiterleitung per Meta-Refresh ist nur eine Notlösung.
+3. **Metadaten übernehmen:** Seitentitel, Beschreibungen und Canonicals aus Yoast oder Rank Math gehören mit in den Export.
+4. **Formulare, Kommentare, Suche:** Was ein Plugin erledigt hat, braucht im neuen System einen Ersatz oder eine bewusste Streichung.
+5. **Messung:** Search Console und Analytics vor dem Umzug sichern, um danach vergleichen zu können.
+
+## Typische Fehler
+
+- **Umzug als Redesign tarnen.** Wer gleichzeitig Framework, Design, Texte und URL-Struktur ändert, weiß hinterher nicht, was ein Ranking-Verlust verursacht hat. Erst umziehen, dann umbauen.
+- **Headless ohne Plan für die Vorschau.** Redakteure sind gewohnt, Entwürfe vor dem Veröffentlichen zu sehen. Das muss im neuen Frontend eigens gebaut werden.
+- **Die alte WordPress-Installation offen lassen.** Bei Headless darf das alte Theme nicht weiter öffentlich erreichbar und indexierbar sein, sonst gibt es jede Seite doppelt.
+
+## Weiter
+
+- [WordPress zu Astro: Komplett-Umzug und Headless](/anleitungen/wordpress-zu-astro)
+- [WordPress zu Next.js: Komplett-Umzug und Headless](/anleitungen/wordpress-zu-nextjs)
+- Lieber bei WordPress bleiben? Dann lohnt ein Blick auf [WordPress-Entwicklung](/wordpress).

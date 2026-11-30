@@ -50,7 +50,25 @@ const caseSchema = z.object({
   featured: z.boolean().default(false),
 });
 
+// Anleitungen DE/EN; `route` ist der Schlüssel in `routes` (src/lib/i18n.ts) und liefert URL und Gegenstück.
+const guideSchema = z.object({
+  title: z.string().max(70),
+  description: z.string().max(160),
+  lang: z.enum(["de", "en"]),
+  route: z.enum(["guideChoose", "guideAstro", "guideNext"]),
+  order: z.number().int(),
+  pubDate: z.coerce.date(),
+  updatedDate: z.coerce.date().optional(),
+  author: z.string().default("Lucas Kleipoedszus"),
+  image: z.string(),
+  imageAlt: z.string().min(19),
+});
+
 export const collections = {
+  guides: defineCollection({
+    loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/guides" }),
+    schema: guideSchema,
+  }),
   posts: defineCollection({
     loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
     schema: postSchema,

@@ -1,0 +1,279 @@
+---
+title: "WordPress zu Next.js: Anleitung für Umzug und Headless"
+description: "Von WordPress zu Next.js: Inhalte exportieren, 308-Weiterleitungen, Metadaten, oder WordPress headless mit revalidateTag und Webhook anbinden."
+lang: de
+route: guideNext
+order: 3
+pubDate: 2026-11-30
+image: /guides/wordpress-zu-nextjs-de.svg
+imageAlt: "Ablauf WordPress zu Next.js: Inventar, Export, Weiterleitungen und Revalidierung per Webhook"
+---
+
+Diese Anleitung zeigt beide Wege von WordPress zu Next.js: den **Komplett-Umzug**, nach dem WordPress abgeschaltet wird, und **Headless**, bei dem WordPress als Redaktionssystem bleibt und Next.js die Inhalte über die REST-API lädt. Ob Next.js überhaupt die richtige Wahl ist, klärt [Astro oder Next.js?](/anleitungen/astro-oder-nextjs).
+
+Die Code-Beispiele sind für **Next.js 16 mit App Router** (getestet mit 16.4), TypeScript und Node.js 22 geschrieben. Ersetzen Sie `https://alte-website.de` durch Ihre Domain.
+
+## Schritt 1: Inventar der alten Website
+
+1. **Alle URLs.** WordPress erzeugt seit Version 5.5 eine Sitemap unter `/wp-sitemap.xml`, Yoast und Rank Math meist unter `/sitemap_index.xml`. Ergänzen Sie die Seiten mit Klicks aus der Search Console.
+2. **Inhaltstypen.** Beiträge, Seiten, Custom Post Types, Kategorien, Schlagwörter.
+3. **Plugins mit Funktion.** Für jedes Plugin entscheiden: ersetzen, nachbauen oder streichen.
+4. **Medien.** Den Ordner `wp-content/uploads` per SFTP oder aus einem Backup sichern.
+
+## Weg A: Komplett-Umzug
+
+### Projekt anlegen
+
+```bash
+pnpm create next-app@latest
+```
+
+### Inhalte exportieren
+
+Next.js hat keine eingebaute Content-Verwaltung für Markdown. Am einfachsten ist eine JSON-Datei, die Server-Komponenten direkt importieren. Das Skript holt alle veröffentlichten Beiträge über die REST-API (maximal 100 pro Anfrage, Seitenzahl im Header `X-WP-TotalPages`) und schreibt zusätzlich eine Weiterleitungsliste.
+
+```js
+// export-wordpress.mjs – Aufruf: node export-wordpress.mjs https://alte-website.de
+import { mkdir, writeFile } from "node:fs/promises";
+
+const site = process.argv[2].replace(/\/$/, "");
+const fields = "slug,date,modified,link,title,excerpt,content";
+// WordPress liefert Titel und Auszüge als HTML mit Entities wie &#8211; oder &nbsp;
+const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", rarr: "→" };
+const text = (html) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, code) =>
+      code[0] === "#" ? String.fromCodePoint(Number(code.slice(1).replace(/^x/i, "0x"))) : (entities[code] ?? match),
+    )
+    .trim();
+
+const posts = [];
+const redirects = {};
+
+for (let page = 1, total = 1; page <= total; page++) {
+  const res = await fetch(`${site}/wp-json/wp/v2/posts?per_page=100&page=${page}&_fields=${fields}`);
+  if (!res.ok) throw new Error(`WordPress antwortet mit ${res.status} auf Seite ${page}`);
+  total = Number(res.headers.get("X-WP-TotalPages") ?? 1);
+
+  for (const post of await res.json()) {
+    const legacyPath = new URL(post.link).pathname.replace(/\/$/, "");
+    posts.push({
+      slug: post.slug,
+      title: text(post.title.rendered),
+      description: text(post.excerpt.rendered),
+      html: post.content.rendered.replaceAll(`${site}/wp-content/uploads/`, "/wp-content/uploads/"),
+      pubDate: post.date,
+      updatedDate: post.modified,
+    });
+    if (legacyPath !== `/blog/${post.slug}`) redirects[legacyPath] = `/blog/${post.slug}`;
+  }
+}
+
+await mkdir("content", { recursive: true });
+await writeFile("content/posts.json", `${JSON.stringify(posts, null, 2)}\n`);
+await writeFile("redirects.json", `${JSON.stringify(redirects, null, 2)}\n`);
+console.log(`${posts.length} Beiträge, ${Object.keys(redirects).length} Weiterleitungen`);
+```
+
+Für Seiten statt Beiträge ersetzen Sie `/posts` durch `/pages`. Seltene benannte Entities bleiben stehen; wer sie alle braucht, nimmt eine Bibliothek wie `he`. Prüfen Sie Stichproben: Shortcodes von Page-Buildern landen manchmal als Klartext im Export.
+
+### Bilder
+
+Kopieren Sie den gesicherten Ordner `wp-content/uploads` nach `public/wp-content/uploads`. Die Pfade im exportierten HTML bleiben dadurch gültig. Wichtige Bilder können Sie später auf die Komponente `next/image` umstellen.
+
+### Beitragsseite
+
+```tsx
+// app/blog/[slug]/page.tsx
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import posts from "@/content/posts.json";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return posts.map((post) => ({ slug: post.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = posts.find((p) => p.slug === slug);
+  if (!post) return {};
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: { canonical: `/blog/${post.slug}` },
+  };
+}
+
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  const post = posts.find((p) => p.slug === slug);
+  if (!post) notFound();
+  return (
+    <article>
+      <h1>{post.title}</h1>
+      <div dangerouslySetInnerHTML={{ __html: post.html }} />
+    </article>
+  );
+}
+```
+
+`params` ist seit Next.js 15 ein Promise und muss mit `await` gelesen werden. Damit der relative Canonical eine vollständige URL ergibt, setzen Sie im Root-Layout `metadataBase: new URL("https://alte-website.de")`.
+
+### Weiterleitungen
+
+```ts
+// next.config.ts
+import type { NextConfig } from "next";
+import { readFileSync } from "node:fs";
+
+const legacy: Record<string, string> = JSON.parse(readFileSync("./redirects.json", "utf8"));
+
+const nextConfig: NextConfig = {
+  async redirects() {
+    return Object.entries(legacy).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
+  },
+};
+
+export default nextConfig;
+```
+
+Vorhandene Einstellungen in `next.config.ts` bleiben neben `redirects` stehen. `permanent: true` antwortet mit 308. Google behandelt 308 wie 301. Das Skript entfernt den abschließenden Schrägstrich der alten URLs, weil Next.js `/alter-beitrag/` zuerst auf `/alter-beitrag` umleitet. So bleibt es bei einer Weiterleitungskette von höchstens zwei Schritten. Alte URLs mit Sonderzeichen wie Klammern oder Doppelpunkten müssen in `source` maskiert werden, weil Next.js sie als Muster liest.
+
+### Was Plugins erledigt haben
+
+- **Sitemap:** Eine Datei `app/sitemap.ts`, die ein Array vom Typ `MetadataRoute.Sitemap` zurückgibt, erzeugt `/sitemap.xml`.
+- **SEO-Metadaten:** Yoast liefert Titel und Beschreibung im REST-Feld `yoast_head_json`. Ergänzen Sie es in `fields` und übernehmen Sie die Werte.
+- **Formulare:** Ein Route Handler oder eine Server Action nimmt die Daten an und verschickt sie.
+- **Kommentare:** Alte Kommentare als Teil des Beitrags exportieren und neue abschalten oder einen externen Dienst nutzen.
+
+## Weg B: Headless mit WordPress als Redaktionssystem
+
+WordPress bleibt die Stelle, an der Inhalte entstehen. Next.js lädt sie über die REST-API, speichert sie im Data Cache und erneuert sie, sobald WordPress Bescheid gibt.
+
+### Datenzugriff
+
+**Vorher prüfen:** Neue Projekte aus `create-next-app` aktivieren in `next.config.ts` die Option `cacheComponents`. Die Beispiele hier nutzen das bewährte Caching über `fetch` mit `next.revalidate` und `next.tags`, das nur ohne `cacheComponents` greift. Entfernen Sie die Option für diesen Weg. Wer bei Cache Components bleiben will, setzt stattdessen Funktionen mit `"use cache"` und `cacheTag("wordpress")` ein; `revalidateTag` funktioniert dann genauso.
+
+```ts
+// lib/wordpress.ts
+const WP = process.env.WORDPRESS_API_URL; // z. B. https://cms.alte-website.de/wp-json/wp/v2
+const cache = { next: { revalidate: 3600, tags: ["wordpress"] } };
+
+export type Post = {
+  slug: string;
+  title: { rendered: string };
+  excerpt: { rendered: string };
+  content: { rendered: string };
+  modified: string;
+};
+
+export async function getPostSlugs(): Promise<Pick<Post, "slug" | "modified">[]> {
+  const slugs = [];
+  for (let page = 1, total = 1; page <= total; page++) {
+    const res = await fetch(`${WP}/posts?per_page=100&page=${page}&_fields=slug,modified`, cache);
+    if (!res.ok) throw new Error(`WordPress antwortet mit ${res.status}`);
+    total = Number(res.headers.get("X-WP-TotalPages") ?? 1);
+    slugs.push(...(await res.json()));
+  }
+  return slugs;
+}
+
+export async function getPost(slug: string): Promise<Post | undefined> {
+  const res = await fetch(
+    `${WP}/posts?slug=${encodeURIComponent(slug)}&_fields=slug,title,excerpt,content,modified`,
+    cache,
+  );
+  if (!res.ok) throw new Error(`WordPress antwortet mit ${res.status}`);
+  const [post] = await res.json();
+  return post;
+}
+```
+
+Die Liste lädt bewusst nur `slug` und `modified`: Der Data Cache speichert keine Antworten über 2 MB, und 100 vollständige Beiträge überschreiten das schnell. `revalidate: 3600` ist die Rückfallebene, falls ein Webhook ausfällt.
+
+```tsx
+// app/blog/[slug]/page.tsx
+import { notFound } from "next/navigation";
+import { getPost, getPostSlugs } from "@/lib/wordpress";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  return (await getPostSlugs()).map(({ slug }) => ({ slug }));
+}
+
+export default async function Page({ params }: Props) {
+  const post = await getPost((await params).slug);
+  if (!post) notFound();
+  return (
+    <article>
+      <h1 dangerouslySetInnerHTML={{ __html: post.title.rendered }} />
+      <div dangerouslySetInnerHTML={{ __html: post.content.rendered }} />
+    </article>
+  );
+}
+```
+
+`dangerouslySetInnerHTML` gibt das HTML ungeprüft aus. Das ist vertretbar, solange nur Ihr eigenes Team in WordPress schreibt. Für `generateMetadata` brauchen Sie Titel und Auszug als reinen Text, also ohne HTML-Tags und Entities.
+
+### Cache erneuern, wenn veröffentlicht wird
+
+Ein Route Handler nimmt den Aufruf aus WordPress an und markiert alle Daten mit dem Tag `wordpress` als veraltet:
+
+```ts
+// app/api/revalidate/route.ts
+import { revalidateTag } from "next/cache";
+
+export async function POST(request: Request) {
+  if (request.headers.get("x-revalidate-secret") !== process.env.REVALIDATE_SECRET) {
+    return Response.json({ revalidated: false }, { status: 401 });
+  }
+  revalidateTag("wordpress", "max");
+  return Response.json({ revalidated: true });
+}
+```
+
+Seit Next.js 16 verlangt `revalidateTag` ein zweites Argument. Mit `"max"` liefert der nächste Aufruf noch einmal die alte Fassung und lädt im Hintergrund neu. Soll die neue Fassung sofort erscheinen, übergeben Sie `{ expire: 0 }`.
+
+In WordPress ruft ein Must-use-Plugin den Endpoint auf, sobald ein Beitrag veröffentlicht, geändert oder zurückgezogen wird:
+
+```php
+<?php
+// wp-content/mu-plugins/nextjs-revalidate.php
+// In wp-config.php: define('NEXT_REVALIDATE_URL', 'https://alte-website.de/api/revalidate');
+//                   define('NEXT_REVALIDATE_SECRET', '…');
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($new !== 'publish' && $old !== 'publish') {
+        return;
+    }
+    wp_remote_post(NEXT_REVALIDATE_URL, [
+        'headers'  => ['x-revalidate-secret' => NEXT_REVALIDATE_SECRET],
+        'blocking' => false,
+    ]);
+}, 10, 3);
+```
+
+### WordPress absichern
+
+- WordPress auf eine eigene Subdomain legen, zum Beispiel `cms.alte-website.de`.
+- Das Frontend von WordPress auf `noindex` stellen oder auf die neue Website umleiten, sonst existiert jeder Inhalt zweimal.
+- Für eine Vorschau von Entwürfen bietet Next.js den Draft Mode. Die Entwürfe selbst liefert die REST-API nur mit Authentifizierung, zum Beispiel über ein Anwendungspasswort.
+- Wer lieber GraphQL nutzt, installiert das Plugin WPGraphQL. Caching und Revalidierung funktionieren gleich.
+
+## Checkliste für den Livegang
+
+1. Alle URLs aus dem Inventar liefern 200 oder leiten mit 301/308 auf das richtige Ziel weiter.
+2. Titel, Beschreibungen und Canonicals stimmen mit der alten Website überein.
+3. Die neue Sitemap ist in der Search Console eingereicht.
+4. Ein Test-Beitrag in WordPress erscheint nach dem Veröffentlichen auf der neuen Website.
+5. Bilder laden auf Mobilgeräten, kein Bild verweist noch auf die alte Domain.
+6. Search Console und Analytics in den ersten vier Wochen wöchentlich mit dem Stand vor dem Umzug vergleichen.
+
+Die Quellen für alle Code-Beispiele: [Next.js generateStaticParams](https://nextjs.org/docs/app/api-reference/functions/generate-static-params), [revalidateTag](https://nextjs.org/docs/app/api-reference/functions/revalidateTag), [Weiterleitungen in Next.js](https://nextjs.org/docs/app/guides/redirecting), [WordPress REST API: Posts](https://developer.wordpress.org/rest-api/reference/posts/), [Paginierung der REST API](https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/).

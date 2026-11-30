@@ -26,5 +26,9 @@ describe("bilingual routing", () => {
     expect(alternatesFor("/")).toEqual({ de: "/", en: "/en" });
     expect(alternatesFor("/en/")).toEqual({ de: "/", en: "/en" });
     expect(alternatesFor("/ueber")).toEqual({});
+    expect(alternatesFor("/anleitungen/wordpress-zu-astro/")).toEqual({
+      de: "/anleitungen/wordpress-zu-astro",
+      en: "/en/guides/wordpress-to-astro",
+    });
   });
 });

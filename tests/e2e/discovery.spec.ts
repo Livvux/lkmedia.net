@@ -21,6 +21,7 @@ test('editorial discovery index contains abstracts and no raw MDX', async ({ req
   expect(body).toContain('Abstract:');
   expect(body).toContain('https://lkmedia.net/blog/arztpraxis-website-erstellen-lassen/');
   expect(body).toContain('https://lkmedia.net/marketing-ideen-fahrschule/');
+  expect(body).toContain('https://lkmedia.net/en/guides/wordpress-to-astro\nAuthor:');
   expect(body).not.toMatch(/^import\s/m);
   expect(body).not.toMatch(/\{(?:DOCWEB|HANDWERKWEB|FAHRSCHULWEB)\./);
   expect(body).not.toContain('real-debrid-review');

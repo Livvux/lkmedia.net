@@ -1,0 +1,261 @@
+---
+title: "WordPress zu Astro: Anleitung für Umzug und Headless"
+description: "Schritt für Schritt von WordPress zu Astro: Inhalte per REST API exportieren, Bilder, 301-Weiterleitungen, SEO halten oder WordPress headless anbinden."
+lang: de
+route: guideAstro
+order: 2
+pubDate: 2026-11-30
+image: /guides/wordpress-zu-astro-de.svg
+imageAlt: "Ablauf WordPress zu Astro: Inventar, Export, Weiterleitungen und Livegang, mit Headless als zweitem Weg"
+---
+
+Diese Anleitung zeigt beide Wege von WordPress zu Astro: den **Komplett-Umzug**, nach dem WordPress abgeschaltet wird, und **Headless**, bei dem WordPress als Redaktionssystem bleibt. Welcher Weg passt, klärt [Astro oder Next.js?](/anleitungen/astro-oder-nextjs).
+
+Die Code-Beispiele funktionieren mit **Astro 6 und 7** (getestet mit 7.4) und Node.js 22. Ersetzen Sie `https://alte-website.de` durch Ihre Domain.
+
+## Schritt 1: Inventar der alten Website
+
+Bevor Code entsteht, brauchen Sie eine vollständige Liste dessen, was umzieht:
+
+1. **Alle URLs.** WordPress erzeugt seit Version 5.5 eine Sitemap unter `/wp-sitemap.xml`. Yoast und Rank Math ersetzen sie meist durch `/sitemap_index.xml`. Exportieren Sie zusätzlich die Seiten mit Klicks aus der Search Console: Das sind die URLs, die auf keinen Fall verloren gehen dürfen.
+2. **Inhaltstypen.** Beiträge, Seiten, Custom Post Types, Kategorien, Schlagwörter.
+3. **Plugins mit Funktion.** Für jedes Plugin entscheiden: ersetzen, nachbauen oder streichen. Kontaktformular, Cookie-Banner, Suche, Kommentare und Weiterleitungs-Plugins sind die häufigsten.
+4. **Medien.** Der Ordner `wp-content/uploads` per SFTP oder aus einem Backup sichern.
+
+## Weg A: Komplett-Umzug
+
+### Projekt anlegen
+
+```bash
+pnpm create astro@latest
+```
+
+### Inhalte exportieren
+
+Die WordPress-REST-API liefert alle veröffentlichten Beiträge ohne Anmeldung, maximal 100 pro Anfrage. Die Gesamtzahl der Seiten steht im Header `X-WP-TotalPages`. Das folgende Skript schreibt jeden Beitrag als Markdown-Datei mit Frontmatter und legt eine Weiterleitungsliste an. Es braucht keine Abhängigkeiten.
+
+```js
+// export-wordpress.mjs – Aufruf: node export-wordpress.mjs https://alte-website.de
+import { mkdir, writeFile } from "node:fs/promises";
+
+const site = process.argv[2].replace(/\/$/, "");
+const fields = "slug,date,modified,link,title,excerpt,content";
+// WordPress liefert Titel und Auszüge als HTML mit Entities wie &#8211; oder &nbsp;
+const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", hellip: "…", rarr: "→" };
+const text = (html) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (match, code) =>
+      code[0] === "#" ? String.fromCodePoint(Number(code.slice(1).replace(/^x/i, "0x"))) : (entities[code] ?? match),
+    )
+    .trim();
+
+await mkdir("src/content/posts", { recursive: true });
+const redirects = {};
+
+for (let page = 1, total = 1; page <= total; page++) {
+  const res = await fetch(`${site}/wp-json/wp/v2/posts?per_page=100&page=${page}&_fields=${fields}`);
+  if (!res.ok) throw new Error(`WordPress antwortet mit ${res.status} auf Seite ${page}`);
+  total = Number(res.headers.get("X-WP-TotalPages") ?? 1);
+
+  for (const post of await res.json()) {
+    const legacyPath = new URL(post.link).pathname.replace(/\/$/, "");
+    const body = post.content.rendered.replaceAll(`${site}/wp-content/uploads/`, "/wp-content/uploads/");
+    const frontmatter = {
+      title: text(post.title.rendered),
+      description: text(post.excerpt.rendered),
+      pubDate: post.date,
+      updatedDate: post.modified,
+      legacyPath,
+    };
+    const yaml = Object.entries(frontmatter).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+    await writeFile(`src/content/posts/${post.slug}.md`, `---\n${yaml.join("\n")}\n---\n\n${body}\n`);
+    if (legacyPath !== `/blog/${post.slug}`) redirects[legacyPath] = `/blog/${post.slug}`;
+  }
+}
+
+await writeFile("redirects.json", `${JSON.stringify(redirects, null, 2)}\n`);
+console.log(`${Object.keys(redirects).length} Weiterleitungen geschrieben`);
+```
+
+Für Seiten statt Beiträge ersetzen Sie `/posts` durch `/pages`. Der Inhalt bleibt HTML, das Markdown direkt durchreicht. Wer echtes Markdown möchte, kann den Text danach mit einer Bibliothek wie Turndown umwandeln. Seltene benannte Entities bleiben stehen; wer sie alle braucht, nimmt eine Bibliothek wie `he`. Prüfen Sie Stichproben: Shortcodes von Page-Buildern landen manchmal als Klartext im Export.
+
+### Bilder
+
+Kopieren Sie den gesicherten Ordner `wp-content/uploads` nach `public/wp-content/uploads`. Weil das Skript nur die Domain aus den Bild-URLs entfernt, bleiben alle Pfade gültig. Später können Sie wichtige Bilder in `src/assets` verschieben und mit Astros `<Image />`-Komponente optimieren.
+
+### Collection und Seite
+
+Die Beiträge werden zu einer Content Collection mit geprüftem Schema:
+
+```ts
+// src/content.config.ts
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+const posts = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/posts" }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date(),
+    legacyPath: z.string(),
+  }),
+});
+
+export const collections = { posts };
+```
+
+```astro
+---
+// src/pages/blog/[slug].astro
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+<title>{post.data.title}</title>
+<meta name="description" content={post.data.description} />
+<article>
+  <h1>{post.data.title}</h1>
+  <Content />
+</article>
+```
+
+In einem echten Projekt gehören `<title>` und Meta-Tags in ein gemeinsames Layout.
+
+### Weiterleitungen
+
+Astro liest Weiterleitungen aus der Konfiguration:
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import { readFileSync } from "node:fs";
+
+const redirects = JSON.parse(readFileSync(new URL("./redirects.json", import.meta.url), "utf8"));
+
+export default defineConfig({
+  site: "https://alte-website.de",
+  redirects,
+});
+```
+
+**Wichtig:** Ohne Server-Adapter erzeugt Astro für statische Websites nur eine Weiterleitung per Meta-Refresh, ohne Statuscode. Für echte 301-Weiterleitungen gibt es zwei Möglichkeiten: einen Adapter (Node, Vercel, Netlify und andere setzen die Weiterleitungen serverseitig um) oder die Liste aus `redirects.json` in die Konfiguration des Webservers übernehmen. Prüfen Sie nach dem Livegang einige alte URLs mit `curl -I`: Die Antwort muss `301` oder `308` lauten.
+
+### Was Plugins erledigt haben
+
+- **Sitemap:** `pnpm astro add sitemap` erzeugt sie beim Build, `site` muss in der Konfiguration stehen.
+- **SEO-Metadaten:** Yoast liefert Titel und Beschreibung pro Beitrag im REST-Feld `yoast_head_json`. Ergänzen Sie es in `fields` und übernehmen Sie `title` und `description` daraus statt aus dem Auszug.
+- **Formulare:** Ein eigener Endpoint (dafür braucht Astro einen Adapter) oder ein externer Formulardienst.
+- **Kommentare:** Selten den Aufwand wert. Alte Kommentare lassen sich als Teil des Beitrags exportieren und neue abschalten.
+
+## Weg B: Headless mit WordPress als Redaktionssystem
+
+Hier bleibt WordPress die Stelle, an der Inhalte entstehen. Astro holt sie beim Build über die REST-API.
+
+### Inhalte beim Build laden
+
+Ein Loader als Funktion reicht für die meisten Websites. Er gibt ein Array mit eindeutiger `id` zurück, Astro füllt damit die Collection:
+
+```ts
+// src/content.config.ts
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
+
+const WP = "https://cms.alte-website.de/wp-json/wp/v2";
+
+const posts = defineCollection({
+  loader: async () => {
+    const entries = [];
+    for (let page = 1, total = 1; page <= total; page++) {
+      const res = await fetch(`${WP}/posts?per_page=100&page=${page}&_fields=slug,title,content,date,modified`);
+      if (!res.ok) throw new Error(`WordPress antwortet mit ${res.status}`);
+      total = Number(res.headers.get("X-WP-TotalPages") ?? 1);
+      for (const post of await res.json()) {
+        entries.push({
+          id: post.slug,
+          title: post.title.rendered,
+          html: post.content.rendered,
+          pubDate: post.date,
+          updatedDate: post.modified,
+        });
+      }
+    }
+    return entries;
+  },
+  schema: z.object({
+    title: z.string(),
+    html: z.string(),
+    pubDate: z.coerce.date(),
+    updatedDate: z.coerce.date(),
+  }),
+});
+
+export const collections = { posts };
+```
+
+Weil der Inhalt HTML ist, wird er mit `set:html` ausgegeben:
+
+```astro
+---
+// src/pages/blog/[slug].astro
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+---
+<article>
+  <h1 set:html={post.data.title} />
+  <Fragment set:html={post.data.html} />
+</article>
+```
+
+`set:html` gibt das HTML ungeprüft aus. Das ist vertretbar, solange nur Ihr eigenes Team in WordPress schreibt.
+
+### Neu bauen, wenn veröffentlicht wird
+
+Eine statische Website kennt neue Beiträge erst nach dem nächsten Build. Fast jede Hosting-Plattform bietet einen Deploy-Hook: eine geheime URL, die einen Build startet. Ein kleines Must-use-Plugin ruft sie auf, sobald ein Beitrag veröffentlicht, geändert oder zurückgezogen wird:
+
+```php
+<?php
+// wp-content/mu-plugins/astro-rebuild.php
+// In wp-config.php: define('ASTRO_DEPLOY_HOOK', 'https://…');
+add_action('transition_post_status', function ($new, $old, $post) {
+    if ($new !== 'publish' && $old !== 'publish') {
+        return;
+    }
+    wp_remote_post(ASTRO_DEPLOY_HOOK, ['blocking' => false]);
+}, 10, 3);
+```
+
+Entwürfe und Revisionen lösen keinen Build aus, weil weder der alte noch der neue Status `publish` ist.
+
+### WordPress absichern
+
+- WordPress auf eine eigene Subdomain legen, zum Beispiel `cms.alte-website.de`.
+- Das Frontend von WordPress auf `noindex` stellen oder auf die neue Website umleiten, sonst existiert jeder Inhalt zweimal.
+- Die REST-API bleibt öffentlich lesbar. Wer Entwürfe vorab anzeigen will, braucht Authentifizierung, zum Beispiel ein Anwendungspasswort eines eigenen Benutzers mit Leserechten.
+- Wer lieber GraphQL nutzt, installiert das Plugin WPGraphQL. Der Ablauf bleibt gleich.
+
+## Checkliste für den Livegang
+
+1. Alle URLs aus dem Inventar liefern 200 oder leiten mit 301/308 auf das richtige Ziel weiter.
+2. Titel, Beschreibungen und Canonicals stimmen mit der alten Website überein.
+3. Die neue Sitemap ist in der Search Console eingereicht.
+4. Formulare kommen an, inklusive Spam-Schutz.
+5. Bilder laden auf Mobilgeräten, kein Bild verweist noch auf die alte Domain.
+6. Search Console und Analytics in den ersten vier Wochen wöchentlich mit dem Stand vor dem Umzug vergleichen.
+
+Die Quellen für alle Code-Beispiele: [Astro Content Loader API](https://docs.astro.build/en/reference/content-loader-reference/), [Astro Weiterleitungen](https://docs.astro.build/en/guides/routing/#configured-redirects), [WordPress REST API: Posts](https://developer.wordpress.org/rest-api/reference/posts/), [Paginierung der REST API](https://developer.wordpress.org/rest-api/using-the-rest-api/pagination/).
