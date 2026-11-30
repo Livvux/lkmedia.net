@@ -160,10 +160,14 @@ test('preparation progress exposes its value and inbox examples advance on reque
   const progress = page.getByRole('progressbar', { name: 'Vorbereitung Ihrer Website' });
   await progress.scrollIntoViewIfNeeded();
   await expect(progress).toHaveAttribute('aria-valuenow', '0');
+  // client:visible: ein Klick vor der Hydration wird verschluckt, Astro entfernt `ssr` danach.
+  await expect(page.locator('astro-island[component-url*="PrepChecklist"]')).not.toHaveAttribute('ssr');
   await page.locator('#vorbereitung').getByRole('checkbox').first().check();
   await expect.poll(() => progress.getAttribute('aria-valuenow')).not.toBe('0');
   await page.goto('/handwerk');
   const examples = page.getByRole('list', { name: 'Beispiele eingehender Anfragen und Bewerbungen' });
+  await examples.scrollIntoViewIfNeeded();
+  await expect(page.locator('astro-island[component-url*="InboxDemo"]')).not.toHaveAttribute('ssr');
   const before = await examples.innerText();
   await page.getByRole('button', { name: 'Nächstes Beispiel' }).click();
   await expect(examples).not.toHaveText(before);
