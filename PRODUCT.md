@@ -16,7 +16,7 @@ Businesses that need a website, a WordPress build or takeover, or a practical AI
 
 ## Capabilities and Constraints
 
-Astro 6, TypeScript and Tailwind CSS v4, static pages with a Node adapter for API routes. Contact and booking use `/kontakt` (`/en/contact`) and the anchor `#termin`. Website packages (docweb, handwerkweb, fahrschulweb) are sold through Stripe from `/leistungen`. Individual website projects are advertised from €25,000. WordPress and AI work has no public price: free call, scope, fixed-price quote. Do not invent customers, rankings, measurements, testimonials or AI client projects; the AI pages say plainly what is proven.
+Astro 7, TypeScript and Tailwind CSS v4, static pages with a Node adapter for API routes. Contact and booking use `/kontakt` (`/en/contact`) and the anchor `#termin`. Website packages (docweb, handwerkweb, fahrschulweb) are sold through Stripe from `/leistungen`. Individual website projects are advertised from €25,000. WordPress and AI work has no public price: free call, scope, fixed-price quote. Do not invent customers, rankings, measurements, testimonials or AI client projects; the AI pages say plainly what is proven.
 
 ## Brand Commitments
 

@@ -4,7 +4,8 @@ import { checkPaidSession, SESSION_ID } from "./stripe";
 const setupAmount = 1990;
 const monthlyAmount = 69;
 const minimumTermMonths = 12;
-const price = (amount: number) => `${new Intl.NumberFormat("de-DE").format(amount)} €`;
+const priceFormatter = new Intl.NumberFormat("de-DE");
+const price = (amount: number) => `${priceFormatter.format(amount)} €`;
 
 export const HANDWERKWEB = {
   setupPrice: price(setupAmount),

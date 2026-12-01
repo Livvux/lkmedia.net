@@ -92,6 +92,26 @@ describe("contact", () => {
     expect(String(fetchFn.mock.calls[0]?.[1]?.body)).toContain("remoteip=203.0.113.1");
   });
   it.each([
+    ["a provider HTTP error", async () => Response.json({ success: true }, { status: 503 })],
+    ["an invalid response", async () => new Response("Service unavailable")],
+    ["a non-boolean result", async () => Response.json({ success: "true" })],
+    ["a network error", async () => { throw new TypeError("fetch failed"); }],
+  ])("rejects a Turnstile check after %s", async (_reason, fetchTurnstile) => {
+    send.mockClear();
+    vi.stubEnv("RESEND_API_KEY", "runtime-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-runtime-key");
+    vi.stubGlobal("fetch", fetchTurnstile);
+    const { POST } = await import("../../src/pages/api/contact");
+    const body = new URLSearchParams({ name: "Test", email: "test@example.test", message: "Hello", lang: "en", "cf-turnstile-response": "token" });
+    const response = await POST({
+      request: new Request("https://lkmedia.net/api/contact", { method: "POST", body }),
+      clientAddress: "10.0.0.1",
+    } as Parameters<typeof POST>[0]);
+    expect(response.status).toBe(400);
+    expect(await response.text()).toContain("The security check failed.");
+    expect(send).not.toHaveBeenCalled();
+  });
+  it.each([
     ["captcha", { name: "Test", email: "test@example.test", message: "Hallo" }, /Sicherheitsprüfung/],
     ["missing fields", { name: "Test", email: "", message: "", "cf-turnstile-response": "token" }, /Name, E-Mail und Nachricht/],
   ])("explains %s errors in German plain text for the inline form error", async (_case, fields, text) => {

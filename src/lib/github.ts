@@ -74,6 +74,7 @@ export function createGitHub({ token, fetchFn = fetch }: Opts) {
     const head: string = (await headRes.json()).object.sha;
     const parent = await data(repo, "GET", `git/commits/${head}`);
     const tree = [];
+    // GitHub empfiehlt serielle Schreibzugriffe wegen sekundärer Rate-Limits.
     for (const f of o.files) {
       const blob = await data(repo, "POST", "git/blobs", {
         content: b64(f.content),

@@ -195,6 +195,23 @@ test('large photos are shrunk to 2560 px, transparent PNGs stay PNG', async ({ p
   ]);
 });
 
+test('releases the old preview URL when replacing a photo', async ({ page }) => {
+  await page.goto(`/docweb/onboarding?session_id=${SID}`);
+  const preview = page.locator('#fotos-vorschau img');
+  await pickPhotos(page, [{ name: 'first.png', type: 'image/png', w: 40, h: 40, noise: false, alpha: false }]);
+  await expect(preview).toHaveAttribute('alt', 'first.png');
+  const firstUrl = await preview.getAttribute('src');
+  expect(firstUrl).toMatch(/^blob:/);
+
+  await pickPhotos(page, [{ name: 'second.png', type: 'image/png', w: 40, h: 40, noise: false, alpha: false }]);
+  await expect(preview).toHaveAttribute('alt', 'second.png');
+  const loads = await preview.evaluate(async (img: HTMLImageElement, previous) => {
+    const canFetch = (url: string) => fetch(url).then((response) => response.ok, () => false);
+    return Promise.all([canFetch(previous ?? ''), canFetch(img.src)]);
+  }, firstUrl);
+  expect(loads).toEqual([false, true]);
+});
+
 test('keeps the original when the shrunk file would be larger', async ({ page }) => {
   await page.goto(`/docweb/onboarding?session_id=${SID}`);
   await pickPhotos(page, [

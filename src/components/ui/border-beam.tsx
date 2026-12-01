@@ -1,4 +1,5 @@
-import { type MotionStyle, motion, type Transition } from "motion/react";
+import { domAnimation, LazyMotion, type MotionStyle, type Transition } from "motion/react";
+import * as m from "motion/react-m";
 
 import { cn } from "@/lib/utils";
 
@@ -71,35 +72,37 @@ export const BorderBeam = ({
         } as React.CSSProperties
       }
     >
-      <motion.div
-        className={cn(
-          "absolute aspect-square",
-          "bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent",
-          className,
-        )}
-        style={
-          {
-            width: size,
-            offsetPath: `rect(0 auto auto 0 round ${size}px)`,
-            "--color-from": colorFrom,
-            "--color-to": colorTo,
-            ...style,
-          } as MotionStyle
-        }
-        initial={{ offsetDistance: `${initialOffset}%` }}
-        animate={{
-          offsetDistance: reverse
-            ? [`${100 - initialOffset}%`, `${-initialOffset}%`]
-            : [`${initialOffset}%`, `${100 + initialOffset}%`],
-        }}
-        transition={{
-          repeat: Infinity,
-          ease: "linear",
-          duration,
-          delay: -delay,
-          ...transition,
-        }}
-      />
+      <LazyMotion features={domAnimation} strict>
+        <m.div
+          className={cn(
+            "absolute aspect-square",
+            "bg-linear-to-l from-(--color-from) via-(--color-to) to-transparent",
+            className,
+          )}
+          style={
+            {
+              width: size,
+              offsetPath: `rect(0 auto auto 0 round ${size}px)`,
+              "--color-from": colorFrom,
+              "--color-to": colorTo,
+              ...style,
+            } as MotionStyle
+          }
+          initial={{ offsetDistance: `${initialOffset}%` }}
+          animate={{
+            offsetDistance: reverse
+              ? [`${100 - initialOffset}%`, `${-initialOffset}%`]
+              : [`${initialOffset}%`, `${100 + initialOffset}%`],
+          }}
+          transition={{
+            repeat: Infinity,
+            ease: "linear",
+            duration,
+            delay: -delay,
+            ...transition,
+          }}
+        />
+      </LazyMotion>
     </div>
   );
 };

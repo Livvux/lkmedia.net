@@ -104,13 +104,13 @@ const antwortHinweis =
     ? antwortFehler.text
     : null;
 
-const datum = (iso: string) =>
-  new Intl.DateTimeFormat('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Berlin',
-  }).format(new Date(iso));
+const datumFormatter = new Intl.DateTimeFormat('de-DE', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  timeZone: 'Europe/Berlin',
+});
+const datum = (iso: string) => datumFormatter.format(new Date(iso));
 
 const STATUS: Record<AuftragStatus, { text: string; icon: string; cls: string }> = {
   eingegangen: {

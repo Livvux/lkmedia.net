@@ -12,9 +12,12 @@ const dates = new Map((await getCollection('cases')).map((c) => [c.id, c.data.pu
 const shots = proof.shots
   .filter((s) => dates.has(s.slug))
   .sort((a, b) => +(dates.get(b.slug) ?? 0) - +(dates.get(a.slug) ?? 0));
-const featured = ['eichhoernchenberger', 'klavierbau-milde']
-  .flatMap((slug) => shots.filter((shot) => shot.slug === slug));
-const more = shots.filter((shot) => !featured.includes(shot));
+const featuredSlugs = new Set(['eichhoernchenberger', 'klavierbau-milde']);
+const shotsBySlug = new Map(shots.map((shot) => [shot.slug, shot]));
+const featured = Array.from(featuredSlugs, (slug) => shotsBySlug.get(slug)).filter(
+  (shot) => shot !== undefined,
+);
+const more = shots.filter((shot) => !featuredSlugs.has(shot.slug));
 const src = (s: (typeof shots)[number]) => s.image ?? `/landing/shots/${s.slug}-1440.webp`;
 // Case-Seiten gibt es nur auf Deutsch; englische Links sind markiert.
 const hreflang = proof.langNote ? 'de' : undefined;

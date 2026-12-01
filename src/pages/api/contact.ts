@@ -35,12 +35,18 @@ const TEXT = {
 async function verifyTurnstile(token: string | null, ip: string | null): Promise<boolean> {
   if (!TURNSTILE_SECRET) return true; // dev fallback
   if (!token) return false;
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token, remoteip: ip ?? "" }),
-  });
-  const data = (await r.json()) as { success: boolean };
-  return data.success;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret: TURNSTILE_SECRET, response: token, remoteip: ip ?? "" }),
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!response.ok) return false;
+    const data = (await response.json()) as { success?: unknown } | null;
+    return data?.success === true;
+  } catch {
+    return false;
+  }
 }
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {

@@ -22,7 +22,8 @@ export default defineConfig({
       timeout: 180_000,
     },
     {
-      command: './node_modules/.bin/astro dev --port 4325',
+      // Astro 7 kann unter Coding-Agents sonst in einen Hintergrundprozess wechseln.
+      command: './node_modules/.bin/astro dev --ignore-lock --port 4325',
       url: 'http://localhost:4325',
       // Leere Werte überdecken eine evtl. vorhandene .env – kein echter Stripe-/GitHub-Zugriff.
       env: { PIPELINE_FAKE: '1', STRIPE_SECRET_KEY: '', GITHUB_KUNDEN_TOKEN: '' },

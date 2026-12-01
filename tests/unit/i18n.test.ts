@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { alternatesFor, hasRoute, routeFor, useTranslations } from "../../src/lib/i18n";
+import { alternatesFor, hasRoute, routeFor, getTranslations } from "../../src/lib/i18n";
 
 describe("bilingual routing", () => {
   it("builds paths without locale prefixes", () => {
@@ -10,9 +10,9 @@ describe("bilingual routing", () => {
   });
 
   it("keeps German UI strings", () => {
-    expect(useTranslations("de")("nav.services")).toBe("Leistungen");
-    expect(useTranslations("de")("nav.cases")).toBe("Arbeiten");
-    expect(useTranslations("de")("nav.blog")).toBe("Insights");
+    expect(getTranslations("de")("nav.services")).toBe("Leistungen");
+    expect(getTranslations("de")("nav.cases")).toBe("Arbeiten");
+    expect(getTranslations("de")("nav.blog")).toBe("Insights");
   });
 
   it("serves English only where an English page exists", () => {

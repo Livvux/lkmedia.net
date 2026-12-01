@@ -89,6 +89,6 @@ export const englishPaths: ReadonlySet<string> = new Set(
 
 export const germanPaths: string[] = Object.values(table).flatMap((r) => (r.de ? [r.de] : []));
 
-export function useTranslations(lang: Lang) {
+export function getTranslations(lang: Lang) {
   return (key: keyof (typeof ui)["de"]) => ui[lang][key];
 }

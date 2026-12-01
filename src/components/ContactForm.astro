@@ -162,9 +162,11 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
       // urlencoded wie der native POST ohne JS.
       const body = new URLSearchParams([...new FormData(form)].map(([k, v]) => [k, String(v)]));
       const res = await fetch(form.action, { method: 'POST', body, signal: AbortSignal.timeout(20_000) });
-      if (res.redirected) return location.assign(res.url);
-      // Nur eigene Klartext-Meldungen zeigen, keine HTML-Fehlerseiten.
-      const text = res.headers.get('content-type')?.startsWith('text/plain') ? await res.text() : '';
+      if (res.ok && res.redirected) return location.assign(res.url);
+      // Nur Klartext aus Fehlerantworten anzeigen.
+      const text = !res.ok && res.headers.get('content-type')?.startsWith('text/plain')
+        ? await res.text()
+        : '';
       render({ phase: 'error', text: text || (copy.failed ?? '') });
     } catch {
       render({ phase: 'error', text: copy.offline ?? '' });

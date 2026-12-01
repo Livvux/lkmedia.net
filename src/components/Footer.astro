@@ -1,9 +1,9 @@
 ---
-import { routeFor, useTranslations, type Lang } from '../lib/i18n';
+import { routeFor, getTranslations, type Lang } from '../lib/i18n';
 import Arrow from './Arrow.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = useTranslations(lang);
+const t = getTranslations(lang);
 const year = new Date().getFullYear();
 
 const en = lang === 'en';

@@ -1,5 +1,6 @@
 import { FileText, UserPlus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, domMax, LazyMotion, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 
 // Beispiel-Einträge, keine echten Kunden: zeigen, welche Angaben in der Mail ankommen.
@@ -55,32 +56,36 @@ export default function InboxDemo() {
         className="flex flex-col gap-2"
         aria-label="Beispiele eingehender Anfragen und Bewerbungen"
       >
-        <AnimatePresence initial={false} mode="popLayout">
-          {shown.map(({ n, item }) => (
-            <motion.li
-              key={n}
-              layout
-              initial={reduce ? false : { opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
-              transition={reduce ? { duration: 0 } : { duration: 0.22 }}
-              className="flex gap-3 rounded-xl border border-border bg-card p-3"
-            >
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-tone/15 text-tone">
-                {item.kind === "bewerbung" ? (
-                  <UserPlus className="size-4" />
-                ) : (
-                  <FileText className="size-4" />
-                )}
-              </span>
-              <span className="min-w-0 text-left">
-                <span className="block text-[13px] font-medium text-foreground">{item.title}</span>
-                <span className="block truncate text-[13px] text-foreground/90">{item.line}</span>
-                <span className="block truncate text-xs text-muted-foreground">{item.meta}</span>
-              </span>
-            </motion.li>
-          ))}
-        </AnimatePresence>
+        <LazyMotion features={domMax} strict>
+          <AnimatePresence initial={false} mode="popLayout">
+            {shown.map(({ n, item }) => (
+              <m.li
+                key={n}
+                layout
+                initial={reduce ? false : { opacity: 0, y: -12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.22 }}
+                className="flex gap-3 rounded-xl border border-border bg-card p-3"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-tone/15 text-tone">
+                  {item.kind === "bewerbung" ? (
+                    <UserPlus className="size-4" />
+                  ) : (
+                    <FileText className="size-4" />
+                  )}
+                </span>
+                <span className="min-w-0 text-left">
+                  <span className="block text-[13px] font-medium text-foreground">
+                    {item.title}
+                  </span>
+                  <span className="block truncate text-[13px] text-foreground/90">{item.line}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{item.meta}</span>
+                </span>
+              </m.li>
+            ))}
+          </AnimatePresence>
+        </LazyMotion>
       </ul>
       <button
         type="button"

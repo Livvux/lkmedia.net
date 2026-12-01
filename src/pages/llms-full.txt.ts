@@ -3,11 +3,10 @@ import type { APIRoute } from "astro";
 import { routeFor } from "../lib/i18n";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection(
-    "posts",
-    (p) => p.data.lang === "de" && !p.data.draft && !p.data.noindex,
-  );
-  const guides = await getCollection("guides");
+  const [posts, guides] = await Promise.all([
+    getCollection("posts", (p) => p.data.lang === "de" && !p.data.draft && !p.data.noindex),
+    getCollection("guides"),
+  ]);
   const lines = [
     "# lkmedia — editorial article index",
     "",

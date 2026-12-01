@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Package manager: **pnpm**. Node: **>=22.12.0**.
+Package manager: **pnpm**. Node: **>=22.23.4**.
 
 - `pnpm dev` — Astro dev server (default port 4321)
 - `pnpm build` — Production build to `./dist/` (SSR entry at `dist/server/entry.mjs`)
@@ -21,7 +21,7 @@ Docker: multi-stage build in `Dockerfile` produces Node standalone server listen
 
 ## Architecture
 
-**Astro 6** site for lkmedia.net. `output: 'static'` with `@astrojs/node` standalone adapter — static by default, per-route SSR opt-in via `export const prerender = false`. Tailwind v4 via Vite plugin. MDX content. Sitemap covers German and English pages.
+**Astro 7** site for lkmedia.net. `output: 'static'` with `@astrojs/node` standalone adapter — static by default, per-route SSR opt-in via `export const prerender = false`. Tailwind v4 via Vite plugin. MDX content. Sitemap covers German and English pages.
 
 ### i18n
 

@@ -30,10 +30,10 @@ export const ERFAHRUNG = [
 
 export const MAX_FILES = 5;
 export const MAX_TOTAL_BYTES = 15 * 1024 * 1024;
-const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
 /** Manche Browser (v. a. iOS/Windows) liefern bei HEIC keinen MIME-Type. */
 const HEIC_BY_EXT: Record<string, string> = { heic: "image/heic", heif: "image/heif" };
-const CV_TYPES = [...IMAGE_TYPES, "application/pdf"];
+const CV_TYPES = new Set([...IMAGE_TYPES, "application/pdf"]);
 export const EMAIL = /^[^\s@,;<>"']+@[^\s@,;<>"']+\.[^\s@,;<>"']+$/;
 /** Schneller ausgefüllt = Bot. `dauer` setzt ein Inline-Script; ohne JS fehlt es → kein Urteil. */
 const MIN_FILL_MS = 3000;
@@ -60,14 +60,14 @@ export function isBot(f: FormData): boolean {
 async function collectFiles(
   f: FormData,
   field: string,
-  allowed: readonly string[],
+  allowed: ReadonlySet<string>,
 ): Promise<Attachment[] | null> {
   const files = f.getAll(field).filter((v): v is File => typeof v !== "string" && v.size > 0);
   if (files.length > MAX_FILES) return null;
   if (files.reduce((n, x) => n + x.size, 0) > MAX_TOTAL_BYTES) return null;
   const typeOf = (x: File) =>
     x.type || HEIC_BY_EXT[/\.(heic|heif)$/i.exec(x.name)?.[1].toLowerCase() ?? ""] || "";
-  if (files.some((x) => !allowed.includes(typeOf(x)))) return null;
+  if (files.some((x) => !allowed.has(typeOf(x)))) return null;
   return Promise.all(
     files.map(async (x, i) => ({
       filename: x.name.replace(/[^\w.\- äöüÄÖÜß]/g, "_").slice(0, 100) || `datei-${i + 1}`,

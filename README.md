@@ -1,12 +1,12 @@
 # lkmedia.net
 
-Deutschsprachige Marketing-Website mit Astro 6, MDX, React und Tailwind 4. Statische Seiten und einzelne SSR-Routen laufen als Node-Server hinter Traefik/Cloudflare.
+Deutschsprachige Marketing-Website mit Astro 7, MDX, React und Tailwind 4. Statische Seiten und einzelne SSR-Routen laufen als Node-Server hinter Traefik/Cloudflare.
 
 Stripe-Payment-Links führen zum Onboarding für Docweb, Handwerkweb und Fahrschulweb. Das Backend schreibt Kundendaten und Uploads in private GitHub-Repositories. Kundenformulare, Onboarding-Bestätigungen und Änderungslinks werden per SMTP verschickt; das Hauptkontaktformular nutzt Resend.
 
 ## Setup
 
-Node >=22.12.0 und die in `package.json` festgelegte pnpm-Version verwenden:
+Node >=22.23.4 und die in `package.json` festgelegte pnpm-Version verwenden:
 
 ```sh
 pnpm install --frozen-lockfile

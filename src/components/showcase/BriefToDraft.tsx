@@ -15,6 +15,7 @@ type Props = { lang: Lang };
 
 const STEP_MS = 400;
 const SECTIONS = 5;
+const POINT_FIELDS = ["first", "second", "third"] as const;
 
 const COPY = {
   de: {
@@ -82,20 +83,11 @@ export default function BriefToDraft({ lang }: Props) {
   const [shown, setShown] = useState(SECTIONS);
   const [stage, setStage] = useState(-1);
   const [example, setExample] = useState(true);
-  const [reduce, setReduce] = useState(false);
   const timers = useRef<number[]>([]);
   const tracked = useRef(new Set<string>());
   const root = useRef<HTMLDivElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
   const reviseButton = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduce(mq.matches);
-    const onChange = () => setReduce(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
 
   const clearTimers = () => {
     for (const id of timers.current) window.clearTimeout(id);
@@ -123,7 +115,7 @@ export default function BriefToDraft({ lang }: Props) {
     track("generate");
     setDraft(buildDraft(brief, lang));
     setExample(false);
-    if (reduce) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setShown(SECTIONS);
       setStage(2);
       setPhase("review");
@@ -231,13 +223,12 @@ export default function BriefToDraft({ lang }: Props) {
           </label>
           <fieldset className="grid gap-2">
             <legend className={`${label} mb-1.5`}>{t.points}</legend>
-            {brief.points.map((p, i) => (
+            {POINT_FIELDS.map((point, i) => (
               <input
-                // biome-ignore lint/suspicious/noArrayIndexKey: feste drei Felder
-                key={i}
+                key={point}
                 aria-label={t.point(i + 1)}
                 className={field}
-                value={p}
+                value={brief.points[i]}
                 maxLength={LIMITS.point}
                 onChange={(e) => setPoint(i, e.target.value)}
               />

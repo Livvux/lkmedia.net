@@ -50,6 +50,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Keep animation-timeline separate from the shorthand in current browsers.
+    build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] },
     // Sonst entdeckt Vite die Toolbar erst beim ersten Seitenaufruf, optimiert neu und lädt die Seite neu.
     optimizeDeps: { include: ['astro/runtime/client/dev-toolbar/entrypoint.js'] },
   },

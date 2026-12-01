@@ -335,13 +335,14 @@ export async function antworten(
 ): Promise<void> {
   // Erlaubt: Änderung im eigenen Kunden-Repo; Vertrag/Neukunde in KUNDEN_REPO – je mit eigenem
   // Hash und offener Rückfrage.
-  const typen: string[] =
+  const typen = new Set<string>(
     i.repo === KUNDEN_REPO
       ? [LABELS.vertrag, LABELS.neukunde]
       : i.repo === i.kunde?.repo
         ? [LABELS.aenderung]
-        : [];
-  if (!typen.length) throw new Error("fremder Auftrag");
+        : [],
+  );
+  if (!typen.size) throw new Error("fremder Auftrag");
   const hash = await sessionHash(i.sessionId);
   // ponytail: kein getIssue im Client – Suche über offene Rückfragen des Repos (max. 1000)
   const issue = (await gh.listIssues(i.repo, { labels: [LABELS.rueckfrage] })).find(
@@ -351,7 +352,7 @@ export async function antworten(
     issue &&
     hatHash(issue.body, hash) &&
     issue.labels.includes(LABELS.rueckfrage) &&
-    issue.labels.some((l) => typen.includes(l));
+    issue.labels.some((l) => typen.has(l));
   if (!ok) throw new Error("fremder Auftrag");
   await gh.comment(i.repo, i.nr, `Antwort Kundschaft:\n\n${zitat(i.text)}`);
   await gh.removeLabel(i.repo, i.nr, LABELS.rueckfrage);
