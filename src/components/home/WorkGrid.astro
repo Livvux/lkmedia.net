@@ -49,10 +49,22 @@ const hreflang = proof.langNote ? 'de' : undefined;
         </li>
       ))}
     </ul>
-    <details class="archive">
-      <summary>{proof.langNote ? 'More projects' : 'Weitere Projekte'} ({more.length})<svg class="plus" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></summary>
-      <ul>{more.map((shot) => <li><a href={`/cases/${shot.slug}`} hreflang={hreflang}><strong>{shot.client}</strong><span>{shot.scope} {proof.langNote}</span><b><Arrow /></b></a></li>)}</ul>
-    </details>
+    <ul class="more">
+      {more.map((shot, i) => (
+        <li data-reveal style={`--d:${(i % 3) * 60}ms`}>
+          <a class="tile" href={`/cases/${shot.slug}`} hreflang={hreflang}>
+            <span class="frame">
+              <img src={src(shot)} width="1440" height="900" alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="meta">
+              <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
+              <span class="arrow"><Arrow /></span>
+            </span>
+            <span class="scope">{shot.scope}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
@@ -109,23 +121,15 @@ const hreflang = proof.langNote ? 'de' : undefined;
     .tile:hover .frame { box-shadow: 0 1px 2px #0c0d0e14, 0 28px 56px -28px #0c0d0e66; }
     .tile:hover img { transform: scale(1.025); }
   }
-  .archive { margin-top: clamp(56px, 7vw, 96px); border-block: 1px solid var(--border-strong); }
-  summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; list-style: none; font-size: 17px; font-weight: 530; }
-  summary::-webkit-details-marker { display: none; }
-  .plus { transition: transform 240ms var(--ease-out); }
-  .archive[open] .plus { transform: rotate(45deg); }
-  .archive a { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: baseline; padding-block: 14px; border-top: 1px solid var(--border); }
-  .archive a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-  .archive a span { color: var(--fg-muted); }
-  .archive b { color: var(--fg-dim); }
+  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 48px); margin-top: clamp(72px, 9vw, 128px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--border-strong); }
+  .more .client { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -0.025em; }
   @media (max-width: 900px) {
     .grid { grid-template-columns: 1fr; gap: 56px; }
     .big:nth-child(2) { margin-top: 0; }
+    .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {
     .story div { grid-template-columns: 1fr; gap: 2px; }
-    .archive a { grid-template-columns: 1fr auto; }
-    .archive a span { grid-column: 1; }
-    .archive a b { grid-column: 2; grid-row: 1 / 3; }
+    .more { grid-template-columns: 1fr; }
   }
 </style>

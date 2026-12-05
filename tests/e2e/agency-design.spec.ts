@@ -11,8 +11,7 @@ test('homepage connects hero, services, work evidence and the project enquiry', 
   await expect(page).toHaveURL(/#arbeit$/);
   await expect(page.locator('#arbeit h2')).toBeInViewport();
 
-  await page.locator('#arbeiten summary').click();
-  await expect(page.locator('#arbeiten details a').first()).toBeVisible();
+  await expect(page.locator('#arbeiten .more a')).toHaveCount(6);
 
   const services = page.locator('#leistungen');
   for (const [name, href] of [
