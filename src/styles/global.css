@@ -217,13 +217,15 @@ img {
   color: var(--fg);
 }
 
-@media (min-width:801px) {
-  body:has(.home) .wrap { max-width:1376px; padding-inline:48px; }
+@media (min-width: 801px) {
+  .studio-page .wrap {
+    max-width: 1376px;
+    padding-inline: 48px;
+  }
 }
 
 /* The studio pages share the same neutral palette from entry to enquiry. */
-.studio-page,
-.studio-page .paper {
+.studio-page {
   --section-space: clamp(88px, 12vw, 172px);
   --bg: #090a0b;
   --bg-elev: #111214;
@@ -241,13 +243,9 @@ img {
   --signal-dim: #ffffff12;
   color-scheme: dark;
 }
-:is(.home, .sd, .services-page) :is(.display, .section-title) {
-  font-weight: 510;
-  letter-spacing: -.022em;
-}
 
-/* Startseite: Papier ist wieder hell. Neutrales Papier zum neutralen Schwarz, Tinte statt Grün. */
-.home .paper {
+/* Studio-Seiten: Papier ist hell. Neutrales Papier zum neutralen Schwarz, Tinte statt Grün. */
+.studio-page .paper {
   --bg: #ecebe7;
   --bg-elev: #e4e3df;
   --bg-card: #f5f4f1;
@@ -267,7 +265,17 @@ img {
   color: var(--fg);
 }
 
-.home .section-title {
+.studio-page :is(.display, .section-title) {
+  font-weight: 510;
+}
+
+.studio-page .display {
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.038em;
+}
+
+.studio-page .section-title {
   font-size: clamp(34px, 4.6vw, 64px);
   line-height: 1.02;
   letter-spacing: -0.032em;
