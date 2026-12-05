@@ -70,6 +70,8 @@ test('the featured project follows the scroll position and rests with reduced mo
   await page.goto('/');
   const image = page.locator('#arbeit img');
   const scale = () => image.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a);
+  // Die Scroll-Timeline greift erst mit dem ersten Frame nach dem Laden.
+  await expect.poll(scale).toBeGreaterThan(1);
   const start = await scale();
   await image.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(scale).toBeLessThan(start);
