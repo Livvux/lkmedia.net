@@ -22,18 +22,17 @@ const seo = {
 ---
 <Base seo={seo}>
   <section class="case-index wrap">
-    <p class="eyebrow">Ausgewählte Arbeiten</p>
-    <h1 class="case-title">Webdesign-Referenzen & SEO-Ergebnisse.</h1>
-    <p class="case-intro">Websites, Plattformen und SEO-Projekte. Ein Einblick in die Aufgaben, die Umsetzung und die Menschen dahinter.</p>
+    <h1 class="display">Webdesign-Referenzen <span class="quiet">& SEO-Ergebnisse.</span></h1>
+    <p class="lede case-intro">Websites, Plattformen und SEO-Projekte. Ein Einblick in die Aufgaben, die Umsetzung und die Menschen dahinter.</p>
     <ul class="case-grid">
       {cases.map((c) => (
-        <li><a href={`/cases/${c.id}`} class="group block">
-          <div class="aspect-[16/9] rounded-3xl overflow-hidden bg-black/5 dark:bg-white/5">
-            <img src={c.data.heroImage} alt={c.data.title} width="1440" height="810" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300 motion-reduce:transform-none" loading="lazy" decoding="async" />
-          </div>
-          <div class="mt-4 text-sm uppercase tracking-wider text-black/50 dark:text-white/50">{nicheLabel[c.data.niche] ?? c.data.niche}</div>
-          <h2 class="text-2xl font-medium mt-2 tracking-tight">{c.data.title}</h2>
-          <div class="text-black/60 dark:text-white/60 mt-1">{c.data.summary}</div>
+        <li><a href={`/cases/${c.id}`} class="case">
+          <span class="frame">
+            <img src={c.data.heroImage} alt="" width="1440" height="810" loading="lazy" decoding="async" />
+          </span>
+          <span class="niche">{nicheLabel[c.data.niche] ?? c.data.niche}</span>
+          <h2>{c.data.title}</h2>
+          <span class="summary">{c.data.summary}</span>
         </a></li>
       ))}
     </ul>
@@ -41,9 +40,24 @@ const seo = {
 </Base>
 
 <style>
-  .case-index { padding-block: clamp(64px, 8vw, 112px) 112px; }
-  .case-title { max-width: 18ch; margin-top: 22px; font-size: clamp(40px, 4.8vw, 64px); line-height: 1.06; font-weight: 510; letter-spacing: -0.022em; }
-  .case-intro { max-width: 56ch; margin-top: 24px; color: var(--fg-muted); font-size: 19px; line-height: 1.7; }
-  .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 32px; margin-top: 56px; }
-  @media (max-width: 640px) { .case-grid { grid-template-columns: 1fr; gap: 40px; } }
+  .case-index { padding-block: clamp(56px, 9vw, 136px) var(--section-space); }
+  .display { max-width: 16ch; }
+  .display .quiet { display: block; }
+  .case-intro { margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; padding-inline-end: max(0px, calc(100% - 56ch)); border-top: 1px solid var(--border-strong); max-width: none; }
+  .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 6vw, 96px) clamp(24px, 4vw, 64px); margin-top: clamp(56px, 7vw, 104px); }
+  /* Das neueste Projekt führt über die volle Breite. */
+  .case-grid li:first-child { grid-column: 1 / -1; }
+  .case { display: grid; gap: 8px; }
+  .frame { display: block; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }
+  .case-grid li:first-child .frame { aspect-ratio: 21 / 9; }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 600ms var(--ease-out); }
+  .niche { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  h2 { max-width: 28ch; font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
+  .summary { max-width: 62ch; color: var(--fg-muted); font-size: 17px; line-height: 1.6; }
+  .case:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  @media (hover: hover) { .case:hover img { transform: scale(1.025); } }
+  @media (max-width: 640px) {
+    .case-grid { grid-template-columns: 1fr; }
+    .case-grid li:first-child .frame { aspect-ratio: 16 / 9; }
+  }
 </style>

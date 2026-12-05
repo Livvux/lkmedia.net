@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
 import { blogPostUrl, blogTopicIds, blogTopics } from '../../lib/blog-topics';
+import Arrow from '../../components/Arrow.astro';
 
 const posts = (await getCollection('posts', (p) => p.data.lang === 'de' && !p.data.draft && !p.data.noindex))
   .sort((a, b) => +b.data.pubDate - +a.data.pubDate);
@@ -19,13 +20,10 @@ const seo = {
 };
 ---
 <Base seo={seo}>
-  <div class="wrap pb-24 pt-28 md:pt-36">
-    <header class="max-w-4xl">
-      <p class="eyebrow">Blog / Praxiswissen</p>
-      <h1 class="mt-5 text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-        SEO, Webdesign & Marketing.
-      </h1>
-      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/65">
+  <div class="wrap blog-index">
+    <header>
+      <h1 class="display">SEO, Webdesign <span class="quiet">& Marketing.</span></h1>
+      <p class="lede blog-intro">
         Wissen, nach Themen geordnet: Entscheidungen rund um Websites, SEO und Marketing. Konkrete Fragen, reale
         Projektkontexte und transparente Grenzen statt austauschbarer SEO-Texte.
       </p>
@@ -37,8 +35,8 @@ const seo = {
           {group.title}
         </a>
       ))}
-      <a href="/anleitungen" class="rounded-full border border-white/15 px-4 py-2 text-sm text-white/75 transition-colors hover:border-white/40 hover:text-white">
-        Anleitungen: WordPress zu Astro und Next.js →
+      <a href="/anleitungen" class="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-white/75 transition-colors hover:border-white/40 hover:text-white">
+        Anleitungen: WordPress zu Astro und Next.js<Arrow dir="right" />
       </a>
     </nav>
 
@@ -47,11 +45,11 @@ const seo = {
         <section id={group.id} class="scroll-mt-24 border-t border-white/15 py-12 md:py-16" aria-labelledby={`heading-${group.id}`}>
           <div class="grid gap-9 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-4">
-              <h2 id={`heading-${group.id}`} class="text-3xl font-semibold tracking-tight">{group.title}</h2>
+              <h2 id={`heading-${group.id}`} class="topic-title">{group.title}</h2>
               <p class="mt-3 max-w-md leading-relaxed text-white/60">{group.description}</p>
               {group.offer && (
-                <a href={group.offer.href} class="mt-5 inline-block text-sm font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
-                  {group.offer.label} →
+                <a href={group.offer.href} class="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+                  {group.offer.label}<Arrow dir="right" />
                 </a>
               )}
             </div>
@@ -81,7 +79,7 @@ const seo = {
         <section class="border-t border-white/15 py-12 md:py-16" aria-labelledby="weitere-beitraege">
           <div class="grid gap-9 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-4">
-              <h2 id="weitere-beitraege" class="text-3xl font-semibold tracking-tight">Weitere Einblicke</h2>
+              <h2 id="weitere-beitraege" class="topic-title">Weitere Einblicke</h2>
               <p class="mt-3 max-w-md leading-relaxed text-white/60">
                 Einzelne technische und persönliche Beiträge, die keine eigene Themenreihe benötigen.
               </p>
@@ -110,3 +108,11 @@ const seo = {
     </div>
   </div>
 </Base>
+
+<style>
+  .blog-index { padding-block: clamp(56px, 9vw, 136px) var(--section-space); }
+  .display { max-width: 16ch; }
+  .display .quiet { display: block; }
+  .blog-intro { margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; padding-inline-end: max(0px, calc(100% - 56ch)); border-top: 1px solid var(--border-strong); max-width: none; }
+  .topic-title { font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
+</style>

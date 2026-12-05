@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { routeFor } from '../lib/i18n';
+import Arrow from '../components/Arrow.astro';
 
 const seo = {
   title: 'Über Lucas',
@@ -38,61 +39,71 @@ const person = {
 };
 ---
 <Base seo={seo} jsonLd={[person]}>
-  <section class="pt-20 md:pt-28 pb-12 px-6 max-w-4xl mx-auto">
-    <p class="eyebrow mb-6">Entwicklung aus Rastatt</p>
-    <h1 class="text-5xl md:text-7xl font-semibold tracking-tight mb-6">Ich bin Lucas.</h1>
-    <p class="text-xl md:text-2xl text-black/70 dark:text-white/70 leading-relaxed max-w-2xl">
-      Ich baue Websites, WordPress-Lösungen und praktische KI-Systeme, die Unternehmen im Alltag weiterbringen.
-    </p>
-  </section>
+  <header class="about-hero wrap">
+    <div>
+      <h1 class="display">Ich bin Lucas.</h1>
+      <p class="lede">Ich baue Websites, WordPress-Lösungen und praktische KI-Systeme, die Unternehmen im Alltag weiterbringen.</p>
+    </div>
+    <figure class="photo">
+      <img src="/home/lucas-1600.webp" alt="Portrait Lucas Kleipoedszus" width="1600" height="1380" decoding="async" fetchpriority="high" />
+    </figure>
+  </header>
 
-  <section class="py-12 px-6 max-w-4xl mx-auto">
-    <div class="aspect-[4/3] w-full max-w-2xl rounded-3xl overflow-hidden bg-black/5 dark:bg-white/5">
-      <img src="/ueber/portrait.webp" alt="Portrait Lucas Kleipoedszus" width="600" height="600" class="w-full h-full object-cover" decoding="async" />
+  <section class="paper section">
+    <div class="wrap about-body">
+      <div class="bio">
+        <p>
+          Mein Name ist Lucas Kleipoedszus. Ich bin Full-Stack-Entwickler mit einem Hintergrund in SEO und Marketing und baue seit 2015 Websites. Mich interessiert, ob eine Website ihre Aufgabe im Geschäft erfüllt: Anfragen bringen, Abläufe vereinfachen, schnell laden.
+        </p>
+        <p>
+          Ich arbeite mit Kanzleien, Immobilienmaklern und Kliniken ebenso wie mit Handwerksbetrieben, Fahrschulen und Vereinen. Das Werkzeug richtet sich nach der Aufgabe: WordPress, wenn Ihr Team Inhalte selbst pflegt. Astro und eigener Code, wenn es auf Ladezeit oder besondere Abläufe ankommt. KI und Automatisierung, wo sich wiederkehrende Arbeit abnehmen lässt, mit einem Menschen, der freigibt.
+        </p>
+        <p>
+          Ich schreibe den Code und die Texte selbst. Kein Outsourcing, kein Whitelabel-Team im Hintergrund: Vom ersten Gespräch bis zum Launch sprechen Sie mit dem Menschen, der Ihr Projekt baut.
+        </p>
+      </div>
+      <div>
+        <h2>Erfahrung & Arbeitsweise</h2>
+        <ul class="facts">
+          {credentials.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
     </div>
   </section>
 
-  <section class="py-16 px-6 max-w-4xl mx-auto space-y-6 text-lg md:text-xl text-black/80 dark:text-white/80 leading-relaxed">
-    <p>
-      Mein Name ist Lucas Kleipoedszus. Ich bin Full-Stack-Entwickler mit einem Hintergrund in SEO und Marketing und baue seit 2015 Websites. Mich interessiert, ob eine Website ihre Aufgabe im Geschäft erfüllt: Anfragen bringen, Abläufe vereinfachen, schnell laden.
-    </p>
-    <p>
-      Ich arbeite mit Kanzleien, Immobilienmaklern und Kliniken ebenso wie mit Handwerksbetrieben, Fahrschulen und Vereinen. Das Werkzeug richtet sich nach der Aufgabe: WordPress, wenn Ihr Team Inhalte selbst pflegt. Astro und eigener Code, wenn es auf Ladezeit oder besondere Abläufe ankommt. KI und Automatisierung, wo sich wiederkehrende Arbeit abnehmen lässt, mit einem Menschen, der freigibt.
-    </p>
-    <p>
-      Ich schreibe den Code und die Texte selbst. Kein Outsourcing, kein Whitelabel-Team im Hintergrund: Vom ersten Gespräch bis zum Launch sprechen Sie mit dem Menschen, der Ihr Projekt baut.
-    </p>
-  </section>
-
-  <section class="py-16 px-6 max-w-4xl mx-auto border-t border-black/10 dark:border-white/10">
-    <h2 class="text-3xl md:text-4xl font-semibold tracking-tight mb-10">Erfahrung & Arbeitsweise</h2>
-    <ul class="space-y-4">
-      {credentials.map((c) => (
-        <li class="flex items-start gap-4 text-lg md:text-xl text-black/80 dark:text-white/80">
-          <span class="text-black/60 dark:text-white/60 mt-1">—</span>
-          <span>{c}</span>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="py-16 px-6 max-w-4xl mx-auto border-t border-black/10 dark:border-white/10" aria-labelledby="ueber-leistungen">
-    <h2 id="ueber-leistungen" class="text-3xl md:text-4xl font-semibold tracking-tight mb-10">Leistungen</h2>
-    <ul class="space-y-2">
+  <section class="section wrap" aria-labelledby="ueber-leistungen">
+    <h2 id="ueber-leistungen" class="section-title">Leistungen</h2>
+    <ul class="service-rows">
       {services.map((s) => (
-        <li>
-          <a href={s.href} class="inline-flex min-h-11 items-center gap-3 text-lg md:text-xl underline underline-offset-4">
-            {s.label} <span aria-hidden="true">→</span>
-          </a>
-        </li>
+        <li><a href={s.href}>{s.label}<Arrow /></a></li>
       ))}
     </ul>
-  </section>
-
-  <section class="py-24 px-6 max-w-4xl mx-auto border-t border-black/10 dark:border-white/10">
-    <div class="text-black/60 dark:text-white/60 text-sm tracking-widest mb-6">KONTAKT</div>
-    <a href="mailto:lucas@lkmedia.net" class="block break-words text-2xl md:text-4xl font-semibold tracking-tight hover:text-black/70 dark:text-white/70 transition-colors">
-      Direkte Anfrage: lucas@lkmedia.net
-    </a>
+    <p class="mail-note">Direkte Anfrage</p>
+    <a href="mailto:lucas@lkmedia.net" class="mail">lucas@lkmedia.net</a>
   </section>
 </Base>
+
+<style>
+  .about-hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: clamp(32px, 6vw, 96px); padding-block: clamp(56px, 9vw, 136px) clamp(72px, 9vw, 136px); }
+  .about-hero .lede { margin-top: clamp(28px, 3vw, 40px); max-width: 40ch; }
+  .photo { overflow: hidden; margin: 0; border-radius: 4px; background: var(--bg-card); }
+  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 55% 20%; filter: grayscale(1); }
+  .about-body { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 48px clamp(40px, 6vw, 96px); }
+  .bio { display: grid; gap: 1.2em; max-width: 34em; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.5; letter-spacing: -0.015em; }
+  .bio p + p { color: var(--fg-muted); }
+  h2:not(.section-title) { font-size: clamp(20px, 1.7vw, 24px); font-weight: 520; letter-spacing: -0.025em; line-height: 1.2; }
+  .facts { margin-top: 20px; border-top: 1px solid var(--border-strong); }
+  .facts li { padding-block: 14px; border-bottom: 1px solid var(--border); font-size: 17px; }
+  .service-rows { margin-top: clamp(48px, 6vw, 88px); border-top: 1px solid var(--border-strong); }
+  .service-rows a { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: clamp(26px, 3vw, 40px); border-bottom: 1px solid var(--border-strong); font-size: clamp(28px, 3.2vw, 44px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+  .service-rows :global(.arrow-icon) { width: 24px; height: 24px; color: var(--fg-dim); transition: transform 180ms var(--ease-out), color 180ms; }
+  @media (hover: hover) { .service-rows a:hover :global(.arrow-icon) { color: var(--fg); transform: translate(3px, -3px); } }
+  .mail-note { margin-top: clamp(72px, 9vw, 128px); color: var(--fg-muted); font-size: 17px; }
+  .mail { display: inline-block; margin-top: 10px; font-size: clamp(28px, 4.6vw, 64px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.02; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; text-decoration-color: var(--border-strong); transition: text-decoration-color 180ms; }
+  .mail:hover { text-decoration-color: currentColor; }
+  @media (max-width: 860px) {
+    .about-hero, .about-body { grid-template-columns: 1fr; }
+    .about-hero { align-items: start; }
+    .photo { max-width: 420px; }
+  }
+</style>
