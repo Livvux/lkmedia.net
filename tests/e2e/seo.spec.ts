@@ -49,7 +49,7 @@ test('homepage names its local service area and links the Rastatt SEO page', asy
   await expect(page.locator('main')).toContainText('Rastatt, Mittelbaden und der Südpfalz');
   await expect(page.locator('#leistungen a[href="/seo-rastatt"]')).toHaveText('Optimierung & Wartung');
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('ProfessionalService');
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /WordPress.*KI-Automatisierung.*Rastatt/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Rastatt.*WordPress.*KI-Abläufe/);
 });
 
 
