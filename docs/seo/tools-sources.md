@@ -15,6 +15,23 @@ Suchvolumen pro Monat laut OpenSEO/DataForSEO am 06.12.2026 (Deutschland / USA),
 
 Der LocalBusiness-Generator wurde deshalb nicht gebaut. Der Weiterleitungs-Generator hat wenig Suchnachfrage und existiert wegen der Migrations-Anleitungen, die auf ihn verlinken.
 
+Zweiter Durchgang am 06.12.2026 (gleiche Quelle, DE / US):
+
+| Suchanfrage | DE | US |
+|---|---|---|
+| llms.txt | – | 3.600 |
+| llms.txt generator | 170 | 390 |
+| llms.txt validator | – | 210 |
+| ki crawler / ai crawlers | 140 | 210 |
+| gptbot | 170 | 480 |
+| claudebot | 1.000 | 8.100 |
+| geo optimierung / generative engine optimization | 1.000 | 4.400 |
+| ki sichtbarkeit | 210 | – |
+| serp snippet generator | 480 | 10 |
+| faq schema generator | 30 | 390 |
+
+„–“ heißt: kein Wert geliefert, nicht null. Die Treffer zu „claudebot“ in den USA handeln überwiegend von einem gleichnamigen Agenten-Projekt; die Zahl taugt nicht als Erwartung für die Crawler-Liste. Gebaut: KI-Crawler-Liste, llms.txt-Generator und -Validator, Anleitung KI-Sichtbarkeit (Quellen: `ai-visibility-sources.md`). Nicht gebaut: Snippet-Vorschau (Googles Kürzungsgrenzen sind nicht dokumentiert) und Schema-Generatoren (in DE kaum Nachfrage, FAQ-Rich-Results stark eingeschränkt).
+
 ## KI-Crawler (`src/lib/tools/ai-bots.ts`)
 
 Aufgenommen ist nur, was der Anbieter auf seiner eigenen Seite als Token dokumentiert. Am 06.12.2026 wurde jede der neun Quellseiten abgerufen (Meta im Browser, weil die Seite `curl` mit 400 abweist) und jedes der 20 Tokens dort wörtlich gefunden. `honors: false` heißt: Der Anbieter schreibt selbst, dass der Abruf robots.txt übergehen kann.
@@ -68,6 +85,6 @@ Nicht belegt und deshalb vom Generator abgelehnt statt geschrieben: Pfade mit Le
 
 ## Wieder prüfen
 
-- Wenn ein Anbieter seine Crawler-Seite ändert, spätestens halbjährlich: Tabelle durchgehen, `AI_BOTS_CHECKED` setzen. Das Datum steht sichtbar auf beiden robots.txt-Seiten.
+- Wenn ein Anbieter seine Crawler-Seite ändert, spätestens halbjährlich: Tabelle durchgehen, die Aussagen in `note` (de/en) abgleichen, `AI_BOTS_CHECKED` setzen. Das Datum steht sichtbar auf beiden robots.txt-Seiten und der KI-Crawler-Liste.
 - Bei neuen Hauptversionen von Astro und Next.js: die beiden Redirect-Abschnitte.
 - 28 Tage nach Veröffentlichung: Impressionen und Klicks der vier Seiten je Sprache in der Search Console, getrennt von `meow.lkmedia.net` (siehe `measurement.md`).

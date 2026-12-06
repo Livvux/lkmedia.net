@@ -1,0 +1,233 @@
+---
+import ToolShell from './ToolShell.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { buildLlms, checkLlms, describeLlms, type LlmsUi } from '../../lib/tools/llms';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const guide = routeFor('guideAi', lang);
+
+const c = lang === 'en'
+  ? {
+      seo: {
+        title: 'llms.txt generator and validator (spec v2.1)',
+        description: 'Write an llms.txt or check an existing one line by line against the llms.txt specification v2.1. Free, in your browser, nothing is uploaded.',
+      },
+      title: ['llms.txt generator and validator.', 'Line by line against the specification.'] as [string, string],
+      lede: 'Write the file from a few fields, or paste the one you have and see which line breaks the format. Built on the llms.txt specification v2.1.',
+      build: 'Write an llms.txt',
+      check: 'Check an existing llms.txt',
+      name: 'Name of the site or project (H1, required)',
+      summary: 'Short summary (blockquote)',
+      details: 'More details (optional, no H1 or H2)',
+      links: 'Links: one per line as Title | URL | Note. A line with ## Name starts a section.',
+      section: 'Pages',
+      output: 'Your llms.txt',
+      paste: 'Paste the content of your llms.txt',
+      result: 'Result',
+      copy: 'Copy', copied: 'Copied', save: 'Save as file', toCheck: 'Check this file below',
+      skipped: 'Links line {line} left out: no http(s) URL.',
+      noscript: 'The generator and validator need JavaScript. Without it, the examples stay as they are.',
+      example: {
+        name: 'Example Bakery',
+        summary: 'Bread and pastries from Rastatt, baked fresh every morning.',
+        details: 'Open Monday to Saturday. Orders for the next day until 2 pm.',
+        links: 'Products | https://example.com/products | Bread, rolls and cakes\nContact | https://example.com/contact | Phone, address, directions\n\n## More\nAbout us | https://example.com/about',
+        check: '# Example Bakery\n\nBread and pastries from Rastatt.\n\n## Pages\n- [Products](https://example.com/products): Bread and rolls\n- Opening hours: Mon–Sat 6 am–6 pm\n- [Contact](https://example.com/contact) phone and directions\n',
+      },
+      ui: {
+        valid: 'Valid. Sections: {sections}, links: {links}, notes: {warnings}.',
+        invalid: 'Errors: {errors}, notes: {warnings}.',
+        line: 'Line {line}:',
+        codes: {
+          h1: 'The file must start with an H1: “# Name”.',
+          'h1-extra': 'Only one H1 is allowed.',
+          base: '“Base URL:” needs an absolute http(s) address.',
+          link: 'List items in H2 sections start with a link: “- [Name](URL)”.',
+          url: 'The link target is not a valid http(s) URL.',
+          summary: 'Note: the short summary as a blockquote (“> …”) is missing after the H1.',
+          notes: 'Note: separate notes from the link with a colon: “- [Name](URL): note”.',
+          empty: 'Note: this section contains no links.',
+        },
+      } satisfies LlmsUi,
+      how: {
+        title: 'What belongs in an llms.txt.',
+        intro: 'A Markdown file at /llms.txt that points language models and agents to the pages that matter, with one line on each.',
+        points: [
+          { title: 'Only the H1 is required', body: 'The name of the site or project. Then, in this order: a summary as a blockquote, optional details without H1 or H2, and sections with an H2 heading and a list of links.' },
+          { title: 'Every list item is a link', body: 'In an H2 section each item starts with [Name](URL), optionally followed by a colon and a note. Relative URLs resolve against the file’s own address or a “Base URL:” line.' },
+          { title: 'Short beats complete', body: 'The file is a map, not a copy of the site. Pick the pages that answer the questions about you; the sitemap stays the full list.' },
+          { title: 'Google does not read it', body: 'Google states that Google Search ignores llms.txt and that you need no such file to appear in its AI features. Agents and developer tools that look for the file use it.' },
+        ],
+      },
+      faq: [
+        { q: 'Does an llms.txt get my site into ChatGPT or Google AI answers?', a: 'There is no evidence of that. Google states that Google Search ignores llms.txt. The pages of OpenAI, Perplexity and Bing we checked on AI search do not mention the file. What counts there is crawler access, indexing and content worth citing.' },
+        { q: 'Then why create one?', a: 'It is cheap and helps agents and developer tools that look for it to find the right pages quickly. The specification lists AI labs that publish llms.txt files for their own documentation.' },
+        { q: 'Where does the file go?', a: 'At /llms.txt in the root of the site. The specification also allows it at a subpath such as /docs/llms.txt; it then covers the URLs below that path.' },
+        { q: 'Why is the validator stricter than other tools?', a: 'It only flags what version 2.1 of the specification defines, but it flags all of it: a missing H1, list items without a link, unusable URLs. Missing summaries, notes without a colon and empty sections are notes, not errors.' },
+      ],
+      cta: { title: 'More than one file.', body: 'Whether AI answers name your site depends on crawler access, indexing and content. Lucas checks all three and implements the changes you agree on.', label: 'Have your site checked', service: 'seo' as const },
+      guide: ['What actually matters for AI answers is in the guide', 'AI visibility', '.'],
+    }
+  : {
+      seo: {
+        title: 'llms.txt Generator und Validator (Spezifikation v2.1)',
+        description: 'llms.txt erstellen oder eine vorhandene Datei Zeile für Zeile gegen die Spezifikation v2.1 prüfen. Kostenlos, im Browser, ohne Upload.',
+      },
+      title: ['llms.txt-Generator und -Validator.', 'Zeile für Zeile nach der Spezifikation.'] as [string, string],
+      lede: 'Die Datei aus wenigen Feldern schreiben oder die vorhandene einfügen und sehen, welche Zeile das Format bricht. Grundlage ist die llms.txt-Spezifikation v2.1.',
+      build: 'llms.txt erstellen',
+      check: 'Vorhandene llms.txt prüfen',
+      name: 'Name der Website oder des Projekts (H1, Pflicht)',
+      summary: 'Kurzbeschreibung (Blockzitat)',
+      details: 'Weitere Angaben (optional, ohne H1 oder H2)',
+      links: 'Links: eine Zeile je Link als Titel | URL | Notiz. Eine Zeile mit ## Name beginnt einen Abschnitt.',
+      section: 'Seiten',
+      output: 'Ihre llms.txt',
+      paste: 'Inhalt Ihrer llms.txt einfügen',
+      result: 'Ergebnis',
+      copy: 'Kopieren', copied: 'Kopiert', save: 'Als Datei speichern', toCheck: 'Unten prüfen',
+      skipped: 'Links-Zeile {line} nicht übernommen: keine http(s)-URL.',
+      noscript: 'Generator und Validator brauchen JavaScript. Ohne bleiben die Beispiele unverändert.',
+      example: {
+        name: 'Beispiel Bäckerei',
+        summary: 'Brot und Gebäck aus Rastatt, jeden Morgen frisch gebacken.',
+        details: 'Geöffnet Montag bis Samstag. Bestellungen für den nächsten Tag bis 14 Uhr.',
+        links: 'Sortiment | https://example.com/sortiment | Brote, Brötchen und Kuchen\nKontakt | https://example.com/kontakt | Telefon, Adresse, Anfahrt\n\n## Mehr\nÜber uns | https://example.com/ueber-uns',
+        check: '# Beispiel Bäckerei\n\nBrot und Gebäck aus Rastatt.\n\n## Seiten\n- [Sortiment](https://example.com/sortiment): Brote und Brötchen\n- Öffnungszeiten: Mo–Sa 6–18 Uhr\n- [Kontakt](https://example.com/kontakt) Telefon und Anfahrt\n',
+      },
+      ui: {
+        valid: 'Gültig. Abschnitte: {sections}, Links: {links}, Hinweise: {warnings}.',
+        invalid: 'Fehler: {errors}, Hinweise: {warnings}.',
+        line: 'Zeile {line}:',
+        codes: {
+          h1: 'Die Datei muss mit einer H1 beginnen: „# Name“.',
+          'h1-extra': 'Nur eine H1 ist erlaubt.',
+          base: '„Base URL:“ braucht eine absolute http(s)-Adresse.',
+          link: 'Listeneinträge in H2-Abschnitten beginnen mit einem Link: „- [Name](URL)“.',
+          url: 'Das Link-Ziel ist keine gültige http(s)-URL.',
+          summary: 'Hinweis: Nach der H1 fehlt die Kurzbeschreibung als Blockzitat („> …“).',
+          notes: 'Hinweis: Notizen mit Doppelpunkt vom Link trennen: „- [Name](URL): Notiz“.',
+          empty: 'Hinweis: Dieser Abschnitt enthält keine Links.',
+        },
+      } satisfies LlmsUi,
+      how: {
+        title: 'Was in eine llms.txt gehört.',
+        intro: 'Eine Markdown-Datei unter /llms.txt, die Sprachmodelle und Agenten zu den wichtigen Seiten führt, mit je einer Zeile dazu.',
+        points: [
+          { title: 'Pflicht ist nur die H1', body: 'Der Name der Website oder des Projekts. Danach in dieser Reihenfolge: eine Kurzbeschreibung als Blockzitat, optionale Angaben ohne H1 oder H2 und Abschnitte mit H2-Überschrift und einer Liste von Links.' },
+          { title: 'Jeder Listeneintrag ist ein Link', body: 'In einem H2-Abschnitt beginnt jeder Eintrag mit [Name](URL), optional gefolgt von Doppelpunkt und Notiz. Relative URLs gelten gegenüber der Adresse der Datei oder einer Zeile „Base URL:“.' },
+          { title: 'Kurz schlägt vollständig', body: 'Die Datei ist eine Karte, keine Kopie der Website. Nehmen Sie die Seiten, die die Fragen zu Ihnen beantworten; die Sitemap bleibt die vollständige Liste.' },
+          { title: 'Google liest sie nicht', body: 'Google schreibt, dass die Google-Suche llms.txt ignoriert und für ihre KI-Funktionen keine solche Datei nötig ist. Genutzt wird sie von Agenten und Entwickler-Tools, die nach ihr suchen.' },
+        ],
+      },
+      faq: [
+        { q: 'Bringt eine llms.txt meine Website in ChatGPT oder Googles KI-Antworten?', a: 'Dafür gibt es keinen Beleg. Google schreibt, dass die Google-Suche llms.txt ignoriert. Die geprüften Seiten von OpenAI, Perplexity und Bing zur KI-Suche erwähnen die Datei nicht. Dort zählen Crawler-Zugang, Indexierung und zitierwürdige Inhalte.' },
+        { q: 'Warum dann eine anlegen?', a: 'Sie kostet wenig und hilft Agenten und Entwickler-Tools, die nach ihr suchen, schnell die richtigen Seiten zu finden. Die Spezifikation nennt KI-Labore, die llms.txt-Dateien für ihre eigene Dokumentation veröffentlichen.' },
+        { q: 'Wohin gehört die Datei?', a: 'Unter /llms.txt im Wurzelverzeichnis der Website. Die Spezifikation erlaubt sie auch unter einem Unterpfad wie /docs/llms.txt; dann gilt sie für die URLs darunter.' },
+        { q: 'Warum ist der Validator strenger als andere Tools?', a: 'Er meldet nur, was Version 2.1 der Spezifikation festlegt, das aber vollständig: fehlende H1, Listeneinträge ohne Link, unbrauchbare URLs. Fehlende Kurzbeschreibung, Notizen ohne Doppelpunkt und leere Abschnitte sind Hinweise, keine Fehler.' },
+      ],
+      cta: { title: 'Mehr als eine Datei.', body: 'Ob KI-Antworten Ihre Website nennen, entscheiden Crawler-Zugang, Indexierung und Inhalte. Lucas prüft alle drei und setzt die vereinbarten Änderungen um.', label: 'Website prüfen lassen', service: 'seo' as const },
+      guide: ['Was für KI-Antworten wirklich zählt, steht in der Anleitung', 'KI-Sichtbarkeit', '.'],
+    };
+
+const ex = c.example;
+const built = buildLlms({ ...ex, section: c.section });
+const report = describeLlms(checkLlms(built.text), c.ui);
+const checked = describeLlms(checkLlms(ex.check), c.ui);
+---
+<ToolShell lang={lang} route="llmsTxt" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta}>
+  <noscript><p class="tool-note">{c.noscript}</p></noscript>
+  <h2 class="tool-out-title llms-step">{c.build}</h2>
+  <div class="tool-grid" data-ui={JSON.stringify({ ...c.ui, skipped: c.skipped, section: c.section })} id="llms-tool">
+    <form id="llms-form" class="tool-form">
+      <label class="tool-field"><span>{c.name}</span><input type="text" name="name" value={ex.name} autocomplete="off" required /></label>
+      <label class="tool-field"><span>{c.summary}</span><input type="text" name="summary" value={ex.summary} autocomplete="off" /></label>
+      <label class="tool-field"><span>{c.details}</span><textarea name="details" rows="3" spellcheck="false">{ex.details}</textarea></label>
+      <label class="tool-field"><span>{c.links}</span><textarea name="links" rows="8" spellcheck="false" autocomplete="off">{ex.links}</textarea></label>
+    </form>
+    <div class="tool-out tool-sticky">
+      <p id="llms-output-title" class="tool-out-title">{c.output}</p>
+      <pre class="tool-code" tabindex="0" aria-labelledby="llms-output-title"><code id="llms-output">{built.text}</code></pre>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-primary" data-copy="llms-output" data-done={c.copied}>{c.copy}</button>
+        <a id="llms-save" class="btn btn-ghost" download="llms.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(built.text)}`}>{c.save}</a>
+        <a id="llms-to-check" class="btn btn-ghost" href="#llms-check">{c.toCheck}</a>
+      </div>
+      <p id="llms-build-summary" class="tool-note" role="status">{report.summary}</p>
+      <div id="llms-build-problems" class="tool-problems">{report.lines.map((line) => <p>{line}</p>)}</div>
+    </div>
+  </div>
+
+  <h2 id="llms-check" class="tool-out-title llms-step">{c.check}</h2>
+  <div class="tool-grid">
+    <label class="tool-field tool-form">
+      <span>{c.paste}</span>
+      <textarea id="llms-text" rows="14" spellcheck="false" autocomplete="off">{ex.check}</textarea>
+    </label>
+    <div class="tool-out tool-sticky">
+      <p class="tool-out-title">{c.result}</p>
+      <p id="llms-check-summary" class="llms-summary" role="status" data-ok={String(checked.ok)}>{checked.summary}</p>
+      <div id="llms-check-problems" class="tool-problems">{checked.lines.map((line) => <p>{line}</p>)}</div>
+      <p class="tool-note">{c.guide[0]} <a href={guide}>{c.guide[1]}</a>{c.guide[2]}</p>
+    </div>
+  </div>
+</ToolShell>
+
+<style>
+  .llms-step { margin-bottom: 16px; color: var(--fg); font-size: clamp(19px, 1.6vw, 22px); font-weight: 520; letter-spacing: -.02em; }
+  #llms-check { margin-top: clamp(48px, 6vw, 88px); padding-top: clamp(24px, 3vw, 40px); border-top: 1px solid var(--border); scroll-margin-top: 112px; }
+  .llms-summary { display: inline-block; justify-self: start; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 15px; }
+  .llms-summary[data-ok='false'] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+</style>
+
+<script>
+  import { buildLlms, checkLlms, describeLlms, type LlmsUi } from '../../lib/tools/llms';
+
+  const root = document.getElementById('llms-tool');
+  const form = document.getElementById('llms-form') as HTMLFormElement | null;
+  const output = document.getElementById('llms-output');
+  const save = document.getElementById('llms-save') as HTMLAnchorElement | null;
+  const text = document.getElementById('llms-text') as HTMLTextAreaElement | null;
+
+  const lines = (id: string, items: string[]) =>
+    document.getElementById(id)?.replaceChildren(
+      ...items.map((item) => {
+        const p = document.createElement('p');
+        p.textContent = item;
+        return p;
+      }),
+    );
+
+  if (root && form && output && save && text) {
+    const ui = JSON.parse(root.dataset.ui ?? '{}') as LlmsUi & { skipped: string; section: string };
+    const build = () => {
+      const data = new FormData(form);
+      const field = (name: string) => String(data.get(name) ?? '');
+      const result = buildLlms({ name: field('name'), summary: field('summary'), details: field('details'), links: field('links'), section: ui.section });
+      const report = describeLlms(checkLlms(result.text), ui);
+      output.textContent = result.text;
+      save.href = `data:text/plain;charset=utf-8,${encodeURIComponent(result.text)}`;
+      const status = document.getElementById('llms-build-summary');
+      if (status) status.textContent = report.summary;
+      lines('llms-build-problems', [...result.skipped.map((line) => ui.skipped.replace('{line}', String(line))), ...report.lines]);
+    };
+    const check = () => {
+      const report = describeLlms(checkLlms(text.value), ui);
+      const status = document.getElementById('llms-check-summary');
+      if (status) {
+        status.textContent = report.summary;
+        status.dataset.ok = String(report.ok);
+      }
+      lines('llms-check-problems', report.lines);
+    };
+    form.addEventListener('input', build);
+    text.addEventListener('input', check);
+    document.getElementById('llms-to-check')?.addEventListener('click', () => {
+      text.value = output.textContent ?? '';
+      check();
+    });
+    build();
+    check();
+  }
+</script>

@@ -11,19 +11,19 @@ const guides = (await getCollection('guides', (g) => g.data.lang === lang))
   .sort((a, b) => a.data.order - b.data.order);
 const copy = lang === 'en'
   ? {
-      title: 'Moving from WordPress to Astro or Next.js',
-      description: 'Step-by-step guides for leaving WordPress or running it headless: choosing Astro or Next.js, exporting content, redirects and keeping rankings.',
+      title: 'Guides: WordPress migration and AI visibility',
+      description: 'Step-by-step guides: moving from WordPress to Astro or Next.js, and getting a site named in AI answers, based on the vendors’ own documentation.',
       eyebrow: 'Guides',
-      h1: 'From WordPress to Astro or Next.js.',
-      lede: 'Two ways out: move everything and switch WordPress off, or keep WordPress as the editor and build a new frontend. Each guide covers both, with code checked against the current documentation.',
+      h1: 'Guides for migration and AI visibility.',
+      lede: 'Leaving WordPress or running it headless, and showing up in Google, ChatGPT and Perplexity answers. Every claim is checked against the current documentation.',
       crumb: 'Guides',
     }
   : {
-      title: 'Von WordPress zu Astro oder Next.js: Anleitungen',
-      description: 'Schritt-für-Schritt-Anleitungen für den Umzug weg von WordPress oder zu Headless: Astro oder Next.js wählen, Inhalte exportieren, Weiterleitungen, Rankings halten.',
+      title: 'Anleitungen: WordPress-Umzug und KI-Sichtbarkeit',
+      description: 'Schritt-für-Schritt-Anleitungen: von WordPress zu Astro oder Next.js umziehen und in KI-Antworten genannt werden, belegt aus der Dokumentation der Anbieter.',
       eyebrow: 'Anleitungen',
-      h1: 'Von WordPress zu Astro oder Next.js.',
-      lede: 'Zwei Wege: komplett umziehen und WordPress abschalten, oder WordPress als Redaktionssystem behalten und ein neues Frontend bauen. Jede Anleitung behandelt beide, mit Code, der gegen die aktuelle Dokumentation geprüft ist.',
+      h1: 'Anleitungen für Umzug und KI-Sichtbarkeit.',
+      lede: 'WordPress ablösen oder headless betreiben, und in den Antworten von Google, ChatGPT und Perplexity auftauchen. Jede Aussage ist gegen die aktuelle Dokumentation geprüft.',
       crumb: 'Anleitungen',
     };
 const path = routeFor('guides', lang);

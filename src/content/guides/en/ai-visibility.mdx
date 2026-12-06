@@ -1,0 +1,103 @@
+---
+title: "AI visibility: getting named in ChatGPT, Perplexity and Google"
+description: "What Google, OpenAI, Perplexity and Bing themselves say about how websites appear in AI answers: crawlers, index, content, controls and measurement."
+lang: en
+route: guideAi
+order: 4
+pubDate: 2026-12-06
+image: /guides/ai-visibility-en.svg
+imageAlt: "Four steps to AI visibility: crawler access, Google and Bing index, citable content, measurement"
+---
+
+There are plenty of recipes for AI visibility, often called GEO (generative engine optimization). This guide relies only on what the vendors themselves write: Google, OpenAI, Perplexity, Anthropic and Microsoft Bing. Every source is listed at the end, checked on 6 December 2026.
+
+## The short answer
+
+1. **Allow the search crawlers.** ChatGPT, Perplexity and Claude run their own bots for search. Block them and you drop out of those answers.
+2. **Be in the Google and Bing index.** Google's AI features only show pages that are indexed and allowed to have a snippet. ChatGPT partly relies on other search providers.
+3. **Write content that gives an answer of its own.** Google names unique, non-commodity content and accurate, current information.
+4. **Expect nothing from special files.** Google states that Google Search ignores llms.txt and similar files.
+5. **Measure instead of guessing.** Search Console and Bing Webmaster Tools now show how often AI answers point to a site.
+
+## 1. Allow the search crawlers
+
+Most vendors separate bots that train models from bots that power their search. For visibility in answers, the search bots are what counts:
+
+| Service | Search crawler | What the vendor says |
+| --- | --- | --- |
+| ChatGPT | `OAI-SearchBot` | Sites that block it are not shown in ChatGPT search answers; they can still appear as navigational links. |
+| Perplexity | `PerplexityBot` | Surfaces and links websites in Perplexity's search results; not used to train foundation models. |
+| Claude | `Claude-SearchBot` | Blocking it prevents indexing for search. |
+| Google | `Googlebot` | For AI Overviews and AI Mode the page must be in the regular Google index; no separate search crawler is named. |
+
+If you do not want your content used for training, you can block `GPTBot`, `ClaudeBot` or `Google-Extended` and still allow the search bots. Google states explicitly that `Google-Extended` does not affect inclusion in Google Search. Every token with its source is in the [AI crawler list](/en/tools/ai-crawlers); the [robots.txt generator](/en/tools/robots-txt-generator) writes a matching file and the [robots.txt tester](/en/tools/robots-txt-tester) checks an existing one.
+
+**Do not forget the firewall and CDN.** robots.txt alone is not enough. OpenAI and Perplexity recommend allowing requests from their published IP ranges; according to OpenAI, the host or CDN must let that traffic through as well. Bot protection at the host can keep a site out of answers even though robots.txt allows everything. OpenAI and Perplexity say changes take effect after about 24 hours.
+
+## 2. Be in the Google and Bing index
+
+**Google** sets two conditions for AI Overviews and AI Mode: the page must be indexed and eligible to appear in Google Search with a snippet. On top of that there is a Search Console setting under "Settings" → "Search generative AI". Sites are included by default; the setting has been available for all sites since 31 August 2026. Switch it to "exclude" and the site leaves these features.
+
+**ChatGPT**, according to OpenAI, sometimes partners with other search providers and sends them rewritten queries. The help article names them only through links to their privacy policies, Microsoft among them. Clean indexing in Bing does no harm.
+
+**Bing** recommends a complete XML sitemap with accurate `lastmod` values, a reference to it in robots.txt, and IndexNow to report new and changed URLs right away. Bing also writes that no tool can guarantee when or how content will appear in AI-generated results.
+
+## 3. Content that can be cited
+
+Google writes that the same principles apply to its AI features as to Search. It names unique, non-commodity content that helps people, a good page experience, pages that can be crawled, and accurate, current information. For products and local businesses Google points to Merchant Center and the Business Profile.
+
+In practice that means, with no guarantee of a result:
+
+- **One question per section.** Ask the question in the heading and answer it in the first sentence below. That gives a passage that makes sense on its own.
+- **Your own facts, not a summary.** Prices, processes, experience and data that only you have are hard to replace with another source.
+- **Sources and dates.** Link your sources and show when a statement was last checked.
+- **Text in the HTML.** Important content belongs in the delivered HTML, not behind clicks or late loading.
+
+## 4. What you do not need
+
+Google is clear on this: to appear in Google Search you need no new machine-readable files, AI text files, special markup or Markdown. Google Search ignores them; they neither help nor harm rankings.
+
+That includes **llms.txt**. It is a proposal (currently version 2.1) that gives language models and agents a short map of a site's key pages. The pages of OpenAI, Perplexity and Bing on AI search that we checked do not mention the file. It is cheap and can help agents and developer tools that look for it. Do not expect citations from it. If you want one, the [llms.txt generator and validator](/en/tools/llms-txt-generator) writes and checks it against the specification.
+
+## 5. Control what AI may show
+
+Not every page should appear in AI answers. Google documents these controls:
+
+| Control | Effect according to Google |
+| --- | --- |
+| Search Console: Search generative AI | Excludes the site from AI Overviews, AI Mode and the AI features in Discover. Does not affect training. |
+| `nosnippet`, `max-snippet` | Prevent the content from being used as direct input for AI Overviews and AI Mode. |
+| `data-nosnippet` | Excludes individual passages of a page. |
+| `noindex` | Removes the page from Google Search entirely, AI features included. |
+| `Google-Extended` (robots.txt) | Limits training and grounding of certain AI products; no effect on inclusion in Search. |
+
+For ChatGPT, Perplexity and Claude, robots.txt is the tool. Note that fetches a user triggers, for example by `ChatGPT-User` or `Perplexity-User`, may bypass robots.txt according to the vendors.
+
+## 6. Measure
+
+- **Google Search Console:** the generative AI performance report shows clicks, impressions and click-through rate from AI Overviews and AI Mode, by page, country, date and device. It does not include data from the Gemini app.
+- **Bing Webmaster Tools:** the AI Performance report shows how often pages are cited as sources in Microsoft Copilot, in AI-generated summaries in Bing and in selected partner integrations.
+- **Server logs:** the tokens from the [AI crawler list](/en/tools/ai-crawlers) in the user agent show which bots actually fetch the site. `Google-Extended` and `Applebot-Extended` never appear there, because they do not crawl.
+- **Ask yourself:** ask ChatGPT, Perplexity and Google what your customers would ask about your offer, and note who gets named. Answers vary; only the trend over weeks tells you something.
+
+## Checklist
+
+- [ ] `OAI-SearchBot`, `PerplexityBot` and `Claude-SearchBot` allowed in robots.txt
+- [ ] Bot protection at the host or CDN lets the published IP ranges through
+- [ ] Key pages indexed in Google, without `nosnippet`
+- [ ] Search Console: Search generative AI set to "include"
+- [ ] Sitemap with accurate `lastmod`, linked in robots.txt, submitted to Bing
+- [ ] Content answers specific questions with your own facts and a date
+- [ ] Reports in Search Console and Bing Webmaster Tools reviewed monthly
+
+## Sources
+
+All checked on 6 December 2026:
+
+- Google Search Central: [AI features and your website](https://developers.google.com/search/docs/appearance/ai-features) and [Control how your content is used for generative AI](https://developers.google.com/search/docs/fundamentals/gen-ai-controls)
+- Google Search Console Help: [Search generative AI control](https://support.google.com/webmasters/answer/16908024) and [Generative AI performance report](https://support.google.com/webmasters/answer/16984139)
+- OpenAI: [Overview of OpenAI crawlers](https://developers.openai.com/api/docs/bots) and [ChatGPT search](https://help.openai.com/en/articles/9237897-chatgpt-search)
+- Perplexity: [Perplexity Crawlers](https://docs.perplexity.ai/guides/bots)
+- Anthropic: [Anthropic's crawlers](https://support.claude.com/en/articles/8896518)
+- Bing Webmaster Blog: [Sitemaps in AI-powered search](https://blogs.bing.com/webmaster/2025/7/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search/) and [AI Performance in Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [llms.txt specification v2.1](https://llmstxt.org/)
