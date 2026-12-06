@@ -6,6 +6,7 @@ export const exactRedirects: Record<string, string> = {
   "/webdesign-fahrschulen": "/fahrschule-webdesign",
   "/webdesign-fahrschulen/": "/fahrschule-webdesign",
   "/webdesign-fuer-fahrschulen": "/fahrschule-webdesign",
+  "/seo/hochwertige-seo-artikel-schreiben-so-gehts": "/blog/seo-texte-schreiben/",
   "/online-marketing-fahrschulen": "/marketing-ideen-fahrschule/",
   "/online-marketing-fahrschulen/": "/marketing-ideen-fahrschule/",
   "/blog/marketing-ideen-fahrschule": "/marketing-ideen-fahrschule/",

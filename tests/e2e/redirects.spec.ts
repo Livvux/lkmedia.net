@@ -13,6 +13,8 @@ test('legacy service URLs redirect directly to existing successors', async ({ re
     ['/webdesign-fahrschulen', '/fahrschule-webdesign'],
     ['/webdesign-fuer-fahrschulen', '/fahrschule-webdesign'],
     ['/webdesign-fuer-fahrschulen/', '/fahrschule-webdesign'],
+    ['/seo/hochwertige-seo-artikel-schreiben-so-gehts', '/blog/seo-texte-schreiben/'],
+    ['/seo/hochwertige-seo-artikel-schreiben-so-gehts/', '/blog/seo-texte-schreiben/'],
     ['/online-marketing-fahrschulen', '/marketing-ideen-fahrschule/'],
     ['/blog/digital-marketing-fahrschulen', '/marketing-ideen-fahrschule/'],
     ['/blog/marketing-ideen-fahrschule/', '/marketing-ideen-fahrschule/'],
