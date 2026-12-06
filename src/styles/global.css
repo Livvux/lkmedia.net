@@ -552,4 +552,6 @@ img {
   display: block;
   max-width: 100%;
   overflow-x: auto;
+  /* Tabellen scrollen lieber seitlich, als Wörter mitten im Wort zu brechen. */
+  overflow-wrap: normal;
 }
