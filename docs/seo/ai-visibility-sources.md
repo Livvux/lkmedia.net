@@ -41,7 +41,7 @@ Quelle: https://llmstxt.org/ (Jeremy Howard, als offener Vorschlag bezeichnet). 
 - Details zwischen Kopf und erster H2: Absätze, Listen, Code, H3 und tiefer; H1 und H2 sind reserviert. Der Generator verwirft deshalb H1/H2-Zeilen in den Details.
 - H2-Abschnitte mit optionalem Absatz und einer Liste; jeder Eintrag beginnt mit `[Name](URL)`, optional `:` und Notiz. Eintrag ohne Link oder mit unbrauchbarer URL → Fehler; Text ohne Doppelpunkt und leere Abschnitte → Hinweis.
 
-Eigene Auslegung, nicht in der Spezifikation: `mailto:`-Links gelten als gültig (für Kontaktzeilen); Inhalt in Code-Zäunen wird übersprungen; H3 innerhalb von H2-Abschnitten wird nicht bewertet, weil die Spezifikation dazu schweigt. Einen besonderen Abschnitt „Optional“ definiert v2.1 nicht; frühere Fassungen taten das, der Validator behandelt ihn wie jeden anderen.
+Eigene Auslegung, nicht in der Spezifikation: `mailto:`-Links gelten als gültig (für Kontaktzeilen); Inhalt in Code-Zäunen wird übersprungen; H3 innerhalb von H2-Abschnitten wird nicht bewertet, weil die Spezifikation dazu schweigt. Einen besonderen Abschnitt „Optional“ definiert v2.1 nicht; der Validator behandelt ihn wie jeden anderen.
 
 Aussagen über Leser der Datei: Die Spezifikation nennt keinen KI-Anbieter, der llms.txt liest; sie nennt OpenAI, Anthropic und Gemini als Herausgeber eigener llms.txt-Dateien für ihre Entwickler-Dokumentation. Die oben geprüften Seiten von OpenAI, Perplexity und Bing erwähnen die Datei nicht.
 

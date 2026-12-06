@@ -27,6 +27,7 @@ const c = lang === 'en'
       result: 'Result',
       copy: 'Copy', copied: 'Copied', save: 'Save as file', toCheck: 'Check this file below',
       skipped: 'Links line {line} left out: no http(s) URL.',
+      dropped: 'Details line {line} left out: H1 and H2 are reserved.',
       noscript: 'The generator and validator need JavaScript. Without it, the examples stay as they are.',
       example: {
         name: 'Example Bakery',
@@ -88,6 +89,7 @@ const c = lang === 'en'
       result: 'Ergebnis',
       copy: 'Kopieren', copied: 'Kopiert', save: 'Als Datei speichern', toCheck: 'Unten prüfen',
       skipped: 'Links-Zeile {line} nicht übernommen: keine http(s)-URL.',
+      dropped: 'Angaben-Zeile {line} nicht übernommen: H1 und H2 sind reserviert.',
       noscript: 'Generator und Validator brauchen JavaScript. Ohne bleiben die Beispiele unverändert.',
       example: {
         name: 'Beispiel Bäckerei',
@@ -139,7 +141,7 @@ const checked = describeLlms(checkLlms(ex.check), c.ui);
 <ToolShell lang={lang} route="llmsTxt" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta}>
   <noscript><p class="tool-note">{c.noscript}</p></noscript>
   <h2 class="tool-out-title llms-step">{c.build}</h2>
-  <div class="tool-grid" data-ui={JSON.stringify({ ...c.ui, skipped: c.skipped, section: c.section })} id="llms-tool">
+  <div class="tool-grid" data-ui={JSON.stringify({ ...c.ui, skipped: c.skipped, dropped: c.dropped, section: c.section })} id="llms-tool">
     <form id="llms-form" class="tool-form">
       <label class="tool-field"><span>{c.name}</span><input type="text" name="name" value={ex.name} autocomplete="off" required /></label>
       <label class="tool-field"><span>{c.summary}</span><input type="text" name="summary" value={ex.summary} autocomplete="off" /></label>
@@ -200,7 +202,7 @@ const checked = describeLlms(checkLlms(ex.check), c.ui);
     );
 
   if (root && form && output && save && text) {
-    const ui = JSON.parse(root.dataset.ui ?? '{}') as LlmsUi & { skipped: string; section: string };
+    const ui = JSON.parse(root.dataset.ui ?? '{}') as LlmsUi & { skipped: string; dropped: string; section: string };
     const build = () => {
       const data = new FormData(form);
       const field = (name: string) => String(data.get(name) ?? '');
@@ -210,7 +212,8 @@ const checked = describeLlms(checkLlms(ex.check), c.ui);
       save.href = `data:text/plain;charset=utf-8,${encodeURIComponent(result.text)}`;
       const status = document.getElementById('llms-build-summary');
       if (status) status.textContent = report.summary;
-      lines('llms-build-problems', [...result.skipped.map((line) => ui.skipped.replace('{line}', String(line))), ...report.lines]);
+      const note = (template: string) => (line: number) => template.replace('{line}', String(line));
+      lines('llms-build-problems', [...result.dropped.map(note(ui.dropped)), ...result.skipped.map(note(ui.skipped)), ...report.lines]);
     };
     const check = () => {
       const report = describeLlms(checkLlms(text.value), ui);

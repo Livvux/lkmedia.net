@@ -28,8 +28,9 @@ export interface LlmsResult {
   problems: { line: number; code: LlmsProblem }[];
 }
 
-const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/;
-const LINK = /^\[([^\]]+)\]\(([^()\s]+)\)(.*)$/;
+const LIST_ITEM = /^(\s*)(?:[-*+]|\d+[.)])\s+(.*)$/;
+// URLs dürfen eine Ebene Klammern enthalten, etwa Wikipedia-Adressen.
+const LINK = /^\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)(.*)$/;
 const FENCE = /^\s*(?:```|~~~)/;
 
 const isHttp = (value: string) => {
@@ -101,8 +102,9 @@ export function checkLlms(text: string): LlmsResult {
     }
 
     const item = LIST_ITEM.exec(line);
-    if (!item) continue; // Ein kurzer Absatz vor der Liste ist erlaubt.
-    const link = LINK.exec(item[1]);
+    // Ein kurzer Absatz vor der Liste ist erlaubt; eingerückte Unterpunkte regelt die Spezifikation nicht.
+    if (!item || item[1] !== "") continue;
+    const link = LINK.exec(item[2]);
     if (!link) {
       problem(n, "link");
       continue;
@@ -150,15 +152,25 @@ export interface LlmsInput {
 
 const oneLine = (value: string) => value.replace(/\s+/g, " ").trim();
 
-export function buildLlms(input: LlmsInput): { text: string; skipped: number[] } {
+/** `skipped`: Link-Zeilen ohne http(s)-URL; `dropped`: H1/H2-Zeilen aus den Angaben (je 1-basiert). */
+export function buildLlms(input: LlmsInput): {
+  text: string;
+  skipped: number[];
+  dropped: number[];
+} {
   const skipped: number[] = [];
+  const dropped: number[] = [];
   const blocks = [`# ${oneLine(input.name)}`];
   if (oneLine(input.summary)) blocks.push(`> ${oneLine(input.summary)}`);
 
   // H1 und H2 sind in den Details reserviert; solche Zeilen würden die Struktur brechen.
   const details = input.details
     .split(/\r?\n/)
-    .filter((line) => !/^#{1,2}(?:\s|$)/.test(line.trim()))
+    .filter((line, index) => {
+      const reserved = /^#{1,2}(?:\s|$)/.test(line.trim());
+      if (reserved) dropped.push(index + 1);
+      return !reserved;
+    })
     .join("\n")
     .trim();
   if (details) blocks.push(details);
@@ -186,7 +198,7 @@ export function buildLlms(input: LlmsInput): { text: string; skipped: number[] }
     sections[sections.length - 1].items.push(`- [${name}](${href})${note ? `: ${note}` : ""}`);
   }
   for (const section of sections) blocks.push([`## ${section.title}`, ...section.items].join("\n"));
-  return { text: `${blocks.join("\n\n")}\n`, skipped };
+  return { text: `${blocks.join("\n\n")}\n`, skipped, dropped };
 }
 
 export interface LlmsUi {

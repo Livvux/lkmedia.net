@@ -40,7 +40,7 @@ const bc = breadcrumbs([
       <h1 class="mt-5 text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">{copy.h1}</h1>
       <p class="lede mt-6 max-w-2xl">{copy.lede}</p>
     </header>
-    <ol class="mt-14 grid gap-4 md:grid-cols-3">
+    <ol class="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       {guides.map((g, i) => (
         <li class="rounded-lg border border-white/15 p-6 transition-colors hover:border-white/40">
           <a href={routeFor(g.data.route, lang)} class="block h-full">
