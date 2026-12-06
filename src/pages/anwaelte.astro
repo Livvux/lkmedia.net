@@ -46,22 +46,13 @@ const serviceSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Kanzlei Website — Premium Web Development für Anwälte',
-  provider: { '@type': 'Organization', name: 'lkmedia', url: 'https://lkmedia.net' },
+  provider: { '@id': 'https://lkmedia.net/#organization' },
   areaServed: 'DE',
   serviceType: 'Kanzlei-Website',
   url: 'https://lkmedia.net/anwaelte',
 };
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((i) => ({
-    '@type': 'Question',
-    name: i.q,
-    acceptedAnswer: { '@type': 'Answer', text: i.a },
-  })),
-};
 ---
-<Base seo={seo} jsonLd={[serviceSchema, faqSchema]}>
+<Base seo={seo} jsonLd={[serviceSchema]}>
   <Hero
     headline="Webdesign für Anwaltskanzleien."
     sub="Individuelle Websites für Kanzleien: mit klaren Rechtsgebieten, aussagekräftigen Teamprofilen und kurzen Wegen zur Mandatsanfrage."

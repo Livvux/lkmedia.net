@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import HomePage from '../components/home/HomePage.astro';
-import { professionalService } from '../lib/schema';
+import { professionalService, website } from '../lib/schema';
 
 const seo = {
   title: 'SEO-Agentur & Webdesign Rastatt: WordPress & KI',
@@ -10,6 +10,6 @@ const seo = {
   lang: 'de' as const,
 };
 ---
-<Base seo={seo} jsonLd={[professionalService()]}>
+<Base seo={seo} jsonLd={[professionalService(), website()]}>
   <HomePage lang="de" />
 </Base>

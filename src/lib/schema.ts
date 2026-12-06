@@ -1,11 +1,52 @@
+const LUCAS = "Lucas Kleipoedszus";
+const ORG_ID = "https://lkmedia.net/#organization";
+// Inline type and name next to @id: Google does not resolve bare @id references across pages.
+const lucas = {
+  "@type": "Person",
+  "@id": "https://lkmedia.net/ueber#person",
+  name: LUCAS,
+  url: "https://lkmedia.net/ueber",
+} as const;
+
+export const person = () => ({
+  "@context": "https://schema.org",
+  ...lucas,
+  jobTitle: "Gründer & Entwickler",
+  email: "lucas@lkmedia.net",
+  image: "https://lkmedia.net/ueber/portrait.webp",
+  worksFor: { "@type": "Organization", "@id": ORG_ID, name: "lkmedia" },
+  knowsAbout: [
+    "Webentwicklung",
+    "WordPress",
+    "KI-Automatisierung",
+    "SEO",
+    "Core Web Vitals",
+    "TypeScript",
+  ],
+  sameAs: ["https://github.com/livvux"],
+});
+
+// Google reads site names only from the root home page.
+export const website = () => ({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://lkmedia.net/#website",
+  name: "lkmedia",
+  alternateName: "lk media",
+  url: "https://lkmedia.net/",
+  inLanguage: "de-DE",
+  publisher: { "@id": ORG_ID },
+});
+
 export const organization = () => ({
   "@context": "https://schema.org",
   "@type": "Organization",
-  "@id": "https://lkmedia.net/#organization",
+  "@id": ORG_ID,
   name: "lkmedia",
+  alternateName: "lk media",
   url: "https://lkmedia.net",
   logo: "https://lkmedia.net/logo.svg",
-  founder: { "@type": "Person", name: "Lucas Kleipoedszus" },
+  founder: lucas,
   email: "lucas@lkmedia.net",
   address: {
     "@type": "PostalAddress",
@@ -52,7 +93,7 @@ export const service = (s: {
   description: s.description,
   url: new URL(s.url, "https://lkmedia.net").href,
   inLanguage: s.lang === "en" ? "en" : "de-DE",
-  provider: { "@id": "https://lkmedia.net/#organization" },
+  provider: { "@id": ORG_ID },
 });
 
 export const blogPosting = (post: {
@@ -74,9 +115,9 @@ export const blogPosting = (post: {
   description: post.description,
   datePublished: post.pubDate.toISOString(),
   dateModified: (post.updatedDate ?? post.pubDate).toISOString(),
-  author: { "@type": "Person", name: post.author },
+  author: post.author === LUCAS ? lucas : { "@type": "Person", name: post.author },
   image: post.image ? new URL(post.image, "https://lkmedia.net").href : undefined,
-  publisher: { "@id": "https://lkmedia.net/#organization" },
+  publisher: { "@id": ORG_ID },
   mainEntityOfPage: new URL(post.url, "https://lkmedia.net").href,
 });
 

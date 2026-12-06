@@ -41,22 +41,13 @@ const serviceSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Privatklinik Website — Premium Web Development',
-  provider: { '@type': 'Organization', name: 'lkmedia', url: 'https://lkmedia.net' },
+  provider: { '@id': 'https://lkmedia.net/#organization' },
   areaServed: 'DE',
   serviceType: 'Privatklinik-Website',
   url: 'https://lkmedia.net/privatkliniken',
 };
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((i) => ({
-    '@type': 'Question',
-    name: i.q,
-    acceptedAnswer: { '@type': 'Answer', text: i.a },
-  })),
-};
 ---
-<Base seo={seo} jsonLd={[serviceSchema, faqSchema]}>
+<Base seo={seo} jsonLd={[serviceSchema]}>
   <Hero
     headline="Webdesign für Privatkliniken."
     sub="Individuelle Klinik-Websites für Ästhetik, Orthopädie und Zahnmedizin: verständliche Leistungen, qualifizierte Arztprofile und klare Kontaktwege."

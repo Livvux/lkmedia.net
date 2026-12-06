@@ -42,22 +42,13 @@ const serviceSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: 'Luxus-Immobilien Website — Premium Web Development',
-  provider: { '@type': 'Organization', name: 'lkmedia', url: 'https://lkmedia.net' },
+  provider: { '@id': 'https://lkmedia.net/#organization' },
   areaServed: 'DE',
   serviceType: 'Luxus-Immobilien-Website',
   url: 'https://lkmedia.net/luxus-immobilien',
 };
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map((i) => ({
-    '@type': 'Question',
-    name: i.q,
-    acceptedAnswer: { '@type': 'Answer', text: i.a },
-  })),
-};
 ---
-<Base seo={seo} jsonLd={[serviceSchema, faqSchema]}>
+<Base seo={seo} jsonLd={[serviceSchema]}>
   <Hero
     headline="Webdesign für Luxus-Immobilien."
     sub="Individuelle Objekt-Websites für Villen, Penthouses und Hotels — mit hochwertigen Medien und diskreten Kontaktwegen."
