@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { routeFor } from '../lib/i18n';
+import { person } from '../lib/schema';
 import Arrow from '../components/Arrow.astro';
 
 const seo = {
@@ -25,20 +26,8 @@ const services = [
   { label: 'Webentwicklung', href: routeFor('development', 'de') },
 ];
 
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Lucas Kleipoedszus',
-  jobTitle: 'Gründer & Entwickler',
-  url: 'https://lkmedia.net/ueber',
-  email: 'lucas@lkmedia.net',
-  image: 'https://lkmedia.net/ueber/portrait.webp',
-  worksFor: { '@type': 'Organization', name: 'lkmedia' },
-  knowsAbout: ['Webentwicklung', 'WordPress', 'KI-Automatisierung', 'SEO', 'Core Web Vitals', 'TypeScript'],
-  sameAs: ['https://github.com/livvux'],
-};
 ---
-<Base seo={seo} jsonLd={[person]}>
+<Base seo={seo} jsonLd={[person()]}>
   <header class="about-hero wrap">
     <div>
       <h1 class="display">Ich bin Lucas.</h1>

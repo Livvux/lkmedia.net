@@ -52,6 +52,16 @@ test('homepage names its local service area and links the Rastatt SEO page', asy
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Rastatt.*WordPress.*KI-Abläufe/);
 });
 
+test('each page ships at most one FAQPage and one organization node', async ({ page }) => {
+  for (const path of ['/', '/anwaelte', '/luxus-immobilien', '/privatkliniken']) {
+    await page.goto(path);
+    const nodes: Record<string, unknown>[] = (await page.locator('script[type="application/ld+json"]').allTextContents())
+      .flatMap((source) => JSON.parse(source));
+    expect(nodes.filter((n) => n['@type'] === 'FAQPage').length, path).toBeLessThanOrEqual(1);
+    expect(nodes.filter((n) => n['@id'] === 'https://lkmedia.net/#organization'), path).toHaveLength(1);
+  }
+});
+
 
 test('homepage hero renders without waiting for deferred scripts', async ({ page }) => {
   await page.route(/\.m?js(?:\?|$)/, route => route.fulfill({ contentType: 'application/javascript', body: '' }));
