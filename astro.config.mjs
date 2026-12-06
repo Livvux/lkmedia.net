@@ -9,12 +9,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { parse } from 'yaml';
 
 const postsDirectory = new URL('./src/content/posts/de/', import.meta.url);
-const rootPostPaths = new Set(
-  readdirSync(postsDirectory).filter((file) => /\.mdx?$/.test(file)).flatMap((file) => {
-    const frontmatter = readFileSync(new URL(file, postsDirectory), 'utf8').split(/^---\s*$/m)[1];
-    return parse(frontmatter ?? '')?.route === 'root' ? [`/${file.replace(/\.mdx?$/, '')}`] : [];
-  }),
-);
+const posts = readdirSync(postsDirectory).filter((file) => /\.mdx?$/.test(file)).map((file) => {
+  const data = parse(readFileSync(new URL(file, postsDirectory), 'utf8').split(/^---\s*$/m)[1] ?? '') ?? {};
+  const slug = file.replace(/\.mdx?$/, '');
+  return { path: data.route === 'root' ? `/${slug}` : `/blog/${slug}`, root: data.route === 'root', date: data.updatedDate ?? data.pubDate };
+});
+const rootPostPaths = new Set(posts.filter((p) => p.root).map((p) => p.path));
+const postDates = new Map(posts.map((p) => [p.path, p.date]));
 
 const noindexRoutes = [
   /^\/404$/,
@@ -44,7 +45,9 @@ export default defineConfig({
         url.pathname = path === '' || path.startsWith('/blog/') || rootPostPaths.has(path)
           ? `${path}/`
           : path;
-        return { ...item, url: url.href };
+        // Only articles carry a real editorial date; build time would be a false lastmod.
+        const date = postDates.get(path);
+        return { ...item, url: url.href, ...(date && { lastmod: new Date(date).toISOString() }) };
       },
     }),
   ],
