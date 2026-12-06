@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../Arrow.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { breadcrumbs } from '../../lib/schema';
+import { TOOLS } from '../../lib/tools';
+import { AI_BOTS } from '../../lib/tools/ai-bots';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = lang === 'en'
+  ? {
+      title: 'Free tools for robots.txt, AI crawlers and redirects',
+      description: `Free browser tools by lk media: robots.txt tester and generator with ${AI_BOTS.length} AI crawlers, redirect generator for Astro, Next.js, nginx and Apache.`,
+      h1: ['Tools for robots.txt,', 'AI crawlers and redirects.'],
+      lede: 'Three tools for jobs that come up in every relaunch and every SEO review. They run in your browser, need no account and send nothing you type.',
+      home: 'Home', crumbs: 'Breadcrumb',
+      why: 'How they are built.',
+      points: [
+        { title: 'In the browser', body: 'All of the logic runs in your tab. What you paste is not transmitted and not stored.' },
+        { title: 'With sources', body: 'The crawler list and every syntax come from the vendors’ own documentation, with the date of the check.' },
+        { title: 'Strict instead of clever', body: 'When a case is ambiguous, the tools say so rather than guess. You are about to paste the output into a live site.' },
+      ],
+      cta: { title: 'Rather hand it over?', body: 'Lucas takes on SEO reviews, relaunches and WordPress migrations, from the inventory to the checks after go-live.', label: 'Start a project' },
+    }
+  : {
+      title: 'Kostenlose Tools für robots.txt und Weiterleitungen',
+      description: `Kostenlose Browser-Tools von lk media: robots.txt-Tester und -Generator mit ${AI_BOTS.length} KI-Crawlern, Weiterleitungs-Generator für Astro, Next.js, nginx und Apache.`,
+      h1: ['Tools für robots.txt,', 'KI-Crawler und Weiterleitungen.'],
+      lede: 'Drei Werkzeuge für Aufgaben, die bei jedem Relaunch und jeder SEO-Prüfung anfallen. Sie laufen im Browser, brauchen keine Anmeldung und übertragen keine Eingaben.',
+      home: 'Startseite', crumbs: 'Brotkrumen',
+      why: 'So sind sie gebaut.',
+      points: [
+        { title: 'Im Browser', body: 'Die gesamte Logik läuft in Ihrem Tab. Was Sie einfügen, wird nicht übertragen und nicht gespeichert.' },
+        { title: 'Mit Quellen', body: 'Die Crawler-Liste und jede Syntax stammen aus der Dokumentation der Anbieter, mit dem Datum der Prüfung.' },
+        { title: 'Streng statt schlau', body: 'Ist ein Fall nicht eindeutig, sagen die Tools das, statt zu raten. Die Ausgabe landet schließlich auf einer Live-Website.' },
+      ],
+      cta: { title: 'Lieber abgeben?', body: 'Lucas übernimmt SEO-Prüfungen, Relaunches und WordPress-Umzüge, vom Inventar bis zur Kontrolle nach dem Livegang.', label: 'Projekt starten' },
+    };
+const path = routeFor('tools', lang);
+const home = { name: c.home, url: routeFor('home', lang) };
+---
+<Base seo={{ title: c.title, description: c.description, canonical: path, lang }} jsonLd={[breadcrumbs([home, { name: 'Tools', url: path }])]}>
+  <div class="hub">
+    <header class="wrap hub-hero">
+      <nav aria-label={c.crumbs} class="tool-crumbs">
+        <a href={home.url}>{home.name}</a><span aria-hidden="true">/</span><span aria-current="page">Tools</span>
+      </nav>
+      <h1 class="display">{c.h1[0]} <span class="quiet">{c.h1[1]}</span></h1>
+      <p class="lede">{c.lede}</p>
+    </header>
+    <section class="wrap" aria-label="Tools">
+      <ul class="hub-list">
+        {TOOLS.map((tool) => (
+          <li><a href={routeFor(tool.route, lang)}><h2>{tool.name[lang]}</h2><p>{tool.summary[lang]}</p><Arrow dir="right" /></a></li>
+        ))}
+      </ul>
+    </section>
+    <section class="paper section" aria-labelledby="hub-why">
+      <div class="wrap">
+        <h2 id="hub-why" class="section-title">{c.why}</h2>
+        <ul class="hub-points">
+          {c.points.map((point) => <li><h3>{point.title}</h3><p>{point.body}</p></li>)}
+        </ul>
+      </div>
+    </section>
+    <section class="section hub-cta" aria-labelledby="hub-cta">
+      <div class="wrap">
+        <h2 id="hub-cta" class="section-title">{c.cta.title}</h2>
+        <p class="lede">{c.cta.body}</p>
+        <a class="btn btn-primary btn-lg" href={`${routeFor('contact', lang)}#anfrage`}>{c.cta.label}<Arrow dir="right" /></a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .tool-crumbs { display: flex; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+  .tool-crumbs a { color: var(--fg-muted); } .tool-crumbs a:hover { color: var(--fg); }
+  .hub-hero { padding-block: 28px clamp(48px, 6vw, 88px); }
+  .hub-hero .display { max-width: 16ch; margin-top: clamp(40px, 7vw, 104px); }
+  .hub-hero .display .quiet { display: block; }
+  .hub-hero .lede, .hub-cta .lede { margin-top: 28px; }
+  .hub-list { margin-bottom: var(--section-space); border-top: 1px solid var(--border-strong); }
+  .hub-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 16px clamp(24px, 5vw, 80px); padding-block: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--border); transition: color 180ms; }
+  .hub-list h2 { font-size: clamp(24px, 2.6vw, 38px); font-weight: 510; letter-spacing: -.03em; line-height: 1.1; }
+  .hub-list p, .hub-points p { color: var(--fg-muted); font-size: 16px; line-height: 1.6; }
+  .hub-list a:hover :global(.arrow-icon) { transform: translateX(4px); }
+  .hub-list a:hover p { color: var(--fg); }
+  .hub-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); margin-top: clamp(40px, 5vw, 72px); }
+  .hub-points li { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 1px solid var(--border-strong); }
+  .hub-points h3 { font-size: clamp(20px, 1.7vw, 24px); font-weight: 520; letter-spacing: -.025em; }
+  .hub-cta .btn { margin-top: 32px; }
+  @media (max-width: 800px) {
+    .hub-list a { grid-template-columns: minmax(0, 1fr) auto; }
+    .hub-list p { grid-column: 1 / -1; grid-row: 2; }
+    .hub-points { grid-template-columns: 1fr; }
+  }
+</style>

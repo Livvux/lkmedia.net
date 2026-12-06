@@ -1,0 +1,178 @@
+---
+import ToolShell from './ToolShell.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { AI_BOTS, AI_BOTS_CHECKED, BOT_KINDS } from '../../lib/tools/ai-bots';
+import { buildRobots } from '../../lib/tools/robots';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const total = AI_BOTS.length;
+const checked = new Date(AI_BOTS_CHECKED).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const bypass = AI_BOTS.filter((bot) => !bot.honors).map((bot) => bot.token).join(', ');
+
+const c = lang === 'en'
+  ? {
+      seo: {
+        title: 'robots.txt generator with AI crawlers',
+        description: `Generate a robots.txt: block AI training, allow AI search, add WordPress rules and a sitemap. With ${total} crawler tokens from the vendors’ own documentation.`,
+      },
+      title: ['robots.txt generator.', 'Block AI training, allow AI search.'] as [string, string],
+      lede: 'Choose which AI crawlers stay out. The generator writes a valid robots.txt with the tokens the vendors document themselves.',
+      presets: 'Start from',
+      preset: { none: 'Allow everything', training: 'Block AI training', all: 'Block all AI crawlers' },
+      tick: 'Tick a crawler to block it from the whole site.',
+      kinds: { training: 'Training: content may feed AI models', search: 'AI search: the site can appear in answers', user: 'Fetch on a user’s request' },
+      bypass: `The vendors state that these fetches may bypass robots.txt: ${bypass}.`,
+      wordpress: 'WordPress: block /wp-admin/, keep admin-ajax.php open',
+      paths: 'More paths blocked for all crawlers (one per line)',
+      sitemap: 'Sitemap URL (optional)',
+      output: 'Your robots.txt',
+      copy: 'Copy', copied: 'Copied', save: 'Save as file', test: 'Check in the tester',
+      skipped: 'Left out, because it is not a valid path or URL:',
+      noscript: 'The generator needs JavaScript. Without it, the example on the right stays as it is.',
+      checked: `Crawler list checked on ${checked} against each vendor’s documentation.`,
+      how: {
+        title: 'What the file does, and what it does not.',
+        intro: 'robots.txt is a request to crawlers, not an access control. Knowing its limits leads to better decisions.',
+        points: [
+          { title: 'Training and search are separate crawlers', body: 'OpenAI, Anthropic, Meta and Amazon document separate tokens for training and for search. If you block GPTBot and allow OAI-SearchBot, your site can still appear in ChatGPT search.' },
+          { title: 'Google-Extended and Applebot-Extended do not crawl', body: 'Both are control tokens only. Googlebot and Applebot keep fetching the pages; the token governs use for AI training. Google states that Google-Extended has no effect on Google Search.' },
+          { title: 'Allowed crawlers get no group of their own', body: 'A group of its own cancels the rules under “User-agent: *” for that crawler. So the generator names only blocked crawlers; all others follow the general rules.' },
+          { title: 'A block works going forward', body: 'The file steers future fetches. It does not pull back content that was already collected, and some vendors state that fetches on a user’s request may bypass it.' },
+        ],
+      },
+      faq: [
+        { q: 'Where does the robots.txt go?', a: 'In the root directory of the host, reachable at /robots.txt. Every subdomain needs its own file. WordPress serves a virtual robots.txt as long as no real file exists in the root directory.' },
+        { q: 'Should I block AI crawlers?', a: 'That depends on your goal. If you do not want your content to feed model training, block the training tokens. If you want to be named and linked in AI answers, allow the search crawlers: OpenAI writes that sites that opt out of OAI-SearchBot are not shown in ChatGPT search answers.' },
+        { q: 'Does robots.txt protect confidential content?', a: 'No. The file is public and even names the blocked paths. Confidential content belongs behind a login.' },
+        { q: 'Why are some well-known crawlers missing?', a: `As of ${checked} we found no vendor documentation with a robots.txt token for Bytespider (ByteDance) or for xAI, and Cohere states that it does not run crawlers. This list only carries what the vendor documents.` },
+      ],
+      cta: { title: 'robots.txt is the start.', body: 'Whether a site appears in Google and in AI answers depends on technology, content and structure. Lucas checks your site and implements the changes you agree on.', label: 'Have your site checked', service: 'seo' as const },
+    }
+  : {
+      seo: {
+        title: 'robots.txt Generator mit KI-Crawlern',
+        description: `robots.txt erzeugen: KI-Training sperren, KI-Suche erlauben, WordPress-Regeln und Sitemap ergänzen. Mit ${total} Crawler-Tokens aus den Dokus der Anbieter.`,
+      },
+      title: ['robots.txt-Generator.', 'KI-Training sperren, KI-Suche erlauben.'] as [string, string],
+      lede: 'Wählen Sie, welche KI-Crawler draußen bleiben. Der Generator schreibt eine gültige robots.txt mit den Tokens, die die Anbieter selbst dokumentieren.',
+      presets: 'Ausgangspunkt',
+      preset: { none: 'Alles erlauben', training: 'KI-Training sperren', all: 'Alle KI-Crawler sperren' },
+      tick: 'Ein Haken sperrt den Crawler für die ganze Website.',
+      kinds: { training: 'Training: Inhalte können in KI-Modelle fließen', search: 'KI-Suche: Website kann in Antworten erscheinen', user: 'Abruf auf Wunsch eines Nutzers' },
+      bypass: `Diese Abrufe können robots.txt laut Anbieter übergehen: ${bypass}.`,
+      wordpress: 'WordPress: /wp-admin/ sperren, admin-ajax.php offen lassen',
+      paths: 'Weitere gesperrte Pfade für alle Crawler (einer pro Zeile)',
+      sitemap: 'Sitemap-URL (optional)',
+      output: 'Ihre robots.txt',
+      copy: 'Kopieren', copied: 'Kopiert', save: 'Als Datei speichern', test: 'Im Tester prüfen',
+      skipped: 'Nicht übernommen, weil kein gültiger Pfad oder keine gültige URL:',
+      noscript: 'Der Generator braucht JavaScript. Ohne bleibt das Beispiel rechts unverändert.',
+      checked: `Crawler-Liste geprüft am ${checked} gegen die Dokumentation der Anbieter.`,
+      how: {
+        title: 'Was die Datei bewirkt und was nicht.',
+        intro: 'robots.txt ist eine Bitte an Crawler, keine Zugriffssperre. Wer ihre Grenzen kennt, entscheidet besser.',
+        points: [
+          { title: 'Training und Suche sind getrennte Crawler', body: 'OpenAI, Anthropic, Meta und Amazon dokumentieren eigene Tokens für Training und für die Suche. Wer GPTBot sperrt und OAI-SearchBot zulässt, kann weiter in der ChatGPT-Suche erscheinen.' },
+          { title: 'Google-Extended und Applebot-Extended crawlen nicht', body: 'Beide sind reine Steuer-Tokens. Googlebot und Applebot rufen die Seiten weiter ab; das Token regelt die Nutzung für KI-Training. Auf die Google-Suche hat Google-Extended laut Google keinen Einfluss.' },
+          { title: 'Erlaubte Crawler bekommen keine eigene Gruppe', body: 'Eine eigene Gruppe hebt die Regeln unter „User-agent: *“ für diesen Crawler auf. Deshalb nennt der Generator nur gesperrte Crawler beim Namen; alle anderen folgen den allgemeinen Regeln.' },
+          { title: 'Eine Sperre wirkt nach vorn', body: 'Die Datei steuert künftige Abrufe. Bereits gesammelte Inhalte holt sie nicht zurück, und Abrufe auf Wunsch eines Nutzers können sie laut einigen Anbietern übergehen.' },
+        ],
+      },
+      faq: [
+        { q: 'Wohin gehört die robots.txt?', a: 'In das Wurzelverzeichnis des Hosts, erreichbar unter /robots.txt. Jede Subdomain braucht ihre eigene Datei. WordPress liefert eine virtuelle robots.txt aus, solange keine echte Datei im Wurzelverzeichnis liegt.' },
+        { q: 'Soll ich KI-Crawler sperren?', a: 'Das hängt vom Ziel ab. Wer nicht möchte, dass Inhalte in das Training von Modellen fließen, sperrt die Training-Tokens. Wer in KI-Antworten genannt und verlinkt werden will, lässt die Such-Crawler zu: OpenAI schreibt, dass Websites, die OAI-SearchBot aussperren, in den Antworten der ChatGPT-Suche nicht gezeigt werden.' },
+        { q: 'Schützt robots.txt vertrauliche Inhalte?', a: 'Nein. Die Datei ist öffentlich und nennt die gesperrten Pfade sogar. Vertrauliche Inhalte gehören hinter eine Anmeldung.' },
+        { q: 'Warum fehlen manche bekannten Crawler?', a: `Stand ${checked} haben wir für Bytespider (ByteDance) und für xAI keine Dokumentation des Anbieters mit einem robots.txt-Token gefunden, und Cohere schreibt, keine Crawler zu betreiben. Diese Liste führt nur, was der Anbieter selbst dokumentiert.` },
+      ],
+      cta: { title: 'Die robots.txt ist der Anfang.', body: 'Ob eine Website in Google und in KI-Antworten erscheint, entscheiden Technik, Inhalte und Struktur. Lucas prüft Ihre Website und setzt die vereinbarten Änderungen um.', label: 'Website prüfen lassen', service: 'seo' as const },
+    };
+
+const initial = buildRobots({ blocked: [], disallow: [], wordpress: false, sitemap: '' }).text;
+---
+<ToolShell lang={lang} route="robotsGenerator" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta}>
+  <div class="tool-grid">
+    <form id="robots-form" class="tool-form">
+      <noscript><p class="tool-note">{c.noscript}</p></noscript>
+      <div class="tool-field">
+        <span id="preset-label">{c.presets}</span>
+        <div class="tool-actions" role="group" aria-labelledby="preset-label">
+          {(['none', 'training', 'all'] as const).map((preset) => <button type="button" class="btn btn-ghost" data-preset={preset}>{c.preset[preset]}</button>)}
+        </div>
+      </div>
+      <p class="tool-note">{c.tick}</p>
+      {BOT_KINDS.map((kind) => (
+        <fieldset>
+          <legend>{c.kinds[kind]}</legend>
+          {AI_BOTS.filter((bot) => bot.kind === kind).map((bot) => (
+            <label class="tool-check"><input type="checkbox" name="bot" value={bot.token} data-kind={kind} /><span>{bot.token} <small>· <a href={bot.source} target="_blank" rel="noopener">{bot.vendor}</a></small></span></label>
+          ))}
+          {kind === 'user' && <p class="tool-note">{c.bypass}</p>}
+        </fieldset>
+      ))}
+      <label class="tool-check"><input type="checkbox" name="wordpress" /><span>{c.wordpress}</span></label>
+      <label class="tool-field">
+        <span>{c.paths}</span>
+        <textarea name="paths" rows="3" spellcheck="false" autocomplete="off" placeholder="/intern/"></textarea>
+      </label>
+      <label class="tool-field">
+        <span>{c.sitemap}</span>
+        <input type="url" name="sitemap" spellcheck="false" autocomplete="off" placeholder="https://example.com/sitemap.xml" />
+      </label>
+    </form>
+    <div class="tool-out tool-sticky">
+      <p id="robots-output-title" class="tool-out-title">{c.output}</p>
+      <pre class="tool-code" tabindex="0" aria-labelledby="robots-output-title"><code id="robots-output">{initial}</code></pre>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-primary" data-copy="robots-output" data-done={c.copied}>{c.copy}</button>
+        <a id="robots-save" class="btn btn-ghost" download="robots.txt" href={`data:text/plain;charset=utf-8,${encodeURIComponent(initial)}`}>{c.save}</a>
+        <a id="robots-test" class="btn btn-ghost" href={routeFor('robotsTester', lang)}>{c.test}</a>
+      </div>
+      <div id="robots-skipped" class="tool-problems" role="status" data-label={c.skipped}></div>
+      <p class="tool-note">{c.checked}</p>
+    </div>
+  </div>
+</ToolShell>
+
+<script>
+  import { buildRobots } from '../../lib/tools/robots';
+
+  const form = document.getElementById('robots-form') as HTMLFormElement | null;
+  const output = document.getElementById('robots-output');
+  const save = document.getElementById('robots-save') as HTMLAnchorElement | null;
+  const skipped = document.getElementById('robots-skipped');
+
+  if (form && output && save && skipped) {
+    const bots = [...form.querySelectorAll<HTMLInputElement>('input[name="bot"]')];
+    const render = () => {
+      const data = new FormData(form);
+      const result = buildRobots({
+        blocked: data.getAll('bot').map(String),
+        disallow: String(data.get('paths') ?? '').split('\n'),
+        wordpress: data.has('wordpress'),
+        sitemap: String(data.get('sitemap') ?? ''),
+      });
+      output.textContent = result.text;
+      save.href = `data:text/plain;charset=utf-8,${encodeURIComponent(result.text)}`;
+      skipped.replaceChildren(
+        ...(result.skipped.length > 0 ? [skipped.dataset.label ?? '', ...result.skipped] : []).map((line) => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          return p;
+        }),
+      );
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('click', (event) => {
+      const preset = event.target instanceof HTMLElement ? event.target.dataset.preset : undefined;
+      if (!preset) return;
+      for (const bot of bots) bot.checked = preset === 'all' || (preset === 'training' && bot.dataset.kind === 'training');
+      render();
+    });
+    // Übergabe an den Tester ohne die Datei in die URL zu schreiben.
+    document.getElementById('robots-test')?.addEventListener('click', () => {
+      try { sessionStorage.setItem('lk-robots', output.textContent ?? ''); } catch { /* Tester zeigt dann sein Beispiel. */ }
+    });
+    render();
+  }
+</script>

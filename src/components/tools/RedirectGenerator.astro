@@ -1,0 +1,197 @@
+---
+import ToolShell from './ToolShell.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { buildRedirects, REDIRECT_TARGETS, type RedirectProblem, type RedirectTarget } from '../../lib/tools/redirects';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const names: Record<RedirectTarget, string> = { astro: 'Astro', next: 'Next.js', nginx: 'nginx', apache: 'Apache (.htaccess)' };
+const start: RedirectTarget = 'apache';
+
+type Copy = {
+  seo: { title: string; description: string };
+  title: [string, string];
+  lede: string;
+  input: string; inputHelp: string; target: string; output: string; copy: string; copied: string; guide: string;
+  ui: { count: string; empty: string; line: string; problems: Record<RedirectProblem, string> };
+  notes: Record<RedirectTarget, string>;
+  how: { title: string; intro: string; points: { title: string; body: string }[] };
+  faq: { q: string; a: string }[];
+  cta: { title: string; body: string; label: string; service: 'development' };
+};
+const c: Copy = lang === 'en'
+  ? {
+      seo: {
+        title: 'Redirect generator: nginx, Apache, Astro, Next.js',
+        description: 'Paste a list of old and new URLs and copy permanent redirects for Astro, Next.js, nginx or .htaccess. Detects chains, loops and duplicates.',
+      },
+      title: ['Redirect generator.', 'A URL list becomes configuration.'],
+      lede: 'Paste old and new URLs, one pair per line. The generator writes permanent redirects for Astro, Next.js, nginx or Apache and reports chains, loops and duplicate entries.',
+      input: 'Old URL and new URL, one pair per line',
+      inputHelp: 'Separated by a space, tab, comma or semicolon. Two columns from a spreadsheet can be pasted as they are.',
+      target: 'Write for',
+      output: 'Configuration',
+      copy: 'Copy', copied: 'Copied',
+      guide: 'Moving away from WordPress? The guides show the full path.',
+      ui: {
+        count: '{n} redirects',
+        empty: 'No valid pair yet.',
+        line: 'Line',
+        problems: {
+          format: 'Expected exactly two columns: old and new URL.',
+          source: 'The old URL must be a path made of letters, digits and . _ ~ - with no query string.',
+          destination: 'The new URL must be a path or an https address made of letters, digits and . _ ~ -.',
+          same: 'Old and new URL are the same.',
+          duplicate: 'This old URL already appears further up.',
+          loop: 'This redirect runs in a circle and was removed.',
+          case: 'Next.js matches the source without case, so this pair would redirect to itself.',
+          chain: 'Note: the target is redirected itself. Better enter the final target directly.',
+        },
+      },
+      notes: {
+        astro: 'Goes into defineConfig({ … }) in astro.config. Without an adapter, a static Astro build writes meta refresh pages with no status code.',
+        next: 'Goes into the config object in next.config. “permanent: true” answers with 308. The source has no trailing slash, because Next.js redirects “/old/” to “/old” by default.',
+        nginx: 'Goes into the server block; check with “nginx -t”, then reload. “location =” compares exactly, hence two lines per pair.',
+        apache: 'Goes into .htaccess or the VirtualHost; mod_alias must be enabled. With ^ and $, RedirectMatch matches this one URL only.',
+      },
+      how: {
+        title: 'What the generator checks.',
+        intro: 'The output ends up in your server configuration. That is why the generator is strict: it writes only what is unambiguous in all four systems.',
+        points: [
+          { title: 'Exactly this URL, with or without a slash', body: 'Each pair matches the one old URL only, not its child pages. For nginx and Apache the output covers both spellings, with and without a trailing slash. Next.js redirects “/old/” to “/old” by default.' },
+          { title: 'Chains, loops, duplicates', body: 'If a target is redirected itself, you get a chain with two hops; the generator points it out. Pairs that run in a circle and repeated old URLs are left out.' },
+          { title: 'Special characters are rejected, not escaped', body: 'Spaces, non-ASCII letters, percent-encoding and query strings are handled differently by every system. nginx and Apache compare the decoded path; Next.js reads brackets, colons and stars as patterns. Enter such lines by hand.' },
+          { title: 'Check after go-live', body: 'Request a few old URLs with “curl -I”. The answer must be 301 or 308 and name the new target in the Location header.' },
+        ],
+      },
+      faq: [
+        { q: '301 or 308: what is the difference?', a: 'Both status codes mean “moved permanently”. With 308 the browser must keep the method and body of the request; with 301 it may turn a POST into a GET. Next.js answers “permanent: true” with 308, Astro answers GET requests with 301; nginx and Apache send the code written in the line.' },
+        { q: 'Why does Astro send no status code without an adapter?', a: 'A purely static Astro site consists of files; there is no server that could answer. Astro then writes an HTML page with a meta refresh for every redirect. For real 301 responses you need an adapter, or the nginx or Apache output for your web server.' },
+        { q: 'Where do I get the list of old URLs?', a: 'From the XML sitemap of the old site, from the page indexing report in Google Search Console and from a crawl. With WordPress, the REST API returns all published posts; our WordPress to Astro guide has a script that writes a redirect list along the way.' },
+        { q: 'Can I redirect patterns like /blog/*?', a: 'Not with this generator. It writes exact pairs only, because every system spells patterns differently. For whole directories, use the pattern syntax of your system.' },
+      ],
+      cta: { title: 'Planning a relaunch?', body: 'Redirects are one part of the move. Lucas takes on the URL inventory, content, redirects and the checks after go-live, from WordPress to Astro or Next.js or within WordPress.', label: 'Talk about your move', service: 'development' },
+    }
+  : {
+      seo: {
+        title: '301-Weiterleitungen erzeugen: nginx, Apache, Astro',
+        description: 'Liste alter und neuer URLs einfügen, fertige 301-Weiterleitungen für Astro, Next.js, nginx oder .htaccess kopieren. Erkennt Ketten, Schleifen und Dubletten.',
+      },
+      title: ['Weiterleitungs-Generator.', 'Aus einer URL-Liste wird Konfiguration.'],
+      lede: 'Fügen Sie alte und neue URLs ein, ein Paar pro Zeile. Der Generator schreibt dauerhafte Weiterleitungen für Astro, Next.js, nginx oder Apache und meldet Ketten, Schleifen und doppelte Einträge.',
+      input: 'Alte URL und neue URL, ein Paar pro Zeile',
+      inputHelp: 'Getrennt durch Leerzeichen, Tab, Komma oder Semikolon. Zwei Spalten aus einer Tabelle lassen sich direkt einfügen.',
+      target: 'Schreiben für',
+      output: 'Konfiguration',
+      copy: 'Kopieren', copied: 'Kopiert',
+      guide: 'Umzug weg von WordPress? Die Anleitungen zeigen den ganzen Weg.',
+      ui: {
+        count: '{n} Weiterleitungen',
+        empty: 'Noch kein gültiges Paar.',
+        line: 'Zeile',
+        problems: {
+          format: 'Erwartet werden genau zwei Spalten: alte und neue URL.',
+          source: 'Die alte URL muss ein Pfad aus Buchstaben, Ziffern und . _ ~ - sein, ohne Query-String.',
+          destination: 'Die neue URL muss ein Pfad oder eine https-Adresse aus Buchstaben, Ziffern und . _ ~ - sein.',
+          same: 'Alte und neue URL sind gleich.',
+          duplicate: 'Diese alte URL steht schon weiter oben.',
+          loop: 'Diese Weiterleitung führt im Kreis und wurde entfernt.',
+          case: 'Next.js vergleicht die Quelle ohne Groß- und Kleinschreibung; das Paar würde auf sich selbst zeigen.',
+          chain: 'Hinweis: Das Ziel wird selbst weitergeleitet. Tragen Sie besser gleich das Endziel ein.',
+        },
+      },
+      notes: {
+        astro: 'Gehört in defineConfig({ … }) der astro.config. Ohne Adapter schreibt ein statischer Astro-Build Meta-Refresh-Seiten ohne Statuscode.',
+        next: 'Gehört in das Konfigurationsobjekt der next.config. „permanent: true“ antwortet mit 308. Die Quelle steht ohne Schrägstrich am Ende, weil Next.js „/alt/“ standardmäßig auf „/alt“ umleitet.',
+        nginx: 'Gehört in den server-Block; mit „nginx -t“ prüfen, dann neu laden. „location =“ vergleicht exakt, deshalb zwei Zeilen pro Paar.',
+        apache: 'Gehört in die .htaccess oder den VirtualHost; mod_alias muss aktiv sein. Mit ^ und $ trifft RedirectMatch nur diese eine URL.',
+      },
+      how: {
+        title: 'Was der Generator prüft.',
+        intro: 'Die Ausgabe landet in Ihrer Server-Konfiguration. Deshalb ist der Generator streng: Er schreibt nur, was in allen vier Systemen eindeutig ist.',
+        points: [
+          { title: 'Genau diese URL, mit und ohne Schrägstrich', body: 'Jedes Paar trifft nur die eine alte URL, nicht ihre Unterseiten. Für nginx und Apache deckt die Ausgabe beide Schreibweisen ab, mit und ohne Schrägstrich am Ende. Next.js leitet „/alt/“ standardmäßig auf „/alt“ um.' },
+          { title: 'Ketten, Schleifen, Dubletten', body: 'Wird ein Ziel selbst weitergeleitet, entsteht eine Kette mit zwei Sprüngen; der Generator weist darauf hin. Paare, die im Kreis führen, und doppelte alte URLs übernimmt er nicht.' },
+          { title: 'Sonderzeichen werden abgelehnt, nicht maskiert', body: 'Leerzeichen, Umlaute, Prozent-Kodierung und Query-Strings behandelt jedes System anders. nginx und Apache vergleichen den dekodierten Pfad; Next.js liest Klammern, Doppelpunkte und Sterne als Muster. Solche Zeilen tragen Sie besser von Hand ein.' },
+          { title: 'Nach dem Livegang prüfen', body: 'Rufen Sie einige alte URLs mit „curl -I“ ab. Die Antwort muss 301 oder 308 lauten und im Location-Header das neue Ziel nennen.' },
+        ],
+      },
+      faq: [
+        { q: '301 oder 308: Was ist der Unterschied?', a: 'Beide Statuscodes bedeuten „dauerhaft verschoben“. Bei 308 muss der Browser Methode und Inhalt der Anfrage beibehalten, bei 301 darf er aus einem POST ein GET machen. Next.js antwortet bei „permanent: true“ mit 308, Astro bei GET-Anfragen mit 301; nginx und Apache senden den Code, der in der Zeile steht.' },
+        { q: 'Warum sendet Astro ohne Adapter keinen Statuscode?', a: 'Eine rein statische Astro-Website besteht aus Dateien; es gibt keinen Server, der antworten könnte. Astro schreibt dann für jede Weiterleitung eine HTML-Seite mit Meta-Refresh. Für echte 301-Antworten brauchen Sie einen Adapter oder die nginx- oder Apache-Ausgabe für Ihren Webserver.' },
+        { q: 'Woher bekomme ich die Liste der alten URLs?', a: 'Aus der XML-Sitemap der alten Website, aus dem Bericht zur Seitenindexierung in der Google Search Console und aus einem Crawl. Bei WordPress liefert die REST-API alle veröffentlichten Beiträge; unsere Anleitung von WordPress zu Astro enthält ein Skript, das dabei eine Weiterleitungsliste schreibt.' },
+        { q: 'Kann ich Muster wie /blog/* weiterleiten?', a: 'Nicht mit diesem Generator. Er schreibt bewusst nur exakte Paare, weil jedes System Muster anders schreibt. Für ganze Verzeichnisse nutzen Sie die Muster-Syntax Ihres Systems.' },
+      ],
+      cta: { title: 'Relaunch geplant?', body: 'Weiterleitungen sind ein Teil des Umzugs. Lucas übernimmt URL-Inventar, Inhalte, Weiterleitungen und die Kontrolle nach dem Livegang, von WordPress zu Astro oder Next.js oder innerhalb von WordPress.', label: 'Umzug besprechen', service: 'development' },
+    };
+
+const sample = lang === 'en'
+  ? '/2019/05/old-post/ /blog/new-post\n/services/web-design/ /web-development\n/about-us /about'
+  : '/2019/05/alter-beitrag/ /blog/neuer-beitrag\n/leistungen/webdesign/ /webentwicklung\n/ueber-uns /ueber';
+const initial = buildRedirects(sample, start);
+---
+<ToolShell lang={lang} route="redirectGenerator" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta}>
+  <div class="tool-grid">
+    <form id="redirect-form" class="tool-form">
+      <label class="tool-field">
+        <span>{c.input}</span>
+        <textarea name="pairs" rows="10" spellcheck="false" autocomplete="off" aria-describedby="redirect-help">{sample}</textarea>
+      </label>
+      <p id="redirect-help" class="tool-note">{c.inputHelp}</p>
+      <fieldset>
+        <legend>{c.target}</legend>
+        {REDIRECT_TARGETS.map((target) => (
+          <label class="tool-check"><input type="radio" name="target" value={target} checked={target === start} /><span>{names[target]}</span></label>
+        ))}
+      </fieldset>
+      <p class="tool-note"><a href={routeFor('guides', lang)}>{c.guide}</a></p>
+    </form>
+    <div class="tool-out tool-sticky">
+      <p id="redirect-output-title" class="tool-out-title">{c.output}</p>
+      <p id="redirect-count" role="status"><strong>{c.ui.count.replace('{n}', String(initial.count))}</strong></p>
+      <pre class="tool-code" tabindex="0" aria-labelledby="redirect-output-title"><code id="redirect-output" data-ui={JSON.stringify(c.ui)}>{initial.output}</code></pre>
+      <div class="tool-actions">
+        <button type="button" class="btn btn-primary" data-copy="redirect-output" data-done={c.copied}>{c.copy}</button>
+      </div>
+      {REDIRECT_TARGETS.map((target) => <p class="tool-note" data-note={target} hidden={target !== start}>{c.notes[target]}</p>)}
+      <div id="redirect-problems" class="tool-problems" role="status"></div>
+    </div>
+  </div>
+</ToolShell>
+
+<script>
+  import { buildRedirects, REDIRECT_TARGETS, type RedirectProblem, type RedirectTarget } from '../../lib/tools/redirects';
+
+  const form = document.getElementById('redirect-form') as HTMLFormElement | null;
+  const output = document.getElementById('redirect-output');
+  const count = document.querySelector('#redirect-count strong');
+  const problems = document.getElementById('redirect-problems');
+
+  if (form && output && count && problems) {
+    const ui = JSON.parse(output.dataset.ui ?? '{}') as { count: string; empty: string; line: string; problems: Record<RedirectProblem, string> };
+    const isTarget = (value: string): value is RedirectTarget => (REDIRECT_TARGETS as readonly string[]).includes(value);
+    // Links aus den Anleitungen wählen das Ziel vor: /tools/redirect-generator#next
+    const wanted = location.hash.slice(1);
+    const radio = isTarget(wanted) ? form.querySelector<HTMLInputElement>(`input[value="${wanted}"]`) : null;
+    if (radio) radio.checked = true;
+
+    const render = () => {
+      const data = new FormData(form);
+      const target = String(data.get('target') ?? '');
+      if (!isTarget(target)) return;
+      const result = buildRedirects(String(data.get('pairs') ?? ''), target);
+      output.textContent = result.output;
+      count.textContent = result.count > 0 ? ui.count.replace('{n}', String(result.count)) : ui.empty;
+      for (const note of document.querySelectorAll<HTMLElement>('[data-note]')) note.hidden = note.dataset.note !== target;
+      problems.replaceChildren(
+        ...result.problems.map((problem) => {
+          const p = document.createElement('p');
+          p.textContent = `${ui.line} ${problem.line}: ${ui.problems[problem.code]}`;
+          return p;
+        }),
+      );
+    };
+    form.addEventListener('input', render);
+    render();
+  }
+</script>

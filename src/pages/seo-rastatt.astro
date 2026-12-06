@@ -63,6 +63,7 @@ const serviceSchema = {
         {services.map(([title, body]) => <article><h3>{title}</h3><p>{body}</p></article>)}
       </div>
       <p class="detail">Das Angebot richtet sich an Betriebe und Dienstleister in Rastatt, Baden-Baden, Karlsruhe, Gaggenau, Bühl, Ettlingen und Durmersheim sowie auf der anderen Rheinseite in Wörth, Germersheim und Landau. Welche Leistungen und Orte für Ihr Unternehmen relevant sind, klären wir im Gespräch.</p>
+      <p class="detail">Zwei der Prüfungen können Sie selbst vorab machen: Der <a class="inline-link" href="/tools/robots-txt-tester">robots.txt-Tester</a> zeigt, welche Crawler Ihre Seiten abrufen dürfen, der <a class="inline-link" href="/tools/redirect-generator">Weiterleitungs-Generator</a> schreibt die Weiterleitungen für einen Umzug.</p>
     </section>
 
     <section class="wrap section proof" aria-labelledby="proof-heading">
@@ -118,6 +119,7 @@ const serviceSchema = {
   .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin-top: 40px; }
   article p, .proof p, .steps p, .enquiry p { margin-top: 14px; line-height: 1.75; color: var(--fg-muted); }
   .proof, .enquiry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: start; }
+  .inline-link { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
   .text-link { display: inline-block; margin-top: 24px; text-decoration: underline; text-underline-offset: 5px; line-height: 1.6; }
   figure { padding: 28px; background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: var(--radius); }
   blockquote { font-size: clamp(20px, 2vw, 25px); line-height: 1.6; }

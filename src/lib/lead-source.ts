@@ -19,6 +19,14 @@ const SOURCES = new Set([
   "/en/ai-automation",
   "/en/web-development",
   "/en/grok-bot-wordpress",
+  "/tools",
+  "/tools/robots-txt-tester",
+  "/tools/robots-txt-generator",
+  "/tools/redirect-generator",
+  "/en/tools",
+  "/en/tools/robots-txt-tester",
+  "/en/tools/robots-txt-generator",
+  "/en/tools/redirect-generator",
 ]);
 
 // Anliegen im Kontaktformular; der Schlüssel landet in der Anfrage-Mail, nie freier Text.

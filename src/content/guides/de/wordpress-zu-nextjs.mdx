@@ -144,7 +144,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-Vorhandene Einstellungen in `next.config.ts` bleiben neben `redirects` stehen. `permanent: true` antwortet mit 308. Google behandelt 308 wie 301. Das Skript entfernt den abschließenden Schrägstrich der alten URLs, weil Next.js `/alter-beitrag/` zuerst auf `/alter-beitrag` umleitet. So bleibt es bei einer Weiterleitungskette von höchstens zwei Schritten. Alte URLs mit Sonderzeichen wie Klammern oder Doppelpunkten müssen in `source` maskiert werden, weil Next.js sie als Muster liest.
+Vorhandene Einstellungen in `next.config.ts` bleiben neben `redirects` stehen. `permanent: true` antwortet mit 308. Google behandelt 308 wie 301. Das Skript entfernt den abschließenden Schrägstrich der alten URLs, weil Next.js `/alter-beitrag/` zuerst auf `/alter-beitrag` umleitet. So bleibt es bei einer Weiterleitungskette von höchstens zwei Schritten. Alte URLs mit Sonderzeichen wie Klammern oder Doppelpunkten müssen in `source` maskiert werden, weil Next.js sie als Muster liest. Für eine kurze Liste ohne Skript schreibt der [Weiterleitungs-Generator](/tools/redirect-generator#next) die Einträge und meldet solche Zeilen.
 
 ### Was Plugins erledigt haben
 

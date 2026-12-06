@@ -148,7 +148,7 @@ export default defineConfig({
 });
 ```
 
-**Important:** without a server adapter, Astro only produces a meta refresh redirect for static sites, with no status code. For real 301 redirects you have two options: an adapter (Node, Vercel, Netlify and others implement the redirects server-side), or copying the list from `redirects.json` into your web server config. After launch, check a few old URLs with `curl -I`: the response must be `301` or `308`.
+**Important:** without a server adapter, Astro only produces a meta refresh redirect for static sites, with no status code. For real 301 redirects you have two options: an adapter (Node, Vercel, Netlify and others implement the redirects server-side), or copying the list from `redirects.json` into your web server config. After launch, check a few old URLs with `curl -I`: the response must be `301` or `308`. For a short list without a script, the [redirect generator](/en/tools/redirect-generator#nginx) writes the lines for nginx or Apache.
 
 ### What plugins used to do
 

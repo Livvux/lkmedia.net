@@ -69,6 +69,10 @@ Tokens and shared classes live in `src/styles/global.css`: dark base, `.paper` l
 
 `/wordpress`, `/ki-automatisierung`, `/webentwicklung` and their `/en/` versions render `src/components/services/ServiceDetail.astro` from typed content in `src/lib/service-pages/`. `/leistungen` is the services hub and keeps the Stripe package funnel. `/en/grok-bot-wordpress` is a hand-written guide; its claims are logged in `docs/seo/grok-bot-wordpress-sources.md` and need re-verification when xAI or WordPress change. Never state prices for WordPress/AI work, client numbers or results that the repo cannot prove.
 
+### Tools
+
+`/tools` and `/en/tools` list free browser tools built to earn links: robots.txt tester, robots.txt generator, redirect generator (`src/components/tools/`, one component per tool with German and English copy, framed by `ToolShell.astro`). Logic lives in `src/lib/tools/` and is unit-tested; pages render a worked example at build time and a plain `<script>` takes over, so there is no island, no API route and no input leaves the browser. Keep it that way: a server-side fetch would need SSRF guards and would break the privacy line on every page. `AI_BOTS` (`src/lib/tools/ai-bots.ts`) lists only tokens the vendor documents; sources, check date and the redirect syntax per target are logged in `docs/seo/tools-sources.md` and need re-verification when vendors change their crawler docs. The redirect generator rejects paths outside `[A-Za-z0-9._~-]` instead of escaping them, because its output is pasted into server config. A new tool needs a route in `routes`, an entry in `TOOLS` (`src/lib/tools/index.ts`) and its paths in `SOURCES` (`src/lib/lead-source.ts`).
+
 ### Zustände
 
 Zustände sind an je einer Stelle definiert; neue Übergänge dort ergänzen, nicht daneben:

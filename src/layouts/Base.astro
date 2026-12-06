@@ -17,7 +17,7 @@ import monoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght
 // Browser bei Formular-POSTs „Origin: null“ und die CSRF-Prüfung (src/lib/csrf.ts) blockt.
 interface Props { seo: SeoProps; jsonLd?: unknown[]; analytics?: boolean; }
 const { seo, jsonLd = [], analytics = true } = Astro.props as Props;
-const studioPage = /^\/(?:en\/?)?(?:(?:wordpress|ki-automatisierung|ai-automation|webentwicklung|web-development|leistungen|kontakt|contact|ueber|about|blog|cases|anleitungen|guides)(?:\/.*)?)?$/.test(seo.canonical);
+const studioPage = /^\/(?:en\/?)?(?:(?:wordpress|ki-automatisierung|ai-automation|webentwicklung|web-development|leistungen|kontakt|contact|ueber|about|blog|cases|anleitungen|guides|tools)(?:\/.*)?)?$/.test(seo.canonical);
 const org = organization();
 // The homepage's ProfessionalService is the same entity with a narrower type.
 const allLd = jsonLd.some((n) => (n as { '@id'?: string })['@id'] === org['@id']) ? jsonLd : [org, ...jsonLd];
