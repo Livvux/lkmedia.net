@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  { path: '/wordpress', lang: 'de', heading: 'WordPress, sauber gebaut.' },
+  { path: '/wordpress', lang: 'de', heading: 'WordPress-Webdesign aus Rastatt.' },
   { path: '/en/wordpress', lang: 'en', heading: 'WordPress, built properly.' },
 ] as const;
 
@@ -37,6 +37,16 @@ for (const { path, lang, heading } of pages) {
     );
     expect(types).toContain('Service');
     expect(types).toContain('FAQPage');
+
+    if (lang === 'de') {
+      await expect(page).toHaveTitle(/WordPress-Webdesign & Wartung aus Rastatt/);
+      await expect(page.getByRole('link', { name: 'WordPress-Projekt besprechen' })).toHaveAttribute('href', '#anfrage');
+      const proof = page.locator('section[aria-labelledby="sd-proof"]');
+      const caseLink = proof.getByRole('link', { name: /StreamerLoft/ });
+      await expect(caseLink).toHaveAttribute('href', '/cases/streamerloft');
+      await expect(proof).toContainText('Unser eigenes WordPress-Projekt');
+      expect((await page.request.get('/cases/streamerloft')).status()).toBe(200);
+    }
 
     const form = page.locator('#anfrage form');
     await expect(form).toBeVisible();
