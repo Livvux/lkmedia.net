@@ -6,6 +6,7 @@ const pairs = [
   { de: '/anleitungen/astro-oder-nextjs', en: '/en/guides/astro-or-nextjs' },
   { de: '/anleitungen/wordpress-zu-astro', en: '/en/guides/wordpress-to-astro' },
   { de: '/anleitungen/wordpress-zu-nextjs', en: '/en/guides/wordpress-to-nextjs' },
+  { de: '/anleitungen/ki-sichtbarkeit', en: '/en/guides/ai-visibility' },
 ];
 
 test('guides exist in both languages with matching canonical, hreflang, switch and sitemap', async ({ page, request }) => {
@@ -37,4 +38,14 @@ test('migration guides show the logo row with accessible names', async ({ page }
   await expect(page.getByRole('img', { name: 'WordPress → Astro' })).toBeVisible();
   await page.goto('/en/guides/astro-or-nextjs');
   await expect(page.getByRole('img', { name: 'Astro / Next.js' })).toBeVisible();
+});
+
+test('the AI visibility guide links the crawler list and llms.txt tool and asks for an SEO review', async ({ page }) => {
+  await page.goto('/anleitungen/ki-sichtbarkeit');
+  await expect(page.getByRole('img', { name: /WordPress|Astro|Next/ })).toHaveCount(0);
+  await expect(page.locator('article a[href="/tools/ki-crawler"]').first()).toBeVisible();
+  await expect(page.locator('article a[href="/tools/llms-txt-generator"]')).toBeVisible();
+  await expect(page.locator('aside a[href="/kontakt?service=seo#anfrage"]')).toBeVisible();
+  await page.goto('/en/guides');
+  await expect(page.locator('a[href="/en/guides/ai-visibility"]')).toBeVisible();
 });

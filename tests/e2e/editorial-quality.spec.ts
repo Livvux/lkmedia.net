@@ -24,6 +24,8 @@ const publishedPosts = [
   '/en/guides/astro-or-nextjs',
   '/en/guides/wordpress-to-astro',
   '/en/guides/wordpress-to-nextjs',
+  '/anleitungen/ki-sichtbarkeit',
+  '/en/guides/ai-visibility',
 ];
 
 const editorialIllustrations = [

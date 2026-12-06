@@ -16,8 +16,10 @@ interface Props {
   how: { title: string; intro: string; points: { title: string; body: string }[] };
   faq: { q: string; a: string }[];
   cta: { title: string; body: string; label: string; service: keyof typeof SERVICES };
+  /** false bei Seiten ohne Eingabe, etwa der Crawler-Liste. */
+  local?: boolean;
 }
-const { lang, route, seo, title, lede, how, faq, cta } = Astro.props;
+const { lang, route, seo, title, lede, how, faq, cta, local = true } = Astro.props;
 const path = routeFor(route, lang);
 const name = TOOLS.find((tool) => tool.route === route)?.name[lang] ?? title[0];
 const t = lang === 'en'
@@ -45,7 +47,7 @@ const others = TOOLS.filter((tool) => tool.route !== route);
     <section class="paper tool-band" aria-label={name}>
       <div class="wrap">
         <slot />
-        <p class="tool-note tool-local">{t.local}</p>
+        {local && <p class="tool-note tool-local">{t.local}</p>}
       </div>
     </section>
 

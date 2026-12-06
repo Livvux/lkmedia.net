@@ -23,10 +23,16 @@ const SOURCES = new Set([
   "/tools/robots-txt-tester",
   "/tools/robots-txt-generator",
   "/tools/redirect-generator",
+  "/tools/ki-crawler",
+  "/tools/llms-txt-generator",
+  "/anleitungen/ki-sichtbarkeit",
   "/en/tools",
   "/en/tools/robots-txt-tester",
   "/en/tools/robots-txt-generator",
   "/en/tools/redirect-generator",
+  "/en/tools/ai-crawlers",
+  "/en/tools/llms-txt-generator",
+  "/en/guides/ai-visibility",
 ]);
 
 // Anliegen im Kontaktformular; der Schlüssel landet in der Anfrage-Mail, nie freier Text.

@@ -1,0 +1,103 @@
+---
+title: "GEO-Optimierung: In ChatGPT, Perplexity und Google genannt werden"
+description: "KI-Sichtbarkeit nach den Dokus von Google, OpenAI, Perplexity und Bing: Crawler, Index, Inhalte, Steuerung und Messung für Antworten von KI-Suchen."
+lang: de
+route: guideAi
+order: 4
+pubDate: 2026-12-06
+image: /guides/ki-sichtbarkeit-de.svg
+imageAlt: "Vier Schritte zur KI-Sichtbarkeit: Zugang für Crawler, Index bei Google und Bing, zitierbare Inhalte, Messung"
+---
+
+Über GEO-Optimierung (Generative Engine Optimization), also KI-Sichtbarkeit, kursieren viele Rezepte. Diese Anleitung stützt sich nur auf das, was die Anbieter selbst schreiben: Google, OpenAI, Perplexity, Anthropic und Microsoft Bing. Jede Quelle steht am Ende, geprüft am 6. Dezember 2026.
+
+## GEO-Optimierung in Kürze
+
+1. **Such-Crawler zulassen.** ChatGPT, Perplexity und Claude haben eigene Bots für ihre Suche. OpenAI schreibt, dass Websites, die OAI-SearchBot sperren, in den Antworten der ChatGPT-Suche nicht gezeigt werden.
+2. **Bei Google und Bing im Index sein.** Googles KI-Funktionen zeigen nur Seiten, die indexiert sind und ein Snippet haben dürfen. ChatGPT greift teils auf andere Suchanbieter zurück.
+3. **Inhalte schreiben, die eine eigene Antwort geben.** Google nennt einzigartige, nicht austauschbare Inhalte und aktuelle, korrekte Angaben.
+4. **Keine Sonderdateien erwarten.** Google schreibt, dass die Google-Suche llms.txt und ähnliche Dateien ignoriert.
+5. **Messen statt raten.** Search Console und Bing Webmaster Tools zeigen inzwischen, wie oft KI-Antworten auf eine Website verweisen.
+
+## 1. Such-Crawler zulassen
+
+Die meisten Anbieter trennen zwischen Bots für das Training von Modellen und Bots für ihre Suche. Für die Sichtbarkeit in Antworten zählen die Such-Bots:
+
+| Dienst | Such-Crawler | Was der Anbieter schreibt |
+| --- | --- | --- |
+| ChatGPT | `OAI-SearchBot` | Websites, die ihn aussperren, werden in den Antworten der ChatGPT-Suche nicht gezeigt; als reiner Navigationslink können sie noch erscheinen. |
+| Perplexity | `PerplexityBot` | Dient dazu, Websites in den Suchergebnissen von Perplexity zu zeigen und zu verlinken; nicht für das Training von Foundation-Modellen. |
+| Claude | `Claude-SearchBot` | Eine Sperre verhindert die Indexierung für die Suche. |
+| Google | `Googlebot` | Für AI Overviews und AI Mode muss die Seite im normalen Google-Index sein; ein eigener Such-Crawler wird nicht genannt. |
+
+Wer nicht möchte, dass Inhalte ins Training fließen, kann `GPTBot`, `ClaudeBot` oder `Google-Extended` sperren und die Such-Bots trotzdem zulassen. Google schreibt ausdrücklich, dass `Google-Extended` die Aufnahme in die Google-Suche nicht beeinflusst. Alle Tokens mit Quelle stehen in der [KI-Crawler-Liste](/tools/ki-crawler); eine passende Datei schreibt der [robots.txt-Generator](/tools/robots-txt-generator), eine vorhandene prüft der [robots.txt-Tester](/tools/robots-txt-tester).
+
+**Firewall und CDN nicht vergessen.** Die robots.txt allein genügt nicht. OpenAI und Perplexity empfehlen, Anfragen aus ihren veröffentlichten IP-Bereichen zuzulassen; laut OpenAI muss auch der Host oder das CDN diesen Verkehr durchlassen. Eine Bot-Sperre beim Hoster kann eine Website aus den Antworten halten, obwohl die robots.txt alles erlaubt. Änderungen wirken laut OpenAI und Perplexity nach etwa 24 Stunden.
+
+## 2. Im Index von Google und Bing sein
+
+**Google** stellt zwei Bedingungen für AI Overviews und AI Mode: Die Seite muss indexiert sein und mit einem Snippet in der Google-Suche erscheinen dürfen. Dazu kommt eine Einstellung in der Search Console unter „Einstellungen“ → „Search generative AI“. Standardmäßig ist die Website eingeschlossen; seit 31. August 2026 gibt es die Einstellung für alle Websites. Wer sie auf „ausschließen“ stellt, verschwindet aus diesen Funktionen.
+
+**ChatGPT** arbeitet laut OpenAI teilweise mit anderen Suchanbietern zusammen und schickt ihnen dafür umformulierte Suchanfragen. Welche das sind, nennt der Hilfeartikel nur über Links auf die Datenschutzhinweise, darunter Microsoft. Eine saubere Indexierung bei Bing schadet deshalb nicht.
+
+**Bing** empfiehlt für die KI-gestützte Suche eine vollständige XML-Sitemap mit korrekten `lastmod`-Daten, einen Verweis darauf in der robots.txt und IndexNow, um neue und geänderte URLs sofort zu melden. Bing schreibt auch, dass kein Werkzeug garantieren kann, wann oder wie Inhalte in KI-Antworten erscheinen.
+
+## 3. Inhalte, die zitiert werden können
+
+Google schreibt, dass für die KI-Funktionen dieselben Grundsätze gelten wie für die Suche. Genannt werden einzigartige, nicht austauschbare Inhalte, die Nutzern helfen, eine gute Seitenerfahrung, technisch abrufbare Seiten und aktuelle, korrekte Angaben. Für Produkte und lokale Unternehmen verweist Google auf Merchant Center und das Unternehmensprofil.
+
+Daraus folgt für die Praxis, ohne Garantie auf ein Ergebnis:
+
+- **Eine Frage pro Abschnitt.** Wer eine Frage in der Überschrift stellt und sie im ersten Satz darunter beantwortet, liefert eine Passage, die für sich allein verständlich ist.
+- **Eigenes statt Zusammengefasstes.** Preise, Abläufe, Erfahrungen und Daten, die nur Sie haben, sind schwer durch eine andere Quelle zu ersetzen.
+- **Belege und Datum.** Quellen verlinken und sichtbar machen, wann eine Angabe zuletzt geprüft wurde.
+- **Text im HTML.** Wichtige Inhalte direkt im ausgelieferten HTML, nicht erst nach Klicks oder Nachladen.
+
+## 4. Was Sie nicht brauchen
+
+Google ist hier deutlich: Für die Google-Suche braucht es keine neuen maschinenlesbaren Dateien, KI-Textdateien, kein besonderes Markup und kein Markdown. Die Google-Suche ignoriert sie; sie helfen und schaden dem Ranking nicht.
+
+Das betrifft auch die **llms.txt**. Sie ist ein Vorschlag (aktuell Version 2.1), der Sprachmodellen und Agenten eine kurze Karte der wichtigsten Seiten gibt. Die geprüften Seiten von OpenAI, Perplexity und Bing zur KI-Suche erwähnen die Datei nicht. Sie kostet wenig und kann Agenten und Entwickler-Tools helfen, die nach ihr suchen. Erwarten Sie davon keine Zitate. Wer eine will: Der [llms.txt-Generator und -Validator](/tools/llms-txt-generator) schreibt und prüft sie nach der Spezifikation.
+
+## 5. Steuern, was KI zeigen darf
+
+Nicht jede Seite soll in KI-Antworten erscheinen. Google dokumentiert dafür diese Wege:
+
+| Mittel | Wirkung laut Google |
+| --- | --- |
+| Search Console: Search generative AI | Website aus AI Overviews, AI Mode und den KI-Funktionen in Discover ausschließen. Wirkt nicht auf das Training. |
+| `nosnippet`, `max-snippet` | Verhindern, dass der Inhalt direkt als Eingabe für AI Overviews und AI Mode dient. |
+| `data-nosnippet` | Schließt einzelne Passagen einer Seite aus. |
+| `noindex` | Nimmt die Seite ganz aus der Google-Suche, samt KI-Funktionen. |
+| `Google-Extended` (robots.txt) | Begrenzt Training und Grounding bestimmter KI-Produkte; ohne Einfluss auf die Aufnahme in die Suche. |
+
+Für ChatGPT, Perplexity und Claude ist die robots.txt das Werkzeug. Beachten Sie: Abrufe, die ein Nutzer auslöst, etwa durch `ChatGPT-User` oder `Perplexity-User`, können robots.txt laut den Anbietern übergehen.
+
+## 6. Messen
+
+- **Google Search Console:** Der Bericht zur Leistung in generativer KI zeigt Klicks, Impressionen und Klickrate aus AI Overviews und AI Mode, nach Seiten, Ländern, Daten und Geräten. Daten aus der Gemini-App enthält er nicht.
+- **Bing Webmaster Tools:** Der Bericht „AI Performance“ zeigt, wie oft Seiten in Antworten von Microsoft Copilot, in KI-Zusammenfassungen bei Bing und bei ausgewählten Partnern als Quelle genannt werden.
+- **Server-Logs:** Die Tokens aus der [KI-Crawler-Liste](/tools/ki-crawler) im User-Agent zeigen, welche Bots die Website tatsächlich abrufen. `Google-Extended` und `Applebot-Extended` tauchen dort nie auf, weil sie nicht crawlen.
+- **Selbst nachfragen:** Fragen Sie in ChatGPT, Perplexity und Google, was Kunden zu Ihrem Angebot fragen würden, und notieren Sie, wer genannt wird. Antworten schwanken; nur der Verlauf über Wochen sagt etwas.
+
+## Checkliste
+
+- [ ] `OAI-SearchBot`, `PerplexityBot` und `Claude-SearchBot` in der robots.txt erlaubt
+- [ ] Bot-Schutz bei Hoster oder CDN lässt die veröffentlichten IP-Bereiche durch
+- [ ] Wichtige Seiten bei Google indexiert, ohne `nosnippet`
+- [ ] Search Console: Search generative AI steht auf „einschließen“
+- [ ] Sitemap mit korrektem `lastmod`, in der robots.txt verlinkt, bei Bing eingereicht
+- [ ] Inhalte beantworten konkrete Fragen mit eigenen Angaben und Datum
+- [ ] Berichte in Search Console und Bing Webmaster Tools monatlich ansehen
+
+## Quellen
+
+Alle geprüft am 6. Dezember 2026:
+
+- Google Search Central: [KI-Funktionen und Ihre Website](https://developers.google.com/search/docs/appearance/ai-features) und [Nutzung von Inhalten für generative KI steuern](https://developers.google.com/search/docs/fundamentals/gen-ai-controls)
+- Google Search Console Hilfe: [Search generative AI control](https://support.google.com/webmasters/answer/16908024) und [Bericht zur Leistung in generativer KI](https://support.google.com/webmasters/answer/16984139)
+- OpenAI: [Crawler von OpenAI](https://developers.openai.com/api/docs/bots) und [ChatGPT search](https://help.openai.com/en/articles/9237897-chatgpt-search)
+- Perplexity: [Perplexity Crawlers](https://docs.perplexity.ai/guides/bots)
+- Anthropic: [Crawler von Anthropic](https://support.claude.com/en/articles/8896518)
+- Bing Webmaster Blog: [Sitemaps in der KI-Suche](https://blogs.bing.com/webmaster/2025/7/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search/) und [AI Performance in Bing Webmaster Tools](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/)
+- [llms.txt-Spezifikation v2.1](https://llmstxt.org/)

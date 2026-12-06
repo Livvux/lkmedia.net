@@ -1,0 +1,109 @@
+---
+import ToolShell from './ToolShell.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { AI_BOTS, AI_BOTS_CHECKED, BOT_KINDS } from '../../lib/tools/ai-bots';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const total = AI_BOTS.length;
+const vendors = new Set(AI_BOTS.map((bot) => bot.vendor)).size;
+const checked = new Date(AI_BOTS_CHECKED).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const generator = routeFor('robotsGenerator', lang);
+const tester = routeFor('robotsTester', lang);
+
+const c = lang === 'en'
+  ? {
+      seo: {
+        title: `AI crawler list: ${total} user agents for robots.txt`,
+        description: `GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot and more: ${total} AI crawlers from ${vendors} vendors, with purpose and robots.txt token, each from the vendor’s own docs.`,
+      },
+      title: ['AI crawler list.', `${total} tokens from the vendors’ own documentation.`] as [string, string],
+      lede: 'Which bot trains models, which one feeds AI search, which one only fetches when a user asks. Each row links to the page where the vendor says so.',
+      caption: 'AI crawlers by purpose',
+      crawler: 'Token', said: 'What the vendor says', robots: 'robots.txt',
+      kinds: { training: 'Training: content may feed AI models', search: 'AI search: the site can appear in answers', user: 'Fetch on a user’s request' },
+      honors: 'honoured', bypass: 'may be bypassed',
+      checked: `Checked on ${checked} against each vendor’s documentation. Only tokens a vendor documents itself are listed.`,
+      next: ['Block or allow them in the', 'robots.txt generator', ', or check an existing file in the', 'robots.txt tester', '.'],
+      how: {
+        title: 'Three kinds of AI crawler.',
+        intro: 'The same vendor often runs several bots. Blocking one says nothing about the others.',
+        points: [
+          { title: 'Training', body: 'These tokens decide whether content may be used to train models. Google-Extended and Applebot-Extended are control tokens only: they never show up in logs, because Googlebot and Applebot do the fetching.' },
+          { title: 'AI search', body: 'These bots index pages so that AI answers can name and link them. OpenAI writes that sites that block OAI-SearchBot are not shown in ChatGPT search answers.' },
+          { title: 'Fetch on request', body: 'When a user asks an assistant to open a page, it fetches that page live. Several vendors state that these fetches may bypass robots.txt.' },
+          { title: 'Training and search are separate', body: 'Blocking GPTBot and allowing OAI-SearchBot is a common choice: no training, but still eligible for ChatGPT search. The same split exists at Anthropic, Meta and Amazon.' },
+        ],
+      },
+      faq: [
+        { q: 'Which AI crawlers should I allow?', a: 'If you want to be named and linked in AI answers, allow the search crawlers. OpenAI and Perplexity recommend allowing their search bots in robots.txt and allowing requests from their published IP ranges. Whether you also allow training is a separate decision.' },
+        { q: 'How do I spot AI crawlers in my server logs?', a: 'Search the user agent for the tokens in this list. Google-Extended and Applebot-Extended never appear there, because they do not crawl. Anyone can fake a user agent, so OpenAI and Perplexity publish IP ranges to verify real requests.' },
+        { q: 'Why are some well-known crawlers missing?', a: `As of ${checked} we found no vendor documentation with a robots.txt token for Bytespider (ByteDance) or for xAI, and Cohere’s crawler page names none. This list only carries what the vendor documents.` },
+        { q: 'How current is this list?', a: `Every source was opened on ${checked}. Vendors add and rename bots, so the list is checked again at least every six months and the date above changes with it.` },
+      ],
+      cta: { title: 'Should AI answers name your site?', body: 'Crawler access is the first step. Lucas checks what keeps your site out of Google, ChatGPT and Perplexity answers and implements the changes you agree on.', label: 'Have your site checked', service: 'seo' as const },
+    }
+  : {
+      seo: {
+        title: `KI-Crawler-Liste: ${total} User-Agents für die robots.txt`,
+        description: `GPTBot, ClaudeBot, OAI-SearchBot, PerplexityBot und mehr: ${total} KI-Crawler von ${vendors} Anbietern mit Zweck und robots.txt-Token, belegt aus deren Doku.`,
+      },
+      title: ['KI-Crawler-Liste.', `${total} Tokens aus der Dokumentation der Anbieter.`] as [string, string],
+      lede: 'Welcher Bot Modelle trainiert, welcher die KI-Suche füttert und welcher nur auf Nutzerwunsch abruft. Jede Zeile verlinkt die Seite, auf der der Anbieter das schreibt.',
+      caption: 'KI-Crawler nach Zweck',
+      crawler: 'Token', said: 'Aussage des Anbieters', robots: 'robots.txt',
+      kinds: { training: 'Training: Inhalte können in KI-Modelle fließen', search: 'KI-Suche: Website kann in Antworten erscheinen', user: 'Abruf auf Wunsch eines Nutzers' },
+      honors: 'wird beachtet', bypass: 'kann übergangen werden',
+      checked: `Geprüft am ${checked} gegen die Dokumentation der Anbieter. Aufgenommen ist nur, was ein Anbieter selbst als Token nennt.`,
+      next: ['Sperren oder zulassen im', 'robots.txt-Generator', ', eine vorhandene Datei prüfen im', 'robots.txt-Tester', '.'],
+      how: {
+        title: 'Drei Arten von KI-Crawlern.',
+        intro: 'Ein Anbieter betreibt oft mehrere Bots. Wer einen sperrt, hat über die anderen nichts entschieden.',
+        points: [
+          { title: 'Training', body: 'Diese Tokens entscheiden, ob Inhalte zum Training von Modellen genutzt werden dürfen. Google-Extended und Applebot-Extended sind reine Steuer-Tokens: Sie tauchen in keinem Log auf, weil Googlebot und Applebot abrufen.' },
+          { title: 'KI-Suche', body: 'Diese Bots indexieren Seiten, damit KI-Antworten sie nennen und verlinken können. OpenAI schreibt, dass Websites, die OAI-SearchBot sperren, in den Antworten der ChatGPT-Suche nicht gezeigt werden.' },
+          { title: 'Abruf auf Anfrage', body: 'Bittet ein Nutzer einen Assistenten, eine Seite zu öffnen, ruft dieser sie live ab. Mehrere Anbieter schreiben, dass diese Abrufe robots.txt übergehen können.' },
+          { title: 'Training und Suche sind getrennt', body: 'GPTBot sperren und OAI-SearchBot zulassen ist eine häufige Wahl: kein Training, aber weiter in der ChatGPT-Suche möglich. Dieselbe Trennung gibt es bei Anthropic, Meta und Amazon.' },
+        ],
+      },
+      faq: [
+        { q: 'Welche KI-Crawler sollte ich zulassen?', a: 'Wer in KI-Antworten genannt und verlinkt werden will, lässt die Such-Crawler zu. OpenAI und Perplexity empfehlen, ihre Such-Bots in der robots.txt zu erlauben und Anfragen aus ihren veröffentlichten IP-Bereichen durchzulassen. Ob auch Training erlaubt ist, ist eine eigene Entscheidung.' },
+        { q: 'Wie erkenne ich KI-Crawler in den Server-Logs?', a: 'Den User-Agent nach den Tokens dieser Liste durchsuchen. Google-Extended und Applebot-Extended erscheinen dort nie, weil sie nicht crawlen. Einen User-Agent kann jeder fälschen; OpenAI und Perplexity veröffentlichen deshalb IP-Bereiche, um echte Anfragen zu prüfen.' },
+        { q: 'Warum fehlen manche bekannten Crawler?', a: `Stand ${checked} haben wir für Bytespider (ByteDance) und für xAI keine Dokumentation des Anbieters mit einem robots.txt-Token gefunden, und Coheres Crawler-Seite nennt keine. Diese Liste führt nur, was der Anbieter selbst dokumentiert.` },
+        { q: 'Wie aktuell ist die Liste?', a: `Jede Quelle wurde am ${checked} geöffnet. Anbieter ergänzen und benennen Bots um; die Liste wird spätestens halbjährlich neu geprüft und das Datum oben ändert sich mit.` },
+      ],
+      cta: { title: 'Soll KI Ihre Website nennen?', body: 'Der Zugang für Crawler ist der erste Schritt. Lucas prüft, was Ihre Website aus den Antworten von Google, ChatGPT und Perplexity heraushält, und setzt die vereinbarten Änderungen um.', label: 'Website prüfen lassen', service: 'seo' as const },
+    };
+---
+<ToolShell lang={lang} route="aiCrawlers" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta} local={false}>
+  <table class="tool-table crawler-table">
+    <caption class="sr-only">{c.caption}</caption>
+    <thead><tr><th scope="col">{c.crawler}</th><th scope="col">{c.said}</th><th scope="col">{c.robots}</th></tr></thead>
+    {BOT_KINDS.map((kind) => (
+      <tbody>
+        <tr><th colspan="3" scope="rowgroup">{c.kinds[kind]}</th></tr>
+        {AI_BOTS.filter((bot) => bot.kind === kind).map((bot) => (
+          <tr id={bot.token.toLowerCase()} data-bot={bot.token}>
+            <th scope="row"><code>{bot.token}</code><small><a href={bot.source} target="_blank" rel="noopener">{bot.vendor}</a></small></th>
+            <td>{bot.note[lang]}</td>
+            <td>{bot.honors ? c.honors : c.bypass}</td>
+          </tr>
+        ))}
+      </tbody>
+    ))}
+  </table>
+  <p class="tool-note crawler-note">{c.checked}</p>
+  <p class="tool-note">{c.next[0]} <a href={generator}>{c.next[1]}</a>{c.next[2]} <a href={tester}>{c.next[3]}</a>{c.next[4]}</p>
+</ToolShell>
+
+<style>
+  .crawler-table td:nth-child(2) { max-width: 60ch; color: var(--fg); line-height: 1.55; }
+  .crawler-table tbody tr[id] { scroll-margin-top: 112px; }
+  .crawler-table tr:target { background: var(--bg-card); }
+  .crawler-note { margin-top: 24px; }
+  @media (max-width: 600px) {
+    .crawler-table thead { display: none; }
+    .crawler-table tr[id] { display: grid; gap: 4px; padding-block: 12px; border-bottom: 1px solid var(--border); }
+    .crawler-table tr[id] :is(th, td) { padding: 0; border: 0; }
+  }
+</style>

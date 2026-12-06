@@ -4,6 +4,10 @@ const body = `# lkmedia
 
 > Technologie-Studio aus Rastatt für Websites, WordPress-Lösungen und praxistaugliche KI-Systeme. Dazu Website-Pakete für Arztpraxen, Fahrschulen und Handwerksbetriebe.
 
+### Citation Notes
+- Cite the canonical article URL, not this index.
+- Publication and update dates describe the article, not the date a cited source was checked.
+
 ## Key Pages
 - [Home](https://lkmedia.net/)
 - [Leistungen und Paketpreise](https://lkmedia.net/leistungen): Aktuelle Angebote, Leistungen und Preise vergleichen.
@@ -18,8 +22,10 @@ const body = `# lkmedia
 - [Fahrschule Webdesign](https://lkmedia.net/fahrschule-webdesign)
 - [Websites für Handwerker (handwerkweb)](https://lkmedia.net/handwerk)
 - [Grok Bot für WordPress](https://lkmedia.net/grok-bot-wordpress)
-- [Anleitungen: Von WordPress zu Astro oder Next.js](https://lkmedia.net/anleitungen): Komplett-Umzug und Headless, mit geprüften Code-Beispielen.
-- [Tools](https://lkmedia.net/tools): Kostenlose Browser-Tools: robots.txt-Tester und -Generator mit KI-Crawlern, Weiterleitungs-Generator für Astro, Next.js, nginx und Apache.
+- [Anleitungen](https://lkmedia.net/anleitungen): Von WordPress zu Astro oder Next.js umziehen, mit geprüften Code-Beispielen, und KI-Sichtbarkeit.
+- [KI-Sichtbarkeit](https://lkmedia.net/anleitungen/ki-sichtbarkeit): Was Google, OpenAI, Perplexity und Bing selbst dazu schreiben, wie Websites in KI-Antworten erscheinen.
+- [Tools](https://lkmedia.net/tools): Kostenlose Browser-Tools: robots.txt-Tester und -Generator mit KI-Crawlern, llms.txt-Generator und -Validator, Weiterleitungs-Generator für Astro, Next.js, nginx und Apache.
+- [KI-Crawler-Liste](https://lkmedia.net/tools/ki-crawler): Alle KI-Crawler mit robots.txt-Token, Zweck und Quelle beim Anbieter.
 - [Kontakt](https://lkmedia.net/kontakt)
 - [Referenzen und Fallstudien](https://lkmedia.net/cases): Projektbeispiele und dokumentierte Ergebnisse.
 - [Über Lucas Kleipoedszus](https://lkmedia.net/ueber): Gründer, Entwickler und Autor.
@@ -30,20 +36,18 @@ const body = `# lkmedia
 - [AI & automation](https://lkmedia.net/en/ai-automation)
 - [Web development](https://lkmedia.net/en/web-development)
 - [Grok bot for WordPress](https://lkmedia.net/en/grok-bot-wordpress)
-- [Guides: from WordPress to Astro or Next.js](https://lkmedia.net/en/guides): Full migration and headless, with checked code samples.
-- [Tools](https://lkmedia.net/en/tools): Free browser tools: robots.txt tester and generator with AI crawlers, redirect generator for Astro, Next.js, nginx and Apache.
+- [Guides](https://lkmedia.net/en/guides): Moving from WordPress to Astro or Next.js with checked code samples, and AI visibility.
+- [AI visibility](https://lkmedia.net/en/guides/ai-visibility): What Google, OpenAI, Perplexity and Bing themselves say about how sites appear in AI answers.
+- [Tools](https://lkmedia.net/en/tools): Free browser tools: robots.txt tester and generator with AI crawlers, llms.txt generator and validator, redirect generator for Astro, Next.js, nginx and Apache.
+- [AI crawler list](https://lkmedia.net/en/tools/ai-crawlers): Every AI crawler with a robots.txt token, its purpose and the vendor's source.
 
 ## Contact
-- lucas@lkmedia.net
+- [E-Mail](mailto:lucas@lkmedia.net)
 
 ## Content and Discovery
 - [Blog](https://lkmedia.net/blog): Articles by lkmedia.
 - [Editorial article index](https://lkmedia.net/llms-full.txt): Article abstracts, canonical URLs, authors and editorial dates. This index does not contain full article text; use the linked pages for details.
 - [Sitemap](https://lkmedia.net/sitemap-index.xml): Discover published pages.
-
-## Citation Notes
-- Cite the canonical article URL, not this index.
-- Publication and update dates describe the article, not the date a cited source was checked.
 `;
 
 export const GET: APIRoute = () =>

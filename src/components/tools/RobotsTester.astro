@@ -19,8 +19,8 @@ Disallow: /
 Sitemap: https://example.com/sitemap.xml`;
 
 const missing = lang === 'en'
-  ? `As of ${checked} we found no vendor documentation with a robots.txt token for Bytespider (ByteDance) or for xAI, and Cohere states that it does not run crawlers. Third-party lists name more bots; this list only carries what the vendor documents. You can test any other name in the "Other user agent" field.`
-  : `Stand ${checked} haben wir für Bytespider (ByteDance) und für xAI keine Dokumentation des Anbieters mit einem robots.txt-Token gefunden, und Cohere schreibt, keine Crawler zu betreiben. Listen von Dritten nennen weitere Bots; diese Liste führt nur, was der Anbieter selbst dokumentiert. Jeden anderen Namen prüfen Sie im Feld „Anderer User-Agent“.`;
+  ? `As of ${checked} we found no vendor documentation with a robots.txt token for Bytespider (ByteDance) or for xAI, and Cohere’s crawler page names none. Third-party lists name more bots; this list only carries what the vendor documents. You can test any other name in the "Other user agent" field.`
+  : `Stand ${checked} haben wir für Bytespider (ByteDance) und für xAI keine Dokumentation des Anbieters mit einem robots.txt-Token gefunden, und Coheres Crawler-Seite nennt keine. Listen von Dritten nennen weitere Bots; diese Liste führt nur, was der Anbieter selbst dokumentiert. Jeden anderen Namen prüfen Sie im Feld „Anderer User-Agent“.`;
 
 const c = lang === 'en'
   ? {

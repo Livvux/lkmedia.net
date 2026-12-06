@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 
 const SITE = 'https://lkmedia.net';
-const pairs = ['', '/robots-txt-tester', '/robots-txt-generator', '/redirect-generator'].map((slug) => ({
-  de: `/tools${slug}`,
-  en: `/en/tools${slug}`,
-}));
+const pairs = [
+  ...['', '/robots-txt-tester', '/robots-txt-generator', '/redirect-generator', '/llms-txt-generator'].map((slug) => ({
+    de: `/tools${slug}`,
+    en: `/en/tools${slug}`,
+  })),
+  { de: '/tools/ki-crawler', en: '/en/tools/ai-crawlers' },
+];
 
 test('tools exist in both languages with canonical, hreflang, switch, sitemap and no script errors', async ({ page, request }) => {
   const errors: string[] = [];
@@ -111,4 +114,39 @@ test('tool enquiries preselect the service and keep the tool as lead source', as
   await expect(page).toHaveURL(/\/kontakt\?service=seo#anfrage$/);
   await expect(page.locator('select[name="service"]')).toHaveValue('seo');
   await expect(page.locator('input[name="source"]')).toHaveValue('/tools/robots-txt-tester');
+});
+
+test('AI crawler list shows every token with its source and deep-link anchor', async ({ page }) => {
+  await page.goto('/en/tools/ai-crawlers#oai-searchbot');
+  await expect(page.locator('tr[data-bot]')).toHaveCount(20);
+  const row = page.locator('tr#oai-searchbot');
+  await expect(row).toContainText('not shown in ChatGPT search answers');
+  await expect(row.locator('a[href="https://developers.openai.com/api/docs/bots"]')).toHaveText('OpenAI');
+  await expect(page.locator('tr#perplexity-user')).toContainText('may be bypassed');
+  await expect(page.getByText('Runs in your browser')).toHaveCount(0);
+  await page.goto('/tools/ki-crawler');
+  await expect(page.locator('tr#gptbot')).toContainText('wird beachtet');
+});
+
+test('llms.txt generator writes a valid file and the validator flags broken lines', async ({ page }) => {
+  await page.goto('/tools/llms-txt-generator');
+  const output = page.locator('#llms-output');
+  await expect(output).toContainText('# Beispiel Bäckerei\n\n> Brot und Gebäck');
+  await expect(page.locator('#llms-build-summary')).toHaveText('Gültig. Abschnitte: 2, Links: 3, Hinweise: 0.');
+  // The build-time example shows one error and two notes before the script runs.
+  await expect(page.locator('#llms-check-summary')).toHaveText('Fehler: 1, Hinweise: 2.');
+  await expect(page.locator('#llms-check-problems')).toContainText('Zeile 7: Listeneinträge in H2-Abschnitten');
+
+  await page.getByLabel(/Name der Website/).fill('');
+  await page.locator('textarea[name="links"]').fill('Start | https://example.com/\nkaputt | /relativ');
+  await expect(page.locator('#llms-build-summary')).toHaveText('Fehler: 1, Hinweise: 0.');
+  await expect(page.locator('#llms-build-problems')).toContainText('Links-Zeile 2 nicht übernommen');
+
+  await page.getByLabel(/Name der Website/).fill('Neu');
+  await page.getByRole('link', { name: 'Unten prüfen' }).click();
+  await expect(page.locator('#llms-text')).toHaveValue(/^# Neu/);
+  await expect(page.locator('#llms-check-summary')).toHaveText('Gültig. Abschnitte: 1, Links: 1, Hinweise: 0.');
+
+  await page.locator('#llms-text').fill('Kein Titel');
+  await expect(page.locator('#llms-check-summary')).toHaveAttribute('data-ok', 'false');
 });

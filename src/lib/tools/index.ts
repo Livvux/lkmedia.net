@@ -23,6 +23,22 @@ export const TOOLS: readonly {
     },
   },
   {
+    route: "aiCrawlers",
+    name: { de: "KI-Crawler-Liste", en: "AI crawler list" },
+    summary: {
+      de: "Alle KI-Crawler mit robots.txt-Token, Zweck und der Aussage des Anbieters, jeweils mit Quelle.",
+      en: "Every AI crawler with a robots.txt token, its purpose and what the vendor says, each with a source.",
+    },
+  },
+  {
+    route: "llmsTxt",
+    name: { de: "llms.txt-Generator und -Validator", en: "llms.txt generator and validator" },
+    summary: {
+      de: "llms.txt schreiben oder eine vorhandene Datei prüfen, Zeile für Zeile nach der Spezifikation.",
+      en: "Write an llms.txt or check an existing one, line by line against the specification.",
+    },
+  },
+  {
     route: "redirectGenerator",
     name: { de: "Weiterleitungs-Generator", en: "Redirect generator" },
     summary: {
