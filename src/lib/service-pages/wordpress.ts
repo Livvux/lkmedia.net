@@ -8,15 +8,15 @@ export const wordpress: Record<Lang, ServicePage> = {
     route: "wordpress",
     service: "wordpress",
     seo: {
-      title: "WordPress Agentur Rastatt: Entwicklung & Wartung",
+      title: "WordPress-Webdesign & Wartung aus Rastatt",
       description:
-        "WordPress-Entwicklung aus Rastatt: eigene Themes, WooCommerce, Plugins, Performance, Wartung, Migrationen und Schnittstellen. Festpreis nach Erstgespräch.",
+        "WordPress-Webdesign und Wartung aus Rastatt: neue Website oder bestehende Seite übernehmen, auch mit WooCommerce. Festpreis nach Erstgespräch.",
     },
     hero: {
       label: "WordPress",
-      title: ["WordPress, sauber gebaut.", "Und danach gepflegt."],
-      lede: "Wir entwickeln WordPress-Websites, Shops und Plugins ohne Page-Builder-Ballast, übernehmen bestehende Installationen und halten sie schnell, sicher und aktuell. Vom Erstgespräch bis zum Launch haben Sie einen Ansprechpartner.",
-      primary: "Projekt besprechen",
+      title: ["WordPress-Webdesign aus Rastatt.", "Mit Wartung auf Wunsch."],
+      lede: "Wir entwickeln neue WordPress-Websites und WooCommerce-Shops oder übernehmen Ihre bestehende Seite. Im Erstgespräch klären wir, ob Wartung, eine gezielte Überarbeitung oder ein Neuaufbau sinnvoll ist. Wir betreuen Projekte in Rastatt und remote.",
+      primary: "WordPress-Projekt besprechen",
       secondary: { label: "Arbeiten ansehen", href: routeFor("cases", "de") },
       facts: [
         { label: "Standort", value: "Rastatt, Projekte auch remote" },
@@ -165,7 +165,7 @@ export const wordpress: Record<Lang, ServicePage> = {
         },
         {
           client: "StreamerLoft",
-          body: "Ein WordPress-Website-Kit für Streamer: Creator-Bereich, Sendeplan und ein Stream-Embed, das erst nach Interaktion lädt. Die Pro-Version ergänzt Clips, VODs, Chat und Community-Links.",
+          body: "Unser eigenes WordPress-Projekt zeigt, wie Sendeplan und Creator-Profil auf einer Website zusammenkommen. Der eingebettete Stream lädt erst nach einem Klick. Die Fallstudie zeigt die Umsetzung anhand einer Demo.",
           href: "/cases/streamerloft",
           hrefLang: "de",
         },
@@ -206,7 +206,7 @@ export const wordpress: Record<Lang, ServicePage> = {
     },
     cta: {
       title: "Erzählen Sie uns von Ihrem WordPress-Projekt.",
-      body: "Ein paar Sätze zu Ziel und Ausgangslage genügen. Sie bekommen eine persönliche Antwort von Lucas Kleipoedszus.",
+      body: "Für eine bestehende Website schicken Sie uns die URL und schreiben kurz, was nicht mehr rundläuft. Für eine neue Website genügen ein paar Sätze zu Ihrem Vorhaben. Lucas Kleipoedszus antwortet persönlich.",
       formTitle: "WordPress-Projekt anfragen",
       next: [
         "Sie schildern kurz Ziel und Ausgangslage.",
