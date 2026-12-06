@@ -43,7 +43,7 @@ const caseSchema = z.object({
     "gaming",
     "creator",
   ]),
-  summary: z.string(),
+  summary: z.string().max(160),
   heroImage: z.string(),
   website: z.string().url().optional(),
   pubDate: z.coerce.date(),
