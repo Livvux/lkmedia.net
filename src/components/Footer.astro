@@ -14,7 +14,7 @@ const serviceLinks = [
 ];
 const columns = en
   ? [
-      { title: 'Services', links: [...serviceLinks, { href: routeFor('grokBot', lang), label: 'Grok Bot for WordPress' }, { href: routeFor('guides', lang), label: 'WordPress migration guides' }] },
+      { title: 'Services', links: [...serviceLinks, { href: routeFor('grokBot', lang), label: 'Grok Bot for WordPress' }, { href: routeFor('guides', lang), label: 'WordPress migration guides' }, { href: routeFor('tools', lang), label: 'Free tools' }] },
       {
         title: 'In German',
         links: [
@@ -41,6 +41,7 @@ const columns = en
           { href: routeFor('about', lang), label: t('nav.about') },
           { href: routeFor('grokBot', lang), label: 'Grok Bot für WordPress' },
           { href: routeFor('guides', lang), label: 'Anleitungen' },
+          { href: routeFor('tools', lang), label: 'Tools' },
         ],
       },
       {

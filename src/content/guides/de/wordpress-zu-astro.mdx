@@ -148,7 +148,7 @@ export default defineConfig({
 });
 ```
 
-**Wichtig:** Ohne Server-Adapter erzeugt Astro für statische Websites nur eine Weiterleitung per Meta-Refresh, ohne Statuscode. Für echte 301-Weiterleitungen gibt es zwei Möglichkeiten: einen Adapter (Node, Vercel, Netlify und andere setzen die Weiterleitungen serverseitig um) oder die Liste aus `redirects.json` in die Konfiguration des Webservers übernehmen. Prüfen Sie nach dem Livegang einige alte URLs mit `curl -I`: Die Antwort muss `301` oder `308` lauten.
+**Wichtig:** Ohne Server-Adapter erzeugt Astro für statische Websites nur eine Weiterleitung per Meta-Refresh, ohne Statuscode. Für echte 301-Weiterleitungen gibt es zwei Möglichkeiten: einen Adapter (Node, Vercel, Netlify und andere setzen die Weiterleitungen serverseitig um) oder die Liste aus `redirects.json` in die Konfiguration des Webservers übernehmen. Prüfen Sie nach dem Livegang einige alte URLs mit `curl -I`: Die Antwort muss `301` oder `308` lauten. Für eine kurze Liste ohne Skript schreibt der [Weiterleitungs-Generator](/tools/redirect-generator#nginx) die Zeilen für nginx oder Apache.
 
 ### Was Plugins erledigt haben
 

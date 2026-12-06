@@ -1,0 +1,205 @@
+---
+import ToolShell from './ToolShell.astro';
+import type { Lang } from '../../lib/i18n';
+import { AI_BOTS, AI_BOTS_CHECKED, BOT_KINDS } from '../../lib/tools/ai-bots';
+import { checkRobots, explainVerdict, parseRobots } from '../../lib/tools/robots';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const total = AI_BOTS.length;
+const checked = new Date(AI_BOTS_CHECKED).toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const sample = `User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+User-agent: GPTBot
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://example.com/sitemap.xml`;
+
+const missing = lang === 'en'
+  ? `As of ${checked} we found no vendor documentation with a robots.txt token for Bytespider (ByteDance) or for xAI, and Cohere states that it does not run crawlers. Third-party lists name more bots; this list only carries what the vendor documents. You can test any other name in the "Other user agent" field.`
+  : `Stand ${checked} haben wir für Bytespider (ByteDance) und für xAI keine Dokumentation des Anbieters mit einem robots.txt-Token gefunden, und Cohere schreibt, keine Crawler zu betreiben. Listen von Dritten nennen weitere Bots; diese Liste führt nur, was der Anbieter selbst dokumentiert. Jeden anderen Namen prüfen Sie im Feld „Anderer User-Agent“.`;
+
+const c = lang === 'en'
+  ? {
+      seo: {
+        title: 'robots.txt tester for AI crawlers',
+        description: `Paste a robots.txt and check which crawlers may fetch a URL: GPTBot, ClaudeBot, PerplexityBot and ${total - 3} more, with the line that decides it.`,
+      },
+      title: ['robots.txt tester.', 'Which AI crawlers may read your site?'] as [string, string],
+      lede: `Paste your robots.txt. The tester shows for ${total} AI crawlers, and any other user agent, whether a URL may be fetched and which line decides it.`,
+      text: 'Content of your robots.txt',
+      textHelp: 'Open your-domain.com/robots.txt and paste the content here. A browser cannot read that file from another domain by itself.',
+      path: 'Path or URL to test',
+      agent: 'Other user agent (optional)',
+      agentPlaceholder: 'e.g. Googlebot',
+      custom: 'your entry',
+      caption: 'Result per crawler',
+      crawler: 'Crawler', status: 'Result', reason: 'Deciding line',
+      kinds: { training: 'Training: content may feed AI models', search: 'AI search: the site can appear in answers', user: 'Fetch on a user’s request' },
+      mayIgnore: 'may bypass robots.txt, says the vendor',
+      checked: `Crawler list checked on ${checked} against each vendor’s documentation.`,
+      ui: {
+        allowed: 'Allowed', blocked: 'Blocked',
+        summary: '{n} of {total} AI crawlers may fetch {path}.',
+        labels: { line: 'Line', own: 'own group', wildcard: 'group *', none: 'No matching group: allowed', norule: 'No matching rule' },
+      },
+      how: {
+        title: 'How a crawler reads the file.',
+        intro: 'The tester evaluates the file according to RFC 9309, the robots.txt standard. Four rules explain almost every result.',
+        points: [
+          { title: 'A crawler’s own group replaces the star', body: 'If a crawler’s name appears in a User-agent line, only the rules of that group apply to it. The rules under “User-agent: *” no longer apply to it, not even in addition.' },
+          { title: 'The longest rule wins', body: 'If several rules match a URL, the one with the longest path counts. On a tie, Allow wins. The order of the lines in the file does not matter.' },
+          { title: 'Star and dollar', body: 'A * in the path stands for any characters, a $ at the end for the end of the URL. “Disallow: /*.pdf$” blocks PDF files, but not “/a.pdf?download=1”.' },
+          { title: 'The name counts, not the version', body: 'The crawler’s name is compared without case and without a version number: “gptbot” matches GPTBot/1.2.' },
+        ],
+      },
+      faq: [
+        { q: 'Why do I have to paste the file instead of entering a domain?', a: 'Browsers do not let a script read files from another domain. Fetching it through our server would mean sending us your input. So open your-domain.com/robots.txt, copy the content and paste it. Nothing leaves your browser.' },
+        { q: 'Does every crawler obey robots.txt?', a: 'No. robots.txt is a request, not an access control. OpenAI (ChatGPT-User), Perplexity (Perplexity-User), Meta (meta-externalfetcher) and Amazon (Amzn-User) write in their own documentation that fetches triggered by a user may bypass the rules. Content that must stay private belongs behind a login or a block on the server.' },
+        { q: 'What are Google-Extended and Applebot-Extended?', a: 'Neither is a crawler. Google states that Google-Extended has no user agent of its own: Googlebot fetches the page, and the token controls whether Google may use the content to train its AI models and for grounding outside Search. It does not affect inclusion or ranking in Google Search. Applebot-Extended works the same way for Apple: Applebot keeps crawling.' },
+        { q: 'Why are some well-known crawlers missing?', a: missing },
+      ],
+      cta: { title: 'Should your site show up in AI answers?', body: 'robots.txt is only the start. Lucas checks whether search engines and AI services can fetch and understand your content, and implements the changes you agree on.', label: 'Have your site checked', service: 'seo' as const },
+    }
+  : {
+      seo: {
+        title: 'robots.txt Tester: KI-Crawler und Regeln prüfen',
+        description: `robots.txt einfügen und prüfen, welche Crawler eine URL abrufen dürfen: GPTBot, ClaudeBot, PerplexityBot und ${total - 3} weitere, mit der Zeile, die entscheidet.`,
+      },
+      title: ['robots.txt-Tester.', 'Welche KI-Crawler dürfen Ihre Website lesen?'] as [string, string],
+      lede: `Fügen Sie Ihre robots.txt ein. Der Tester zeigt für ${total} KI-Crawler und jeden anderen User-Agent, ob eine URL abgerufen werden darf und welche Zeile das entscheidet.`,
+      text: 'Inhalt Ihrer robots.txt',
+      textHelp: 'Öffnen Sie ihre-domain.de/robots.txt und fügen Sie den Inhalt hier ein. Ein Browser kann diese Datei nicht selbst von einer fremden Domain lesen.',
+      path: 'Pfad oder URL, die geprüft wird',
+      agent: 'Anderer User-Agent (optional)',
+      agentPlaceholder: 'z. B. Googlebot',
+      custom: 'Ihre Eingabe',
+      caption: 'Ergebnis je Crawler',
+      crawler: 'Crawler', status: 'Ergebnis', reason: 'Entscheidende Zeile',
+      kinds: { training: 'Training: Inhalte können in KI-Modelle fließen', search: 'KI-Suche: Website kann in Antworten erscheinen', user: 'Abruf auf Wunsch eines Nutzers' },
+      mayIgnore: 'kann robots.txt laut Anbieter übergehen',
+      checked: `Crawler-Liste geprüft am ${checked} gegen die Dokumentation der Anbieter.`,
+      ui: {
+        allowed: 'Erlaubt', blocked: 'Gesperrt',
+        summary: '{n} von {total} KI-Crawlern dürfen {path} abrufen.',
+        labels: { line: 'Zeile', own: 'eigene Gruppe', wildcard: 'Gruppe *', none: 'Keine passende Gruppe: erlaubt', norule: 'Keine passende Regel' },
+      },
+      how: {
+        title: 'So liest ein Crawler die Datei.',
+        intro: 'Der Tester wertet die Datei nach RFC 9309 aus, dem Standard für robots.txt. Vier Regeln erklären fast jedes Ergebnis.',
+        points: [
+          { title: 'Die eigene Gruppe ersetzt den Stern', body: 'Steht der Name eines Crawlers in einer User-agent-Zeile, gelten für ihn nur die Regeln dieser Gruppe. Die Regeln unter „User-agent: *“ gelten für ihn dann nicht mehr, auch nicht zusätzlich.' },
+          { title: 'Die längste Regel gewinnt', body: 'Passen mehrere Regeln auf eine URL, zählt die mit dem längsten Pfad. Bei gleicher Länge gewinnt Allow. Die Reihenfolge der Zeilen in der Datei spielt keine Rolle.' },
+          { title: 'Stern und Dollar', body: 'Ein * im Pfad steht für beliebige Zeichen, ein $ am Ende für das Ende der URL. „Disallow: /*.pdf$“ sperrt PDF-Dateien, aber nicht „/a.pdf?download=1“.' },
+          { title: 'Der Name zählt, nicht die Version', body: 'Verglichen wird der Name des Crawlers ohne Groß- und Kleinschreibung und ohne Versionsnummer: „gptbot“ trifft GPTBot/1.2.' },
+        ],
+      },
+      faq: [
+        { q: 'Warum muss ich die Datei einfügen, statt eine Domain einzugeben?', a: 'Browser lassen ein Skript keine Dateien von fremden Domains lesen. Ein Abruf über unseren Server hieße, dass Ihre Eingabe an uns geht. Öffnen Sie deshalb ihre-domain.de/robots.txt, kopieren Sie den Inhalt und fügen Sie ihn ein. Nichts verlässt Ihren Browser.' },
+        { q: 'Hält sich jeder Crawler an die robots.txt?', a: 'Nein. robots.txt ist eine Bitte, keine Zugriffssperre. OpenAI (ChatGPT-User), Perplexity (Perplexity-User), Meta (meta-externalfetcher) und Amazon (Amzn-User) schreiben in ihrer eigenen Dokumentation, dass Abrufe auf Wunsch eines Nutzers die Regeln übergehen können. Was vertraulich bleiben muss, gehört hinter eine Anmeldung oder eine Sperre am Server.' },
+        { q: 'Was sind Google-Extended und Applebot-Extended?', a: 'Beide sind keine Crawler. Google-Extended hat laut Google keinen eigenen User-Agent: Googlebot ruft die Seite ab, und das Token regelt, ob Google die Inhalte für das Training seiner KI-Modelle und für Grounding außerhalb der Suche nutzen darf. Auf Aufnahme und Ranking in der Google-Suche hat es keinen Einfluss. Applebot-Extended funktioniert bei Apple genauso: Applebot crawlt weiter.' },
+        { q: 'Warum fehlen manche bekannten Crawler?', a: missing },
+      ],
+      cta: { title: 'Soll Ihre Website in KI-Antworten auftauchen?', body: 'Die robots.txt ist nur der Anfang. Lucas prüft, ob Suchmaschinen und KI-Dienste Ihre Inhalte abrufen und verstehen können, und setzt die vereinbarten Änderungen um.', label: 'Website prüfen lassen', service: 'seo' as const },
+    };
+
+const groups = parseRobots(sample);
+const rows = BOT_KINDS.map((kind) => ({
+  kind,
+  bots: AI_BOTS.filter((bot) => bot.kind === kind).map((bot) => ({ bot, verdict: checkRobots(groups, bot.token, '/') })),
+}));
+const open = rows.flatMap((group) => group.bots).filter((row) => row.verdict.allowed).length;
+const summary = c.ui.summary.replace('{n}', String(open)).replace('{total}', String(total)).replace('{path}', '/');
+---
+<ToolShell lang={lang} route="robotsTester" seo={c.seo} title={c.title} lede={c.lede} how={c.how} faq={c.faq} cta={c.cta}>
+  <div class="tool-grid">
+    <div class="tool-form">
+      <label class="tool-field">
+        <span>{c.text}</span>
+        <textarea id="robots-text" rows="14" spellcheck="false" autocomplete="off" aria-describedby="robots-help">{sample}</textarea>
+      </label>
+      <p id="robots-help" class="tool-note">{c.textHelp}</p>
+      <label class="tool-field">
+        <span>{c.path}</span>
+        <input id="robots-path" type="text" value="/" spellcheck="false" autocomplete="off" />
+      </label>
+      <label class="tool-field">
+        <span>{c.agent}</span>
+        <input id="robots-agent" type="text" placeholder={c.agentPlaceholder} spellcheck="false" autocomplete="off" />
+      </label>
+    </div>
+    <div class="tool-out">
+      <p id="robots-summary" role="status"><strong>{summary}</strong></p>
+      <table id="robots-result" class="tool-table" data-ui={JSON.stringify(c.ui)}>
+        <caption class="sr-only">{c.caption}</caption>
+        <thead><tr><th scope="col">{c.crawler}</th><th scope="col">{c.status}</th><th scope="col">{c.reason}</th></tr></thead>
+        <tbody id="robots-custom" hidden>
+          <tr><th scope="row"><code></code><small>{c.custom}</small></th><td><span class="tool-state"></span></td><td></td></tr>
+        </tbody>
+        {rows.map((group) => (
+          <tbody>
+            <tr><th colspan="3" scope="rowgroup">{c.kinds[group.kind]}</th></tr>
+            {group.bots.map(({ bot, verdict }) => (
+              <tr data-bot={bot.token}>
+                <th scope="row"><code>{bot.token}</code><small><a href={bot.source} target="_blank" rel="noopener">{bot.vendor}</a>{!bot.honors && ` · ${c.mayIgnore}`}</small></th>
+                <td><span class="tool-state" data-state={verdict.allowed ? 'allowed' : 'blocked'}>{verdict.allowed ? c.ui.allowed : c.ui.blocked}</span></td>
+                <td>{explainVerdict(verdict, c.ui.labels)}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+      <p class="tool-note">{c.checked}</p>
+    </div>
+  </div>
+</ToolShell>
+
+<script>
+  import { checkRobots, explainVerdict, parseRobots, toPath, type Group, type VerdictLabels } from '../../lib/tools/robots';
+
+  const table = document.getElementById('robots-result');
+  const text = document.getElementById('robots-text') as HTMLTextAreaElement | null;
+  const path = document.getElementById('robots-path') as HTMLInputElement | null;
+  const agent = document.getElementById('robots-agent') as HTMLInputElement | null;
+  const summary = document.querySelector('#robots-summary strong');
+  const custom = document.getElementById('robots-custom');
+
+  if (table && text && path && agent && summary && custom) {
+    const ui = JSON.parse(table.dataset.ui ?? '{}') as { allowed: string; blocked: string; summary: string; labels: VerdictLabels };
+    // Der Generator übergibt seine Datei über sessionStorage, damit sie nicht in der URL steht.
+    try {
+      const handed = sessionStorage.getItem('lk-robots');
+      sessionStorage.removeItem('lk-robots');
+      if (handed) text.value = handed;
+    } catch { /* Ohne Speicherzugriff bleibt das Beispiel stehen. */ }
+
+    const paint = (row: Element, groups: Group[], name: string, target: string) => {
+      const verdict = checkRobots(groups, name, target);
+      const state = row.querySelector('.tool-state');
+      const reason = row.querySelector('td:last-child');
+      if (state instanceof HTMLElement) {
+        state.dataset.state = verdict.allowed ? 'allowed' : 'blocked';
+        state.textContent = verdict.allowed ? ui.allowed : ui.blocked;
+      }
+      if (reason) reason.textContent = explainVerdict(verdict, ui.labels);
+      return verdict.allowed;
+    };
+    const render = () => {
+      const groups = parseRobots(text.value);
+      const target = toPath(path.value);
+      const bots = [...table.querySelectorAll('tr[data-bot]')];
+      const open = bots.filter((row) => paint(row, groups, row.getAttribute('data-bot') ?? '', target)).length;
+      summary.textContent = ui.summary.replace('{n}', String(open)).replace('{total}', String(bots.length)).replace('{path}', target);
+      const name = agent.value.trim();
+      custom.hidden = name === '';
+      const code = custom.querySelector('code');
+      if (code) code.textContent = name;
+      if (name) paint(custom, groups, name, target);
+    };
+    for (const input of [text, path, agent]) input.addEventListener('input', render);
+    render();
+  }
+</script>

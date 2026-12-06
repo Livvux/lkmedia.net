@@ -144,7 +144,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-Keep any existing settings in `next.config.ts` next to `redirects`. `permanent: true` responds with 308. Google treats 308 like 301. The script strips the trailing slash from old URLs because Next.js first redirects `/old-post/` to `/old-post`. That keeps the redirect chain at two hops at most. Old URLs with special characters such as parentheses or colons must be escaped in `source`, because Next.js reads it as a pattern.
+Keep any existing settings in `next.config.ts` next to `redirects`. `permanent: true` responds with 308. Google treats 308 like 301. The script strips the trailing slash from old URLs because Next.js first redirects `/old-post/` to `/old-post`. That keeps the redirect chain at two hops at most. Old URLs with special characters such as parentheses or colons must be escaped in `source`, because Next.js reads it as a pattern. For a short list without a script, the [redirect generator](/en/tools/redirect-generator#next) writes the entries and flags such lines.
 
 ### What plugins used to do
 

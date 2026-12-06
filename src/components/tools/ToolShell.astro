@@ -1,0 +1,174 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../Arrow.astro';
+import { routeFor, type Lang, type RouteName } from '../../lib/i18n';
+import { breadcrumbs, faqPage } from '../../lib/schema';
+import type { SERVICES } from '../../lib/lead-source';
+import { TOOLS } from '../../lib/tools';
+
+// Gemeinsamer Rahmen der Tool-Seiten: Kopf, Tool im hellen Band, Erklärung, Fragen, Anfrage.
+interface Props {
+  lang: Lang;
+  route: RouteName;
+  seo: { title: string; description: string };
+  title: [string, string];
+  lede: string;
+  how: { title: string; intro: string; points: { title: string; body: string }[] };
+  faq: { q: string; a: string }[];
+  cta: { title: string; body: string; label: string; service: keyof typeof SERVICES };
+}
+const { lang, route, seo, title, lede, how, faq, cta } = Astro.props;
+const path = routeFor(route, lang);
+const name = TOOLS.find((tool) => tool.route === route)?.name[lang] ?? title[0];
+const t = lang === 'en'
+  ? { home: 'Home', crumbs: 'Breadcrumb', local: 'Runs in your browser. What you type never leaves this tab.', faq: 'Questions about this tool', more: 'More tools' }
+  : { home: 'Startseite', crumbs: 'Brotkrumen', local: 'Läuft in Ihrem Browser. Ihre Eingaben verlassen diesen Tab nicht.', faq: 'Fragen zu diesem Tool', more: 'Weitere Tools' };
+const crumbs = [
+  { name: t.home, url: routeFor('home', lang) },
+  { name: 'Tools', url: routeFor('tools', lang) },
+  { name, url: path },
+];
+const others = TOOLS.filter((tool) => tool.route !== route);
+---
+<Base seo={{ ...seo, canonical: path, lang }} jsonLd={[breadcrumbs(crumbs), faqPage(faq)]}>
+  <div class="tool-page">
+    <header class="wrap tool-hero">
+      <nav aria-label={t.crumbs} class="tool-crumbs">
+        <a href={crumbs[0].url}>{crumbs[0].name}</a><span aria-hidden="true">/</span>
+        <a href={crumbs[1].url}>{crumbs[1].name}</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{name}</span>
+      </nav>
+      <h1 class="section-title">{title[0]} <span class="quiet">{title[1]}</span></h1>
+      <p class="lede">{lede}</p>
+    </header>
+
+    <section class="paper tool-band" aria-label={name}>
+      <div class="wrap">
+        <slot />
+        <p class="tool-note tool-local">{t.local}</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tool-how">
+      <div class="wrap tool-split">
+        <div class="tool-aside">
+          <h2 id="tool-how" class="section-title">{how.title}</h2>
+          <p class="lede">{how.intro}</p>
+        </div>
+        <ul class="tool-rows">
+          {how.points.map((point) => <li><h3>{point.title}</h3><p>{point.body}</p></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="paper section" aria-labelledby="tool-faq">
+      <div class="wrap tool-split">
+        <div class="tool-aside"><h2 id="tool-faq" class="section-title">{t.faq}</h2></div>
+        <div class="tool-faq">
+          {faq.map((item) => (
+            <details>
+              <summary>{item.q}<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg></summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="section tool-cta" aria-labelledby="tool-cta">
+      <div class="wrap tool-split">
+        <div>
+          <h2 id="tool-cta" class="section-title">{cta.title}</h2>
+          <p class="lede">{cta.body}</p>
+          <a class="btn btn-primary btn-lg" href={`${routeFor('contact', lang)}?service=${cta.service}#anfrage`}>{cta.label}<Arrow dir="right" /></a>
+        </div>
+        <div>
+          <h3>{t.more}</h3>
+          <ul class="tool-more">
+            {others.map((tool) => (
+              <li><a href={routeFor(tool.route, lang)}><span><strong>{tool.name[lang]}</strong>{tool.summary[lang]}</span><Arrow dir="right" /></a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/tool-copy';
+</script>
+
+<style is:global>
+  /* Global, weil die Bedienelemente aus den einzelnen Tool-Komponenten in den Slot kommen. */
+  .tool-crumbs { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+  .tool-crumbs a { color: var(--fg-muted); } .tool-crumbs a:hover { color: var(--fg); }
+  .tool-hero { padding-block: 28px clamp(40px, 5vw, 72px); }
+  .tool-hero h1 { max-width: 22ch; margin-top: clamp(32px, 5vw, 72px); }
+  .tool-hero h1 .quiet { display: block; }
+  .tool-hero .lede { margin-top: 24px; }
+  .tool-band { padding-block: clamp(32px, 5vw, 72px); }
+  .tool-page h3 { font-size: clamp(19px, 1.6vw, 22px); font-weight: 520; letter-spacing: -.02em; line-height: 1.25; }
+
+  .tool-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 4vw, 64px); }
+  .tool-form { display: grid; gap: 20px; }
+  .tool-field { display: grid; gap: 6px; min-width: 0; }
+  .tool-field > span, .tool-form legend { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
+  .tool-form :is(input[type='text'], input[type='url'], textarea) { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-card); color: var(--fg); transition: border-color 150ms; }
+  .tool-form textarea { padding: 12px 14px; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; resize: vertical; white-space: pre; overflow-x: auto; }
+  .tool-form :is(input, textarea):hover { border-color: var(--fg-dim); }
+  .tool-form :is(input, textarea):focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; border-color: var(--signal); }
+  .tool-form fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; min-width: 0; }
+  .tool-form fieldset > .tool-note { grid-column: 1 / -1; }
+  .tool-form legend { margin-bottom: 8px; }
+  .tool-check { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; }
+  .tool-check input { flex: none; width: 18px; height: 18px; }
+  .tool-check small, .tool-table small { color: var(--fg-dim); font-size: 13px; }
+  .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .tool-actions .btn { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+  .tool-note { font-size: 14px; line-height: 1.6; color: var(--fg-muted); }
+  .tool-note a, .tool-table a, .tool-check a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--fg-faint); }
+  .tool-local { margin-top: clamp(24px, 3vw, 40px); padding-top: 16px; border-top: 1px solid var(--border); }
+  .tool-out { display: grid; gap: 16px; min-width: 0; }
+  .tool-code { max-height: 520px; margin: 0; padding: 18px 20px; overflow: auto; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-card); font-family: var(--font-mono); font-size: 13px; line-height: 1.7; white-space: pre; tab-size: 2; }
+  .tool-problems { display: grid; gap: 6px; font-size: 14px; color: var(--fg-muted); }
+  .tool-problems:empty { display: none; }
+  .tool-out-title { font-size: 14px; font-weight: 500; color: var(--fg-muted); }
+  @media (min-width: 901px) { .tool-sticky { position: sticky; top: 104px; } }
+
+  .tool-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+  .tool-table :is(th, td) { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); vertical-align: top; font-weight: 400; }
+  .tool-table tbody th[colspan] { padding-top: 22px; border-bottom-color: var(--border-strong); font-size: 13px; font-weight: 500; color: var(--fg-muted); }
+  .tool-table code { display: block; font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .tool-table td:last-child { padding-right: 0; font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted); overflow-wrap: anywhere; }
+  .tool-state { display: inline-block; min-width: 82px; padding: 3px 10px; border: 1px solid var(--border-strong); border-radius: 999px; font-size: 13px; text-align: center; white-space: nowrap; }
+  .tool-state[data-state='blocked'] { border-color: var(--fg); background: var(--fg); color: var(--bg); }
+
+  .tool-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 40px clamp(40px, 6vw, 96px); }
+  .tool-aside { position: sticky; top: 112px; }
+  .tool-aside .lede, .tool-cta .lede { margin-top: 24px; }
+  .tool-rows { border-top: 1px solid var(--border-strong); }
+  .tool-rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; padding-block: 26px; border-bottom: 1px solid var(--border); }
+  .tool-rows p, .tool-faq p { color: var(--fg-muted); font-size: 16px; line-height: 1.6; }
+  .tool-faq { border-top: 1px solid var(--border-strong); }
+  .tool-faq details { border-bottom: 1px solid var(--border); }
+  .tool-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding-block: 18px; font-size: clamp(18px, 1.5vw, 21px); font-weight: 500; letter-spacing: -.02em; list-style: none; }
+  .tool-faq summary::-webkit-details-marker { display: none; }
+  .tool-faq summary svg { flex: none; color: var(--fg-dim); transition: transform 240ms var(--ease-out); }
+  .tool-faq details[open] summary svg { transform: rotate(45deg); }
+  .tool-faq p { max-width: 68ch; padding-bottom: 24px; }
+  .tool-cta { border-top: 1px solid var(--border); background: var(--bg-elev); }
+  .tool-cta .btn { margin-top: 32px; }
+  .tool-more { margin-top: 16px; border-top: 1px solid var(--border-strong); }
+  .tool-more a { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; border-bottom: 1px solid var(--border); color: var(--fg-muted); font-size: 15px; line-height: 1.55; }
+  .tool-more strong { display: block; margin-bottom: 4px; color: var(--fg); font-size: 18px; font-weight: 520; letter-spacing: -.02em; }
+  .tool-more a:hover .arrow-icon { transform: translateX(3px); }
+  @media (max-width: 900px) {
+    .tool-grid, .tool-split { grid-template-columns: 1fr; }
+    .tool-aside { position: static; }
+  }
+  @media (max-width: 600px) {
+    .tool-rows li { grid-template-columns: 1fr; gap: 8px; }
+    .tool-actions .btn { flex: 1 1 auto; }
+  }
+</style>
