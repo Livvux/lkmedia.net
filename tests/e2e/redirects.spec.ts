@@ -11,6 +11,8 @@ test('missing pages and assets return real 404 responses', async ({ request }) =
 test('legacy service URLs redirect directly to existing successors', async ({ request }) => {
   const redirects = [
     ['/webdesign-fahrschulen', '/fahrschule-webdesign'],
+    ['/webdesign-fuer-fahrschulen', '/fahrschule-webdesign'],
+    ['/webdesign-fuer-fahrschulen/', '/fahrschule-webdesign'],
     ['/online-marketing-fahrschulen', '/marketing-ideen-fahrschule/'],
     ['/blog/digital-marketing-fahrschulen', '/marketing-ideen-fahrschule/'],
     ['/blog/marketing-ideen-fahrschule/', '/marketing-ideen-fahrschule/'],
