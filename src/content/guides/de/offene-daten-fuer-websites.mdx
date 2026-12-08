@@ -1,0 +1,41 @@
+---
+title: "Offene Daten für Websites: Drei sinnvolle Anwendungen"
+description: "Wie Websites offene Daten für Standortsuche, Terminplanung und Dashboards nutzen. Mit Quellen und einer Checkliste für den Betrieb."
+lang: de
+route: guideOpenData
+order: 5
+pubDate: 2026-12-08
+image: /guides/open-data-websites.svg
+imageAlt: "Drei Datenquellen fließen über einen Zwischenspeicher in eine Website."
+---
+
+Eine Standortsuche, die auch einen Ortsteil findet. Ein Terminkalender, der Feiertage berücksichtigt. Ein Dashboard, das erklärt, von wann seine Zahlen stammen. Offene Daten sind auf einer Unternehmenswebsite dann sinnvoll, wenn sie ein konkretes Problem lösen. Für einen reinen Dekorationswert lohnt eine zusätzliche Abhängigkeit selten.
+
+Hier sind drei Anwendungen und die Fragen, die wir vor dem Einbau klären würden.
+
+## 1. Standorte und Servicegebiete besser finden
+
+Eine Fahrschule mit mehreren Filialen oder ein Betrieb mit regionalem Einzugsgebiet kann Besucher nach Ort oder Postleitzahl suchen lassen. [OpenPLZ](https://openplzapi.org/) liefert dafür Orts- und Straßendaten. Die eigentliche Zuordnung zu einer Filiale oder einem Servicegebiet bleibt in der Website gepflegt. Eine bekannte Postleitzahl bedeutet schließlich nicht, dass der Betrieb dort Aufträge annimmt.
+
+**Kleine erste Version:** eine lokal gepflegte Liste aus Filialen und Servicegebieten. Öffentliche Daten ergänzen die Suche, ersetzen die Liste aber nicht. Für die Ortssuche genügt oft eine PLZ; die vollständige Kundenadresse muss dabei nicht an einen Dienst geschickt werden.
+
+## 2. Buchungen gegen Feiertage prüfen
+
+Eine Buchungsseite kann regionale Feiertage über die [Feiertage-API](https://feiertage-api.de/) berücksichtigen. Entscheidend ist das Bundesland des Standorts, nicht der Standort des Besuchers. Betriebsferien, Sonderöffnungszeiten und bereits bestätigte Termine bleiben Sache des internen Kalenders.
+
+**Kleine erste Version:** Feiertage einmal jährlich importieren und im Buchungssystem als Vorschlag anzeigen. Das Team kann Abweichungen hinterlegen. Der Kalender bleibt benutzbar, wenn die externe Quelle vorübergehend ausfällt.
+
+## 3. Regionale Zahlen nachvollziehbar zeigen
+
+Wer in einem Standortbericht etwa Bevölkerungsdaten vergleicht, findet in der [Regionalstatistik](https://www.regionalstatistik.de/) Daten für Kreise und Gemeinden. Neben jedem Wert sollten Gebiet, Bezugsjahr und Quelle stehen. Ein aktueller Abruf macht eine ältere Statistik nicht automatisch aktuell.
+
+**Kleine erste Version:** ein regelmäßig aktualisierter Export statt Live-Abfragen bei jedem Seitenbesuch. Im Fehlerfall bleibt der letzte gültige Stand mit Datum sichtbar. So kann man erkennen, ob die Daten schon älter sind.
+
+## Checkliste vor dem Start
+
+1. **Nutzung klären:** Erlauben Lizenz und Bedingungen die geplante Weitergabe oder kommerzielle Nutzung? Wie muss die Quelle genannt werden?
+2. **Zugang prüfen:** Gibt es API-Keys, Abruflimits oder nur einen Export? Schlüssel gehören nicht in den Browser oder ins öffentliche Repository.
+3. **Ausfall einplanen:** Was sehen Besucher ohne frische Daten? Wenn es keinen gültigen Stand gibt, lieber „Daten derzeit nicht verfügbar“ als eine irreführende Null.
+4. **Verantwortung festlegen:** Wer aktualisiert die Daten und prüft, ob die Quelle oder das Datenformat sich ändert?
+
+Die [GitHub-Sammlung „deutsche-apis“](https://github.com/Livvux/deutsche-apis) bündelt 23 Quellen. Fürs erste Projekt reicht meistens eine davon.

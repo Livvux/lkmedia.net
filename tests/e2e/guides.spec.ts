@@ -7,6 +7,7 @@ const pairs = [
   { de: '/anleitungen/wordpress-zu-astro', en: '/en/guides/wordpress-to-astro' },
   { de: '/anleitungen/wordpress-zu-nextjs', en: '/en/guides/wordpress-to-nextjs' },
   { de: '/anleitungen/ki-sichtbarkeit', en: '/en/guides/ai-visibility' },
+  { de: '/anleitungen/offene-daten-fuer-websites', en: '/en/guides/open-data-for-websites' },
 ];
 
 test('guides exist in both languages with matching canonical, hreflang, switch and sitemap', async ({ page, request }) => {

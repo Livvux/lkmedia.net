@@ -1,0 +1,41 @@
+---
+title: "Open Data for Business Websites: Three Practical Uses"
+description: "Three ways to use open data on German business websites: location search, holiday-aware booking and regional dashboards, with a deployment checklist."
+lang: en
+route: guideOpenData
+order: 5
+pubDate: 2026-12-08
+image: /guides/open-data-websites.svg
+imageAlt: "Three data sources feed into a local cache that supplies a website."
+---
+
+A location search that recognises a suburb. A booking calendar that knows about public holidays. A dashboard that tells you how old its figures are. Open data is useful on a business website when it solves a real problem. A widget that merely looks busy rarely justifies another dependency.
+
+Here are three practical uses for German datasets and the questions we would answer before adding them to a website.
+
+## 1. Help visitors find a branch or service area
+
+A driving school with several branches or a business with a regional service area can offer search by town or postcode. [OpenPLZ](https://openplzapi.org/) provides locality and street data. The website should still manage its own rules for which branch covers which area. A postcode existing in a dataset doesn't mean the business serves it.
+
+**Start small:** keep an editable list of branches and service areas. Use public data to make the search more forgiving, not to replace that list. A postcode is often enough; there is no need to send someone's full address to a provider for a locality lookup.
+
+## 2. Check bookings against public holidays
+
+A booking page can use the [Feiertage API](https://feiertage-api.de/) to look up public holidays. Use the federal state where the appointment takes place, not where the visitor is browsing from. Holiday closures decided by the business and bookings that are already confirmed should remain in the internal calendar.
+
+**Start small:** import holidays once a year as suggestions the team can override. Visitors can still use the calendar if the external source goes offline.
+
+## 3. Make regional figures easy to verify
+
+[Regionalstatistik](https://www.regionalstatistik.de/) provides figures for German districts and municipalities. When comparing population or other regional indicators, label the area, reference year and source. Fetching old figures today doesn't make them current.
+
+**Start small:** refresh a data export on a schedule instead of calling the provider for each visitor. If a refresh fails, show when the last valid data was updated. Readers can then tell whether it is still useful.
+
+## Checklist before launch
+
+1. **Read the terms.** Does the licence allow the intended redistribution or commercial use? What attribution is required?
+2. **Check access.** Is there a key, a request limit or only a download? Keep keys out of browser code and public repositories.
+3. **Plan for downtime.** What will visitors see if the feed fails? If there is no valid cached result, say that data is unavailable rather than showing a misleading zero.
+4. **Give maintenance an owner.** Someone must know how to refresh the data and what to do when the source or format changes.
+
+The [deutsche-apis GitHub collection](https://github.com/Livvux/deutsche-apis) lists 23 sources. For a first project, one good source is usually enough.
