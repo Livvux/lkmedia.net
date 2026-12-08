@@ -46,6 +46,10 @@ export const routes = {
   guideAstro: { de: "/anleitungen/wordpress-zu-astro", en: "/en/guides/wordpress-to-astro" },
   guideNext: { de: "/anleitungen/wordpress-zu-nextjs", en: "/en/guides/wordpress-to-nextjs" },
   guideAi: { de: "/anleitungen/ki-sichtbarkeit", en: "/en/guides/ai-visibility" },
+  guideOpenData: {
+    de: "/anleitungen/offene-daten-fuer-websites",
+    en: "/en/guides/open-data-for-websites",
+  },
   tools: { de: "/tools", en: "/en/tools" },
   robotsTester: { de: "/tools/robots-txt-tester", en: "/en/tools/robots-txt-tester" },
   robotsGenerator: { de: "/tools/robots-txt-generator", en: "/en/tools/robots-txt-generator" },

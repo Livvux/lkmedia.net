@@ -55,7 +55,7 @@ const guideSchema = z.object({
   title: z.string().max(70),
   description: z.string().max(160),
   lang: z.enum(["de", "en"]),
-  route: z.enum(["guideChoose", "guideAstro", "guideNext", "guideAi"]),
+  route: z.enum(["guideChoose", "guideAstro", "guideNext", "guideAi", "guideOpenData"]),
   order: z.number().int(),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
