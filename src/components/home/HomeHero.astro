@@ -18,6 +18,10 @@ const en = lang === 'en';
         <a class="text-link" href={hero.secondary.href}>{hero.secondary.label}</a>
       </div>
     </div>
+    <figure class="quote">
+      <blockquote lang="de">„Wünsche, Änderungen und Fragen werden immer sofort bearbeitet und beantwortet.“</blockquote>
+      <figcaption><a class="text-link" href="/cases/patricks-fahrschule" hreflang="de"><strong>Patrick Janiak</strong><span>Patricks Fahrschule{en ? ' (in German)' : ''}</span><Arrow /></a></figcaption>
+    </figure>
   </div>
   <div class="studio">
     <video muted loop playsinline preload="none" poster="/home/studio-poster.webp" width="1280" height="720" aria-hidden="true">
@@ -75,6 +79,12 @@ const en = lang === 'en';
   .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 28px; }
   .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--fg-dim); transition: text-decoration-color 180ms; }
   .text-link:hover { text-decoration-color: currentColor; }
+  .quote { margin: clamp(32px, 4vw, 56px) 0 0; }
+  blockquote { max-width: 36ch; font-size: clamp(20px, 2vw, 28px); line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; }
+  figcaption { margin-top: 8px; font-size: 14px; }
+  figcaption span { color: var(--fg-muted); }
+  figcaption strong { font-weight: 560; }
+  figcaption strong::after { content: " · "; font-weight: 400; }
   .text-link:hover :global(.arrow-icon), .btn:hover :global(.arrow-icon) { transform: translate(2px, -2px); }
   .studio { position: relative; overflow: clip; background: var(--bg-elev); clip-path: inset(0 var(--open) round min(6px, var(--open))); }
   .studio video { display: block; width: 100%; height: min(56.25vw, 88svh); object-fit: cover; }

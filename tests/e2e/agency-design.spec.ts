@@ -80,3 +80,19 @@ test('the featured project follows the scroll position and rests with reduced mo
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(image).toHaveCSS('transform', 'none');
 });
+
+for (const { path, first } of [
+  { path: '/', first: 'Sie schildern kurz Ziel und Ausgangslage.' },
+  { path: '/en', first: 'You tell us briefly what you need.' },
+]) {
+  test(`${path} names the client proof once and fills the WordPress tab with the next steps`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await expect(page.locator('main header.hero blockquote')).toContainText('Wünsche, Änderungen und Fragen');
+    await expect(page.locator('main blockquote')).toHaveCount(1);
+    const steps = page.locator('#choice-wp .flow li');
+    await expect(steps).toHaveCount(4);
+    await expect(steps.first()).toHaveText(first);
+    await expect(page.locator('#choice-wp .flow a')).toHaveAttribute('href', path === '/' ? '/wordpress' : '/en/wordpress');
+  });
+}

@@ -57,7 +57,7 @@ Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, 
 
 ### Landing page
 
-`src/components/home/` builds the homepage for both languages from `src/lib/home-content.ts`. The homepage opens with a scroll-linked StreamerLoft showcase and a bilingual WordPress/AI project selector. Inquiry links preselect the service on the existing contact form. The AI service page illustrates its demo with a pure SVG/CSS diagram that plays once. The only island is the simulated brief-to-draft demo (`src/components/showcase/`, `client:visible`), which must stay labelled as a simulation and send no data. Scroll reveals are progressive enhancement: content is visible without JavaScript; `prefers-reduced-motion` switches motion off.
+`src/components/home/` builds the homepage for both languages from `src/lib/home-content.ts`. The homepage hero carries the named Patricks Fahrschule testimonial (verbatim from the case) above the studio video, followed by a scroll-linked StreamerLoft showcase and a bilingual WordPress/AI project selector. Inquiry links preselect the service on the existing contact form. The AI service page illustrates its demo with a pure SVG/CSS diagram that plays once. The only island is the simulated brief-to-draft demo (`src/components/showcase/`, `client:visible`), which must stay labelled as a simulation and send no data. Scroll reveals are progressive enhancement: content is visible without JavaScript; `prefers-reduced-motion` switches motion off.
 
 ### Design system
 
@@ -65,7 +65,7 @@ Tokens and shared classes live in `src/styles/global.css`: dark base, `.paper` l
 
 ### Service pages
 
-`/wordpress`, `/ki-automatisierung`, `/webentwicklung` and their `/en/` versions render `src/components/services/ServiceDetail.astro` from typed content in `src/lib/service-pages/`. `/leistungen` is the services hub and keeps the Stripe package funnel. `/en/grok-bot-wordpress` is a hand-written guide; its claims are logged in `docs/seo/grok-bot-wordpress-sources.md` and need re-verification when xAI or WordPress change. Never state prices for WordPress/AI work, client numbers or results that the repo cannot prove.
+`/wordpress`, `/ki-automatisierung`, `/webentwicklung` and their `/en/` versions render `src/components/services/ServiceDetail.astro` from typed content in `src/lib/service-pages/`. On `/wordpress` and `/en/wordpress` the hero button, the header CTA and the mobile menu contact link open the contact page with `?service=wordpress#anfrage`; the AI and development heroes jump to their own form (`#anfrage`). The form at the page end stays on all three. `/leistungen` is the services hub and keeps the Stripe package funnel. `/en/grok-bot-wordpress` is a hand-written guide; its claims are logged in `docs/seo/grok-bot-wordpress-sources.md` and need re-verification when xAI or WordPress change. Never state prices for WordPress/AI work, client numbers or results that the repo cannot prove.
 
 ### Zustände
 

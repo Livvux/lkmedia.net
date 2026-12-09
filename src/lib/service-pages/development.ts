@@ -133,7 +133,7 @@ export const development: Record<Lang, ServicePage> = {
     },
     pricing: {
       title: "Individuelle Projekte ab 25.000 €",
-      body: "Individuelle Website-Projekte beginnen bei 25.000 €. Für Web-Anwendungen und Integrationen erstellen wir ein Festpreis-Angebot nach Umfang. Für Praxen, Handwerksbetriebe und Fahrschulen gibt es fertige Website-Pakete mit festen Preisen auf unserer Leistungsseite.",
+      body: "Individuelle Website-Projekte, also umfangreiche Neubauten mit eigenem Design, besonderen Abläufen oder Schnittstellen, beginnen bei 25.000 €. Wartung und Verbesserungen an einer bestehenden Website fallen nicht darunter, ihr Umfang und Preis stehen im Angebot. Für Web-Anwendungen und Integrationen erstellen wir ein Festpreis-Angebot nach Umfang. Für Praxen, Handwerksbetriebe und Fahrschulen gibt es fertige Website-Pakete mit festen Preisen auf unserer Leistungsseite.",
       points: [
         "Kostenloses Erstgespräch, 15 Minuten",
         "Ziel und Umfang schriftlich festhalten",
@@ -338,7 +338,7 @@ export const development: Record<Lang, ServicePage> = {
     },
     pricing: {
       title: "Custom projects from €25,000",
-      body: "Custom website projects start at €25,000. For web applications and integrations we quote a fixed price based on scope. For medical practices, trades and driving schools in Germany there are website packages with set prices on our services page (in German).",
+      body: "Custom website projects, meaning larger new builds with their own design, special workflows or integrations, start at €25,000. Maintenance and improvements to an existing website are not covered by that floor; their scope and price are set in the quote. For web applications and integrations we quote a fixed price based on scope. For medical practices, trades and driving schools in Germany there are website packages with set prices on our services page (in German).",
       points: [
         "Free 15-minute intro call",
         "Goals and scope agreed in writing",

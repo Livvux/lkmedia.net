@@ -4,6 +4,8 @@
 .contact-page { padding-block:clamp(40px,6vw,80px) var(--section-space); }
 .contact-options { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start; gap:clamp(28px,6vw,80px); }
 .contact-options h2 { margin-bottom:18px; font-size:clamp(24px,2.3vw,34px); line-height:1.2; font-weight:500; letter-spacing:-.035em; }
+.contact-direct { margin-bottom:24px; color:var(--fg-muted); }
+.contact-direct a { color:var(--fg); text-decoration:underline; text-underline-offset:4px; }
 .contact-calendar { padding:clamp(24px,3vw,40px); border:1px solid var(--border-strong); border-radius:8px; background:var(--bg-elev); }
 .contact-calendar p, .contact-calendar .next, .contact-context { color:var(--fg-muted); }
 .contact-calendar .next { list-style:decimal; padding:22px 0 0 20px; margin-top:24px; border-top:1px solid var(--border); font-size:14px; }
