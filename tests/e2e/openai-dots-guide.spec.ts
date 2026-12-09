@@ -33,7 +33,7 @@ test('German Dots guide links to every main heading and keeps its screenshot loc
   await expect(img).toHaveAttribute('src', '/images/blog/openai-dots-release-pruefung.webp');
   await img.scrollIntoViewIfNeeded();
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1260);
-  await expect(page.locator('figcaption')).toContainText('keine echte ChatGPT-Aufnahme');
+  await expect(page.locator('figure').filter({ has: img }).locator('figcaption')).toContainText('keine echte ChatGPT-Aufnahme');
 });
 
 test('Dots guide puts its index above the article on mobile without horizontal page overflow', async ({ page }) => {
