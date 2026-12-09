@@ -81,7 +81,7 @@ const bc = breadcrumbs([
         )}
       </div>
       <div class="case-stage">
-        <div class="print">
+        <div class="print" data-lightbox-content>
           <img
             src={entry.data.heroImage}
             alt={entry.data.title}
@@ -126,7 +126,7 @@ const bc = breadcrumbs([
 
     <div class="paper case-story">
       <div class="wrap">
-        <div class="case-prose prose prose-lg max-w-none">
+        <div data-lightbox-content class="case-prose prose prose-lg max-w-none">
           <Content />
         </div>
       </div>

@@ -65,11 +65,11 @@ const jsonLd = [
       </div>
     </header>
 
-    <figure class="guide-cover">
+    <figure class="guide-cover" data-lightbox-content>
       <img src={entry.data.image} alt={entry.data.imageAlt} width="1200" height="675" decoding="async" fetchpriority="high" />
     </figure>
 
-    <div class="guide-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll">
+    <div data-lightbox-content class="guide-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll">
       <slot />
     </div>
 

@@ -83,10 +83,10 @@ const bp = blogPosting({
             {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
           </ol>
         </nav>
-        <div class={proseClass}><slot /></div>
+        <div class={proseClass} data-lightbox-content><slot /></div>
       </div>
     ) : (
-      <div class={proseClass}><slot /></div>
+      <div class={proseClass} data-lightbox-content><slot /></div>
     )}
 
     <footer class="post-author">
