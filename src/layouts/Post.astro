@@ -6,8 +6,15 @@ import { blogPostUrl, blogTopics } from '../lib/blog-topics';
 import { breadcrumbs, blogPosting } from '../lib/schema';
 import type { SeoProps } from '../lib/seo';
 
-interface Props { entry: CollectionEntry<'posts'>; lang: 'de' }
-const { entry, lang } = Astro.props as Props;
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  lang: 'de';
+  toc?: { slug: string; text: string }[];
+}
+const { entry, lang, toc = [] } = Astro.props as Props;
+const showToc = toc.length > 0;
+const proseClass = 'post-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll';
+
 const url = blogPostUrl(entry);
 const topicId = entry.data.topic;
 const topic = topicId ? blogTopics[topicId] : null;
@@ -68,9 +75,19 @@ const bp = blogPosting({
       </div>
     </header>
 
-    <div class="post-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll">
-      <slot />
-    </div>
+    {showToc ? (
+      <div class="post-body-grid">
+        <nav class="post-toc" aria-labelledby="post-toc-title">
+          <h2 id="post-toc-title">Inhaltsverzeichnis</h2>
+          <ol>
+            {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+          </ol>
+        </nav>
+        <div class={proseClass}><slot /></div>
+      </div>
+    ) : (
+      <div class={proseClass}><slot /></div>
+    )}
 
     <footer class="post-author">
       Geschrieben von <a href="/ueber">{entry.data.author}</a>.
@@ -118,6 +135,21 @@ const bp = blogPosting({
   .meta-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
 
   .post-prose { max-width: 72ch; margin-top: clamp(44px, 6vw, 72px); }
+
+  .post-body-grid { display: grid; gap: 24px; align-items: start; margin-top: clamp(32px, 5vw, 72px); }
+  .post-body-grid .post-prose { min-width: 0; margin-top: 0; }
+  .post-body-grid .post-prose :global(h2[id]) { scroll-margin-top: 112px; }
+  .post-toc { max-width: 72ch; padding: 18px 20px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-elev); }
+  .post-toc h2 { margin: 0 0 8px; font-size: 15px; font-weight: 650; color: var(--fg); }
+  .post-toc ol { display: grid; margin: 0; padding: 0; list-style: none; }
+  .post-toc a { display: flex; align-items: center; min-height: 32px; padding: 4px 0; line-height: 1.4; color: var(--fg-muted); font-size: 14px; }
+  .post-toc a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .post-toc a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  @media (min-width: 70rem) {
+    .post-body-grid { grid-template-columns: minmax(0, 72ch) minmax(200px, 250px); gap: clamp(28px, 5vw, 80px); }
+    .post-body-grid .post-prose { grid-column: 1; grid-row: 1; }
+    .post-toc { position: sticky; top: 100px; grid-column: 2; grid-row: 1; max-height: calc(100dvh - 120px); overflow-y: auto; }
+  }
 
   .post-author { max-width: 72ch; margin-top: clamp(48px, 6vw, 72px); padding-top: 20px; border-top: 1px solid var(--border); font-size: 14px; color: var(--fg-muted); }
   .post-author a { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
