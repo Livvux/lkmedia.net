@@ -5,7 +5,9 @@ test('built contact form sends with runtime keys and redirects directly to /dank
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => new URL(route.request().url()).origin === 'http://localhost:4327' ? route.continue() : route.abort());
   await page.goto('/anwaelte');
-  await page.locator('main a[href="/kontakt"]').first().click();
+  await page.getByRole('main').getByRole('link', { name: 'Projekt starten', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/kontakt\?service=development#anfrage$/);
+  await expect(page.locator('form[action="/api/contact"] select[name="service"]')).toHaveValue('development');
   await expect(page.locator('input[name="source"]')).toHaveValue('/anwaelte');
   await expect(page.locator('.cf-turnstile')).toHaveAttribute('data-sitekey', 'local_public_fixture');
   await expect(page.locator('script[src="https://challenges.cloudflare.com/turnstile/v0/api.js"]')).toHaveCount(1);
