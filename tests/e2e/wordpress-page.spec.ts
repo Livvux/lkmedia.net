@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  { path: '/wordpress', lang: 'de', heading: 'WordPress-Webdesign aus Rastatt.' },
-  { path: '/en/wordpress', lang: 'en', heading: 'WordPress, built properly.' },
+  { path: '/wordpress', lang: 'de', heading: 'WordPress-Webdesign aus Rastatt.', cta: 'WordPress-Projekt besprechen', contact: '/kontakt' },
+  { path: '/en/wordpress', lang: 'en', heading: 'WordPress, built properly.', cta: 'Discuss your project', contact: '/en/contact' },
 ] as const;
 
 const alternates = {
@@ -11,7 +11,7 @@ const alternates = {
   'x-default': 'https://lkmedia.net/wordpress',
 };
 
-for (const { path, lang, heading } of pages) {
+for (const { path, lang, heading, cta, contact } of pages) {
   test(`${path} renders headings, alternates and structured data`, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -40,7 +40,6 @@ for (const { path, lang, heading } of pages) {
 
     if (lang === 'de') {
       await expect(page).toHaveTitle(/WordPress-Webdesign & Wartung aus Rastatt/);
-      await expect(page.getByRole('link', { name: 'WordPress-Projekt besprechen' })).toHaveAttribute('href', '#anfrage');
       const proof = page.locator('section[aria-labelledby="sd-proof"]');
       const caseLink = proof.getByRole('link', { name: /StreamerLoft/ });
       await expect(caseLink).toHaveAttribute('href', '/cases/streamerloft');
@@ -52,6 +51,25 @@ for (const { path, lang, heading } of pages) {
     await expect(form).toBeVisible();
     await expect(form.locator('select[name="service"]')).toHaveValue('wordpress');
     expect(errors).toEqual([]);
+  });
+
+  test(`${path} hero and header open the contact form with WordPress preselected`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    const enquiry = `${contact}?service=wordpress#anfrage`;
+    await expect(page.locator('[data-site-header] .nav-cta')).toHaveAttribute('href', enquiry);
+    await page.locator('main header').getByRole('link', { name: cta }).click();
+    await expect(page).toHaveURL(new RegExp(`${contact}\\?service=wordpress#anfrage$`));
+    const form = page.locator('#anfrage form');
+    await expect(form.locator('select[name="service"]')).toHaveValue('wordpress');
+    await expect(form.locator('input[name="source"]')).toHaveValue(path);
+    await expect(page.locator('#anfrage h2')).toBeInViewport();
+    await page.keyboard.press('Tab');
+    // Erster Tab-Stopp nach dem Sprung: die direkte E-Mail, danach Termin und das erste Pflichtfeld.
+    await expect(page.locator('#anfrage .contact-direct a').first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(form.getByLabel('Name', { exact: true })).toBeFocused();
   });
 
   for (const width of [390, 1440]) {

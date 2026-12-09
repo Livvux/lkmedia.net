@@ -40,7 +40,7 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
       <div class="intro">
         <p class="lede">{p.hero.lede}</p>
         <div class="actions">
-          <a class="btn btn-primary btn-lg" href="#anfrage">{p.hero.primary}</a>
+          <a class="btn btn-primary btn-lg" href={`${routeFor('contact', lang)}?service=${p.service}#anfrage`}>{p.hero.primary}</a>
           <a class="btn btn-ghost btn-lg" href={p.hero.secondary.href}>{p.hero.secondary.label}</a>
         </div>
       </div>

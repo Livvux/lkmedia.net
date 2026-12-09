@@ -24,6 +24,8 @@ const copy = lang === 'en'
 const menuLabel = copy.menu;
 const closeLabel = copy.close;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Auf einer Leistungsseite wählt die Anfrage das Anliegen vor, wie der Hero-Button.
+const service = (['wordpress', 'ai', 'development'] as const).find((key) => currentPath === routeFor(key, lang));
 const other: Lang = lang === 'en' ? 'de' : 'en';
 // Sprachwechsel nur, wo es diese Seite in der anderen Sprache wirklich gibt.
 const switchHref = alternatesFor(currentPath)[other];
@@ -47,7 +49,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
 
     <div class="nav-right">
       {switchHref && <a href={switchHref} class="nav-lang" hreflang={other} lang={other} aria-label={copy.switchLabel}>{copy.switchText}</a>}
-      <a href={`${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
+      <a href={`${contactHref}${service ? `?service=${service}` : ''}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
       <button
         type="button"
         class="nav-toggle"
