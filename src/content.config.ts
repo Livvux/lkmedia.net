@@ -12,6 +12,7 @@ const postSchema = z.object({
   author: z.string().default("Lucas Kleipoedszus"),
   tags: z.array(z.string()).default([]),
   topic: z.enum(blogTopicIds).optional(),
+  tableOfContents: z.boolean().optional(),
   ogImage: z.string().optional(),
   draft: z.boolean().default(false),
   canonicalUrl: z.string().url().optional(),
