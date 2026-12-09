@@ -67,7 +67,7 @@ Tokens and shared classes live in `src/styles/global.css`: dark base, `.paper` l
 
 ### Service pages
 
-`/wordpress`, `/ki-automatisierung`, `/webentwicklung` and their `/en/` versions render `src/components/services/ServiceDetail.astro` from typed content in `src/lib/service-pages/`. The hero button and the header CTA on these pages link to the contact page with `?service=` (DE `/kontakt`, EN `/en/contact`); the form at the page end stays. `/leistungen` is the services hub and keeps the Stripe package funnel. `/en/grok-bot-wordpress` is a hand-written guide; its claims are logged in `docs/seo/grok-bot-wordpress-sources.md` and need re-verification when xAI or WordPress change. Never state prices for WordPress/AI work, client numbers or results that the repo cannot prove.
+`/wordpress`, `/ki-automatisierung`, `/webentwicklung` and their `/en/` versions render `src/components/services/ServiceDetail.astro` from typed content in `src/lib/service-pages/`. On `/wordpress` and `/en/wordpress` the hero button, the header CTA and the mobile menu contact link open the contact page with `?service=wordpress#anfrage`; the AI and development heroes jump to their own form (`#anfrage`). The form at the page end stays on all three. `/leistungen` is the services hub and keeps the Stripe package funnel. `/en/grok-bot-wordpress` is a hand-written guide; its claims are logged in `docs/seo/grok-bot-wordpress-sources.md` and need re-verification when xAI or WordPress change. Never state prices for WordPress/AI work, client numbers or results that the repo cannot prove.
 
 ### Tools
 

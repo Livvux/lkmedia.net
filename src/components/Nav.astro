@@ -24,9 +24,8 @@ const copy = lang === 'en'
 const menuLabel = copy.menu;
 const closeLabel = copy.close;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
-// Auf einer Leistungsseite wählt die Anfrage das Anliegen vor, wie der Hero-Button.
-const service = (['wordpress', 'ai', 'development'] as const).find((key) => currentPath === routeFor(key, lang));
-const serviceEnquiry = service && `${contactHref}?service=${service}#anfrage`;
+// Auf der WordPress-Seite wählt die Anfrage WordPress vor, wie der Hero-Button.
+const serviceEnquiry = currentPath === routeFor('wordpress', lang) && `${contactHref}?service=wordpress#anfrage`;
 const other: Lang = lang === 'en' ? 'de' : 'en';
 // Sprachwechsel nur, wo es diese Seite in der anderen Sprache wirklich gibt.
 const switchHref = alternatesFor(currentPath)[other];

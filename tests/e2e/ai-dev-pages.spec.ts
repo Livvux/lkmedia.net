@@ -37,6 +37,18 @@ for (const p of pages) {
   });
 }
 
+// Die vorausgewählte Anfrage auf der Kontaktseite gilt nur für WordPress; hier bleibt das eigene Formular.
+for (const p of pages) {
+  test(`${p.path} keeps its enquiry routes on the page form`, async ({ page }) => {
+    const contact = p.path.startsWith('/en') ? '/en/contact' : '/kontakt';
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(p.path);
+    await expect(page.locator('main header .actions a.btn-primary')).toHaveAttribute('href', '#anfrage');
+    await expect(page.locator('[data-site-header] .nav-cta')).toHaveAttribute('href', `${contact}#anfrage`);
+    await expect(page.locator('[data-menu-panel] a').last()).toHaveAttribute('href', contact);
+  });
+}
+
 test('the AI pages anchor the brief-to-draft demo from the hero', async ({ page }) => {
   await page.goto('/ki-automatisierung');
   await expect(page.locator('a[href="#demo"]')).toBeVisible();
