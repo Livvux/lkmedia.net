@@ -62,8 +62,8 @@ for (const width of [390, 1280]) {
     }
     await page.goto('/kontakt');
     await expect(page.getByRole('button', { name: 'Projektanfrage senden' })).toBeVisible();
-    await expect(page.getByLabel('Firma', { exact: true })).not.toHaveAttribute('required');
-    await expect(page.getByLabel('Budget', { exact: true })).not.toHaveAttribute('required');
+    await expect(page.getByLabel('Firma (optional)', { exact: true })).not.toHaveAttribute('required');
+    await expect(page.getByLabel('Budget (optional)', { exact: true })).not.toHaveAttribute('required');
     await expect(page.getByLabel('Nachricht', { exact: true })).toHaveAccessibleDescription(/Website-Adresse/);
   });
 }

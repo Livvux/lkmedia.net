@@ -8,14 +8,14 @@ const preselected = service ?? 'unknown';
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const c = lang === 'en'
   ? {
-      name: 'Name', email: 'Email', company: 'Company', service: 'What do you need?', budget: 'Budget', budgetPick: '— Select a budget —', unclear: 'not sure yet',
+      name: 'Name', email: 'Email', company: 'Company (optional)', service: 'What do you need?', budget: 'Budget (optional)', budgetPick: '— Select a budget —', unclear: 'not sure yet',
       message: 'Message', help: 'Helpful: your website address, the system you use today and the outcome you want.',
       discovery: 'How did you find us? (optional)', submit: 'Send project inquiry', sending: 'Sending your inquiry …',
       keep: 'Your entries are kept. You can also reach me directly at lucas@lkmedia.net.',
       failed: 'Sending did not work. Please try again.', offline: 'No response from the server. Please check your connection and send again.',
     }
   : {
-      name: 'Name', email: 'E-Mail', company: 'Firma', service: 'Worum geht es?', budget: 'Budget', budgetPick: '— Budget wählen —', unclear: 'unklar',
+      name: 'Name', email: 'E-Mail', company: 'Firma (optional)', service: 'Worum geht es?', budget: 'Budget (optional)', budgetPick: '— Budget wählen —', unclear: 'unklar',
       message: 'Nachricht', help: 'Hilfreich sind Ihre Branche, die Website-Adresse und die wichtigste gewünschte Änderung.',
       discovery: 'Wie haben Sie uns gefunden? (optional)', submit: 'Projektanfrage senden', sending: 'Anfrage wird gesendet …',
       keep: 'Ihre Eingaben bleiben erhalten. Sie erreichen mich auch direkt unter lucas@lkmedia.net.',
@@ -38,15 +38,20 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
     <span>{c.email}</span>
     <input required type="email" name="email" autocomplete="email" />
   </label>
-  <label>
-    <span>{c.company}</span>
-    <input name="company" autocomplete="organization" />
+  <label class="wide">
+    <span>{c.message}</span>
+    <textarea required name="message" rows="5" aria-describedby="message-help"></textarea>
   </label>
-  <label>
+  <p id="message-help" class="wide help">{messageHelp ?? c.help}</p>
+  <label class="wide">
     <span>{c.service}</span>
     <select name="service">
       {Object.entries(SERVICES).map(([value, label]) => <option value={value} selected={value === preselected}>{label[lang]}</option>)}
     </select>
+  </label>
+  <label>
+    <span>{c.company}</span>
+    <input name="company" autocomplete="organization" />
   </label>
   <label>
     <span id="budget-label">{c.budget}</span>
@@ -59,11 +64,6 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
       <option value="unklar">{c.unclear}</option>
     </select>
   </label>
-  <label class="wide">
-    <span>{c.message}</span>
-    <textarea required name="message" rows="5" aria-describedby="message-help"></textarea>
-  </label>
-  <p id="message-help" class="wide help">{messageHelp ?? c.help}</p>
   <label class="wide">
     <span>{c.discovery}</span>
     <select name="discovery">
