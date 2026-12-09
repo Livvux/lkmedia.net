@@ -72,6 +72,15 @@ for (const { path, lang, heading, cta, contact } of pages) {
     await expect(form.getByLabel('Name', { exact: true })).toBeFocused();
   });
 
+  test(`${path} mobile menu contact link keeps WordPress preselected`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    await page.locator('[data-menu-toggle]').click();
+    await page.locator('[data-menu-panel]').getByRole('link', { name: lang === 'en' ? 'Contact' : 'Kontakt' }).click();
+    await expect(page).toHaveURL(new RegExp(`${contact}\\?service=wordpress#anfrage$`));
+    await expect(page.locator('#anfrage select[name="service"]')).toHaveValue('wordpress');
+  });
+
   for (const width of [390, 1440]) {
     test(`${path} has no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

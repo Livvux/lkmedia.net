@@ -26,6 +26,7 @@ const closeLabel = copy.close;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 // Auf einer Leistungsseite wählt die Anfrage das Anliegen vor, wie der Hero-Button.
 const service = (['wordpress', 'ai', 'development'] as const).find((key) => currentPath === routeFor(key, lang));
+const serviceEnquiry = service && `${contactHref}?service=${service}#anfrage`;
 const other: Lang = lang === 'en' ? 'de' : 'en';
 // Sprachwechsel nur, wo es diese Seite in der anderen Sprache wirklich gibt.
 const switchHref = alternatesFor(currentPath)[other];
@@ -49,7 +50,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
 
     <div class="nav-right">
       {switchHref && <a href={switchHref} class="nav-lang" hreflang={other} lang={other} aria-label={copy.switchLabel}>{copy.switchText}</a>}
-      <a href={`${contactHref}${service ? `?service=${service}` : ''}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
+      <a href={serviceEnquiry || `${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
       <button
         type="button"
         class="nav-toggle"
@@ -72,7 +73,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
 <nav id="mobile-menu" class="mobile-menu" data-menu-panel aria-label={copy.mobile} aria-hidden="true" inert hidden>
   <div class="mobile-menu-inner wrap">
     <ul>
-      {[...items, { href: contactHref, label: t('nav.contact') }].map((i) => (
+      {[...items, { href: serviceEnquiry || contactHref, label: t('nav.contact') }].map((i) => (
         <li class="mobile-item">
           <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
             <span>{i.label}</span><span class="mobile-arrow"><Arrow /></span>
