@@ -1,0 +1,56 @@
+---
+title: "OpenAI Dots: So setzt du den ChatGPT-Assistenten sinnvoll ein"
+description: "Was ein OpenAI Dot kann, wie du in Deutschland startest und wie ein Website-Team damit Releases im Blick behält, ohne Freigaben abzugeben."
+pubDate: 2026-12-09
+lang: de
+author: "Lucas Kleipödszus"
+tags: ["OpenAI", "ChatGPT", "KI-Automatisierung"]
+topic: "seo-technik"
+route: blog
+draft: false
+---
+
+Ein Website-Update ist in GitHub gemergt. Im Deployment läuft noch der Build, und auf der öffentlichen Seite ist weiterhin die alte Version zu sehen. Genau zwischen diesen drei Statusmeldungen geht in kleinen Teams schnell eine halbe Stunde fürs Nachschauen drauf. Ein OpenAI Dot kann diesen Vorgang im Blick behalten und sich melden, sobald es etwas zu prüfen oder zu entscheiden gibt.
+
+## Was ist ein OpenAI Dot?
+
+Ein Dot ist ein persönlicher Assistent in ChatGPT, dem du eine länger laufende Aufgabe geben kannst. Du musst also nicht jedes Mal einen neuen Chat öffnen und den Stand erklären. Je nach Aufgabe kann er seinen Cloud-Browser nutzen, über verbundene Apps nachsehen und einen späteren Check einplanen. Unter **Aktivität** und **Geplant** kannst du nachvollziehen, woran er arbeitet und welche Prüfungen er eingerichtet hat. [OpenAI: Einstieg mit deinem Dot](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
+
+Für eine einzelne Frage wie „Was bedeutet dieser Fehler?“ reicht ein normaler Chat. Ein Dot ist dann praktisch, wenn nach der ersten Antwort noch etwas passieren muss. Für gezielte Codeänderungen bleibt Codex ein eigenes Werkzeug: Der Dot kann die Aufgabe koordinieren und das Ergebnis einordnen, während die Codearbeit in einer separaten Aufgabe läuft.
+
+## Beispiel: Ein Website-Update bis zur Live-Prüfung verfolgen
+
+Nehmen wir an, eine Agentur hat die Kontaktseite eines Kunden überarbeitet. Geändert werden der Link zur E-Mail-Adresse und der Text eines Buttons. Wenn alle Tests grün sind, soll das Update live gehen. Die Kollegin, die veröffentlicht, soll aber nicht ungefragt vertreten werden.
+
+Für diesen Fall würde ich dem Dot drei Dinge nennen: **den Pull Request**, **die öffentliche Zielseite** und **die zwei Merkmale, an denen er den neuen Stand erkennt**. Der erste Auftrag bleibt rein lesend:
+
+```text
+Prüfe für das Website-Update [Link zum Pull Request] den Stand.
+Wenn der Pull Request gemergt ist, kontrolliere [öffentliche URL].
+Der neue Stand ist für mich erst bestätigt, wenn der Button
+„Anfrage senden“ heißt und der E-Mail-Link auf [Soll-Adresse] zeigt.
+
+Ändere nichts und löse kein Deployment aus. Schicke keine Nachricht
+an Kunden und sende kein Formular ab. Wenn die Prüfung nicht möglich
+ist oder die Seite noch den alten Stand zeigt, sag mir genau, was
+noch offen ist. Melde Erfolg einmal mit URL, Uhrzeit und Prüfergebnis.
+Beende danach die Überwachung.
+```
+
+Der entscheidende Satz ist „Der neue Stand ist für mich erst bestätigt, wenn …“. Ohne dieses Kriterium könnte eine grüne GitHub-Prüfung im Bericht versehentlich wie ein bestätigter Livegang klingen. Mit dem sichtbaren Button und dem tatsächlichen Linkziel hat der Assistent etwas, das er auf der Seite nachprüfen kann. Falls nur der Build grün ist, bleibt der Livegang offen.
+
+## Mit der kleinsten Freigabe anfangen
+
+Für den Einstieg reicht eine öffentliche Seite. Ein privates Repository bindest du erst an, wenn du dessen Status wirklich brauchst. Kalender, E-Mail und der eigene Mac bleiben für dieses Beispiel außen vor: Eine öffentlich erreichbare Seite lässt sich über den Cloud-Browser prüfen. Lokale Dateien oder Programme auf dem eigenen Rechner brauchen dagegen einen verbundenen Computer und die entsprechenden Berechtigungen. [OpenAI: Zugriff auf Apps und Computer](https://openai.com/security-and-privacy/dots-privacy/)
+
+Für Kundenprojekte würde ich die ersten Aufträge ohne Schreibrechte aufsetzen. Prüfe, welche Daten für die Aufgabe notwendig sind und was der Dot tatsächlich lesen darf. Halte den Auftrag so eng, dass ein Fehlgriff wenig Schaden anrichten kann: etwa „Status prüfen und einen Entwurf schreiben“ statt „Kümmere dich um den Kunden“. Verbindliche Zusagen, Versand und Produktionsänderungen bleiben in der Hand der zuständigen Person. Welche Daten zur Modellverbesserung genutzt werden können, hängt unter anderem vom Plan, der Region und den Dateneinstellungen ab. [OpenAI: Datenschutz und Sicherheit](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)
+
+## Gibt es OpenAI Dots in Deutschland?
+
+Ja, Deutschland fällt unter die von OpenAI angekündigte Erweiterung auf den Europäischen Wirtschaftsraum. Bei **ChatGPT Plus** erfolgt die Freischaltung für berechtigte Volljährige schrittweise. **ChatGPT Pro** wird für Volljährige in unterstützten Regionen angeboten. In Business- und Enterprise-Umgebungen spielen zusätzlich der gewählte Workspace und seine Freigaben eine Rolle. Ob dein Konto schon Zugang hat, siehst du unter [chatgpt.com/dots](https://chatgpt.com/dots). [OpenAI: Ankündigung zur Verfügbarkeit](https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/) · [OpenAI-Hilfe zu Tarifen und Workspace-Zugang](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot)
+
+## Woran sich der Nutzen messen lässt
+
+Ich würde mit einem Website-Update anfangen, nicht mit dem ganzen Agenturalltag. Nach dem ersten Durchlauf gibt es zwei einfache Prüffragen: Musste ich weniger oft selbst nachsehen? Und konnte ich an der Rückmeldung erkennen, was tatsächlich live war? Wenn beides klappt, lässt sich derselbe Ablauf für weitere Updates nutzen. Ist der Bericht unklar, schärfe zuerst das Prüfkriterium, bevor du mehr Zugriffe freigibst.
+
+Wenn du bei deinen wiederkehrenden Aufgaben ähnliche Warte- und Prüfschleifen hast: Bei [LK Media helfen wir dir, einen passenden Ablauf für KI-Automatisierung zu finden](/ki-automatisierung).
