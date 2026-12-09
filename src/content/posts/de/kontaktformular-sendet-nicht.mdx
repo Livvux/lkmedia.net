@@ -1,0 +1,48 @@
+---
+title: "Kontaktformular sendet nicht? So prüfen Sie den Weg der Anfrage"
+description: "Danke-Meldung, aber keine Mail? Prüfen Sie Ihr Website-Formular vom Smartphone bis zum Postfach und finden Sie heraus, wo die Anfrage hängen bleibt."
+pubDate: 2026-12-09
+lang: de
+topic: seo-technik
+tags: [kontaktformular, wordpress, zustellung]
+tableOfContents: true
+ogImage: /posts/kontaktformular-sendet-nicht.svg
+---
+
+Die Website sagt „Nachricht gesendet“, aber im Büro kommt nichts an. Eine Erfolgsmeldung im Browser beweist noch keine Zustellung. Entscheidend ist, ob der Test im richtigen Postfach oder CRM auftaucht und ob Ihr Team darauf antworten kann. Bevor Sie Plugins tauschen oder DNS-Einträge ändern, grenzen Sie ein, wo die Kette abreißt.
+
+![Formular senden, Eingang finden, Antwort prüfen](/posts/kontaktformular-sendet-nicht.svg)
+
+## Der Fünf-Minuten-Test
+
+Öffnen Sie die öffentliche Website auf dem Handy, möglichst ohne Anmeldung. Senden Sie über Ihr **eigenes** Formular eine harmlose Testnachricht mit einer eindeutigen Kennung, etwa „Formulartest Dienstag 10:15“. Verwenden Sie für die Antwortadresse ein Postfach, auf das Sie Zugriff haben. Notieren Sie Uhrzeit, Formularseite und die angezeigte Meldung.
+
+Suchen Sie die Kennung im vorgesehenen Postfach, im Spamordner und gegebenenfalls im CRM. Antworten Sie dann einmal auf die eingegangene Mail. Erreicht die Antwort Ihr Testpostfach? Wenn es mehrere Formulare gibt, testen Sie Kontakt, Bewerbung und Termin jeweils einzeln. Eine automatische Empfangsbestätigung an den Besucher kann funktionieren, während die Benachrichtigung ans Büro fehlt.
+
+## Was bedeutet das Ergebnis?
+
+| Beobachtung | Wo Sie zuerst nachsehen |
+| --- | --- |
+| Pflichtfeldfehler, blockierte Sicherheitsabfrage oder Endlosschleife | Prüfen Sie genau dieses Formular mobil und am Desktop. Falls es nur auf bestimmten Geräten scheitert, notieren Sie Browser, Gerät und den letzten Klick. |
+| „Danke“, aber keine Spur der Anfrage | Der Administrator prüft, ob die Anfrage im Backend oder beim Versanddienst angekommen ist. Ohne diesen Nachweis sagt die Meldung allein nicht, ob die Website die Anfrage gespeichert oder verschickt hat. |
+| Versanddienst meldet Ablehnung | Lesen Sie den konkreten Ablehnungsgrund. Häufig lohnt zuerst der Blick auf Absender, Empfänger und das Versandkonto, bevor Sie an DNS oder Plugins gehen. |
+| Versanddienst meldet Zustellung, aber das Team findet die Mail nicht | Zielpostfach, Weiterleitungen, Regeln, Quarantäne und gegebenenfalls die CRM-Zuordnung prüfen. Ein Filter kann die Nachricht nach der Annahme einsortieren. |
+| Nachricht kommt an, aber Antworten gehen an die eigene Firma | Prüfen Sie den Antwort-Header (`Reply-To`). Für Besucherantworten sollte er auf die angegebene Kontaktadresse zeigen. |
+
+## Welche Absender-Einstellung lohnt sich?
+
+Für viele Formulare ist eine Adresse der eigenen, beim Versanddienst verifizierten Domain ein sinnvoller Absender. Die vom Besucher eingetragene Adresse gehört dann in `Reply-To`, nicht als vermeintlicher Absender in `From`. Bei Gmail gelten [Vorgaben zur Authentifizierung von Absendern](https://support.google.com/mail/answer/81126?hl=de); die passenden Einträge hängen vom konkreten Versanddienst ab. Kopieren Sie deshalb keinen SPF- oder DKIM-Eintrag aus einem beliebigen Tutorial.
+
+Bei einer WordPress-Seite würde ich erst den Versandweg prüfen und dann entscheiden, ob ein vorhandenes Plugin neu konfiguriert werden muss. Zwei Versandplugins gleichzeitig oder vorschnell geänderte DNS-Einträge machen die Ursache schwerer nachweisbar.
+
+## Was ist nach der Korrektur ein bestandener Test?
+
+Die Testanfrage kommt am erwarteten Ziel an, der Absender lässt sich beantworten, und der Fehlerfall zeigt Besuchern verständlich, was sie tun können. Prüfen Sie außerdem, ob fehlende Eingaben eine klare Meldung auslösen und ob man den Text bei einem behebbaren Fehler erneut senden kann, ohne ihn neu zu tippen. Bei wichtigen Formularen ist eine veröffentlichte alternative Kontaktmöglichkeit sinnvoll, solange der Versand gestört ist.
+
+## Wann lohnt es sich, das prüfen zu lassen?
+
+Wenn Nachrichten wiederholt fehlen oder niemand mehr weiß, welcher Dienst die Formulare versendet, schicken Sie mir die öffentliche Formular-URL und das beobachtete Symptom. Bitte keine Kundennachrichten, Passwörter oder Live-Protokolle mitschicken. Wir klären zuerst, ob eine kleine Reparatur reicht oder [laufende Betreuung](/wartung) sinnvoll ist.
+
+[Formularprüfung anfragen](/kontakt?service=maintenance#anfrage)
+
+Fehlen zusätzlich Zugänge oder Backups? Nutzen Sie die [Checkliste für den Wechsel der WordPress-Betreuung](/blog/wordpress-betreuung-wechseln/).
