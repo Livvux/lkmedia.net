@@ -6,7 +6,7 @@ interface Props { about: HomeContent['about']; figures: { label: string; value: 
 const { about, figures } = Astro.props;
 ---
 <section class="about wrap" aria-labelledby="about-title">
-  <figure class="photo" data-reveal>
+  <figure class="photo" data-reveal data-lightbox-content>
     <img src="/home/lucas-1600.webp" width="1600" height="1380" alt={about.photoAlt} loading="lazy" decoding="async" />
   </figure>
   <div class="text" data-reveal style="--d:60ms">

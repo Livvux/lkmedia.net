@@ -1,0 +1,75 @@
+---
+interface Props { lang: 'de' | 'en' }
+const en = Astro.props.lang === 'en';
+---
+<dialog
+  id="image-lightbox"
+  aria-label={en ? 'Enlarged image' : 'Vergrößertes Bild'}
+  data-expand-label={en ? 'Enlarge image' : 'Bild vergrößern'}
+  data-error-label={en ? 'The image could not be loaded.' : 'Das Bild konnte nicht geladen werden.'}
+>
+  <div class="lightbox-frame">
+    <form method="dialog">
+      <button type="submit" autofocus aria-label={en ? 'Close enlarged image' : 'Vergrößertes Bild schließen'}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </form>
+    <div class="lightbox-media"></div>
+    <p class="lightbox-error" role="status" hidden></p>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/image-lightbox';
+</script>
+
+<style is:global>
+  html:has(#image-lightbox[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  .lightbox-trigger { cursor: zoom-in; }
+  .lightbox-trigger--generated { display: block; }
+  .lightbox-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+  #image-lightbox button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+  #image-lightbox {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    border: 0;
+    padding: 0;
+    max-inline-size: calc(100vw - 24px);
+    max-block-size: calc(100dvh - 24px);
+    background: transparent;
+    color: #fff;
+    overscroll-behavior: contain;
+  }
+  #image-lightbox::backdrop { background: rgb(10 10 10 / 90%); }
+  #image-lightbox .lightbox-frame { display: grid; gap: .75rem; }
+  #image-lightbox form { justify-self: end; padding: 4px; }
+  #image-lightbox button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #999;
+    border-radius: 50%;
+    cursor: pointer;
+    background: #222;
+    color: #fff;
+  }
+  #image-lightbox button:hover { background: #444; }
+  #image-lightbox img {
+    display: block;
+    margin-inline: auto;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: calc(100vw - 24px);
+    max-block-size: max(1px, calc(100dvh - 92px));
+    object-fit: contain;
+  }
+  #image-lightbox .lightbox-error { padding: .5rem 1rem; text-align: center; }
+</style>
