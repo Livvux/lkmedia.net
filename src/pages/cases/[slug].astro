@@ -1,24 +1,54 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import { homeContent } from '../../lib/home-content';
 import { breadcrumbs } from '../../lib/schema';
+import type { SERVICES } from '../../lib/lead-source';
 
 export async function getStaticPaths() {
-  const cases = await getCollection('cases');
-  return cases.map((c) => ({ params: { slug: c.id }, props: { entry: c } }));
+  const all = (await getCollection('cases')).sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+  return all.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      nextCases: [
+        all[(index + 1) % all.length],
+        all[(index + 2) % all.length],
+      ].filter((c) => c.id !== entry.id),
+    },
+  }));
 }
-const { entry } = Astro.props;
+
+const { entry, nextCases } = Astro.props;
 const { Content } = await render(entry);
+
 const nicheLabel: Record<string, string> = {
   anwaelte: 'Kanzlei',
   'luxus-immobilien': 'Luxus-Immobilien',
   privatkliniken: 'Privatklinik',
   fintech: 'Fintech',
-  other: 'Premium',
+  other: 'Unternehmen',
   tierschutz: 'Tierschutz',
   gaming: 'Gaming',
   creator: 'Creator',
 };
+
+const serviceBySlug: Record<string, keyof typeof SERVICES> = {
+  streamerloft: 'wordpress',
+  'five-rp': 'wordpress',
+  'cleo-coaching': 'seo',
+  'patricks-fahrschule': 'seo',
+  'klavierbau-milde': 'seo',
+  eichhoernchenberger: 'development',
+  pfotenweb: 'development',
+  'lorenz-logistik': 'development',
+};
+
+const scopeBySlug = new Map(homeContent.de.proof.shots.map((s) => [s.slug, s.scope]));
+const scope = scopeBySlug.get(entry.id);
+const ctaService = serviceBySlug[entry.id] ?? 'development';
+
 const seo = {
   title: entry.data.title,
   description: entry.data.summary,
@@ -26,24 +56,197 @@ const seo = {
   lang: 'de' as const,
   ogImage: new URL(entry.data.heroImage, Astro.site).href,
 };
+
 const bc = breadcrumbs([
-  { name: 'Home', url: 'https://lkmedia.net/' },
-  { name: 'Cases', url: 'https://lkmedia.net/cases' },
+  { name: 'Startseite', url: 'https://lkmedia.net/' },
+  { name: 'Arbeiten', url: 'https://lkmedia.net/cases' },
   { name: entry.data.title, url: `https://lkmedia.net/cases/${entry.id}` },
 ]);
 ---
 <Base seo={seo} jsonLd={[bc]}>
-  <article class="max-w-3xl mx-auto px-6 py-32">
-    <nav class="text-sm text-black/50 dark:text-white/50 mb-8"><a href="/cases">← Cases</a></nav>
-    <div class="text-sm uppercase tracking-wider text-black/50 dark:text-white/50">{nicheLabel[entry.data.niche] ?? entry.data.niche} · {entry.data.client}</div>
-    <h1 class="text-4xl md:text-6xl font-semibold tracking-tight mt-3">{entry.data.title}</h1>
-    <p class="text-xl text-black/70 dark:text-white/70 mt-6">{entry.data.summary}</p>
-    {entry.data.website && (
-      <a href={entry.data.website} target="_blank" rel="noopener noreferrer" class="inline-flex mt-6 text-sm font-medium underline underline-offset-4">Projektwebsite ansehen (neuer Tab) ↗</a>
-    )}
-    <img src={entry.data.heroImage} alt={entry.data.title} class="mt-10 w-full aspect-[16/9] object-cover rounded-2xl bg-black/5 dark:bg-white/5" />
-    <div class="mt-12 prose dark:prose-invert max-w-none">
-      <Content />
+  <article class="case-detail">
+    <header class="case-hero wrap">
+      <nav aria-label="Brotkrumen" class="crumbs">
+        <a href="/">Startseite</a><span aria-hidden="true">/</span>
+        <a href="/cases">Arbeiten</a><span aria-hidden="true">/</span>
+        <span aria-current="page">{entry.data.client}</span>
+      </nav>
+      <h1 class="display">{entry.data.title}</h1>
+      <div class="case-intro">
+        <p class="lede">{entry.data.summary}</p>
+        {entry.data.website && (
+          <a href={entry.data.website} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            Projektwebsite ansehen<Arrow />
+          </a>
+        )}
+      </div>
+      <div class="case-stage">
+        <div class="print">
+          <img
+            src={entry.data.heroImage}
+            alt={entry.data.title}
+            width="1440"
+            height="810"
+            decoding="async"
+            fetchpriority="high"
+          />
+        </div>
+        <dl class="sheet">
+          <div>
+            <dt>Projekt</dt>
+            <dd>{entry.data.client}</dd>
+          </div>
+          <div>
+            <dt>Bereich</dt>
+            <dd>{nicheLabel[entry.data.niche] ?? entry.data.niche}</dd>
+          </div>
+          {scope && (
+            <div>
+              <dt>Schwerpunkt</dt>
+              <dd>{scope}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Stand</dt>
+            <dd><time datetime={entry.data.pubDate.toISOString()}>{entry.data.pubDate.toISOString().slice(0, 10)}</time></dd>
+          </div>
+          {entry.data.website && (
+            <div>
+              <dt>Live</dt>
+              <dd>
+                <a href={entry.data.website} target="_blank" rel="noopener noreferrer" class="live-link">
+                  {new URL(entry.data.website).hostname.replace(/^www\./, '')}<Arrow />
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </header>
+
+    <div class="paper case-story">
+      <div class="wrap">
+        <div class="case-prose prose prose-lg max-w-none">
+          <Content />
+        </div>
+      </div>
     </div>
   </article>
+
+  <section class="section case-cta" aria-labelledby="case-cta-heading">
+    <div class="wrap case-cta-inner">
+      <div>
+        <h2 id="case-cta-heading" class="section-title">Ähnliches Projekt geplant?</h2>
+        <p class="lede">Schildern Sie kurz Ihre Ausgangslage und Ihr Ziel. Sie erhalten eine ehrliche Einschätzung — und auf Wunsch ein schriftliches Festpreisangebot.</p>
+      </div>
+      <div class="case-cta-actions">
+        <a class="btn btn-primary btn-lg" href={`/kontakt?service=${ctaService}#anfrage`}>Projekt anfragen<Arrow /></a>
+        <a class="btn btn-ghost btn-lg" href="/kontakt#termin">15-Minuten-Call buchen</a>
+      </div>
+    </div>
+  </section>
+
+  {nextCases.length > 0 && (
+    <section class="section case-more" aria-labelledby="case-more-heading">
+      <div class="wrap">
+        <div class="more-head">
+          <h2 id="case-more-heading" class="section-title">Weitere Projekte</h2>
+          <a class="text-link" href="/cases">Alle Projekte<Arrow dir="right" /></a>
+        </div>
+        <ul class="more-grid">
+          {nextCases.map((item) => (
+            <li>
+              <a href={`/cases/${item.id}`} class="more-card">
+                <span class="frame">
+                  <img src={item.data.heroImage} alt="" width="1440" height="810" loading="lazy" decoding="async" />
+                </span>
+                <span class="niche">{nicheLabel[item.data.niche] ?? item.data.niche}</span>
+                <h3>{item.data.title}</h3>
+                <span class="summary">{item.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 </Base>
+
+<style>
+  .crumbs { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+  .crumbs a { color: var(--fg-muted); }
+  .crumbs a:hover { color: var(--fg); }
+
+  .case-hero { padding-block: 28px clamp(64px, 8vw, 120px); }
+  .case-hero .display { max-width: 18ch; margin-top: clamp(36px, 6vw, 88px); }
+  .case-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; margin-top: clamp(32px, 4.5vw, 60px); padding-top: 24px; border-top: 1px solid var(--border-strong); }
+  .case-intro .lede { max-width: 56ch; }
+
+  .case-stage { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 72px); margin-top: clamp(44px, 6vw, 84px); }
+  .print { overflow: clip; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }
+  .print img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top center; }
+
+  .sheet { border-top: 1px solid var(--border-strong); }
+  .sheet div { display: grid; grid-template-columns: 112px 1fr; gap: 16px; padding-block: 14px; border-bottom: 1px solid var(--border); font-size: 15px; }
+  .sheet dt { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--fg-dim); padding-top: 2px; }
+  .live-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border-strong); transition: text-decoration-color 180ms; }
+  .live-link:hover { text-decoration-color: currentColor; }
+  .live-link:hover :global(.arrow-icon) { transform: translate(2px, -2px); }
+
+  .case-story { padding-block: var(--section-space); }
+  .case-prose {
+    max-width: 72ch;
+    --tw-prose-body: var(--fg-muted);
+    --tw-prose-headings: var(--fg);
+    --tw-prose-lead: var(--fg-muted);
+    --tw-prose-links: var(--fg);
+    --tw-prose-bold: var(--fg);
+    --tw-prose-counters: var(--fg-dim);
+    --tw-prose-bullets: var(--fg-dim);
+    --tw-prose-hr: var(--border-strong);
+    --tw-prose-quotes: var(--fg);
+    --tw-prose-quote-borders: var(--border-strong);
+    --tw-prose-captions: var(--fg-muted);
+    --tw-prose-code: var(--fg);
+    --tw-prose-pre-bg: var(--bg-card);
+    --tw-prose-pre-code: var(--fg);
+    --tw-prose-th-borders: var(--border-strong);
+    --tw-prose-td-borders: var(--border);
+  }
+  .case-prose :global(h2) { margin-top: 2.2em; font-size: clamp(26px, 2.8vw, 38px); font-weight: 510; letter-spacing: -0.03em; line-height: 1.12; }
+  .case-prose :global(h2:first-child) { margin-top: 0; }
+  .case-prose :global(h3) { font-size: clamp(20px, 1.8vw, 24px); font-weight: 520; letter-spacing: -0.02em; }
+  .case-prose :global(p) { line-height: 1.75; }
+  .case-prose :global(a) { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .case-prose :global(blockquote) { padding-left: 24px; font-style: normal; font-size: clamp(20px, 2vw, 25px); line-height: 1.45; letter-spacing: -0.015em; }
+  .case-prose :global(img) { border-radius: 6px; border: 1px solid var(--border); }
+
+  .case-cta { border-top: 1px solid var(--border); background: var(--bg-elev); }
+  .case-cta-inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px 64px; }
+  .case-cta-inner .lede { margin-top: 20px; }
+  .case-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .case-more { border-top: 1px solid var(--border); }
+  .more-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px 32px; }
+  .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--fg-dim); transition: text-decoration-color 180ms; }
+  .text-link:hover { text-decoration-color: currentColor; }
+  .text-link:hover :global(.arrow-icon) { transform: translateX(3px); }
+
+  .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(24px, 4vw, 64px); margin-top: clamp(40px, 5vw, 64px); }
+  .more-card { display: grid; gap: 8px; }
+  .frame { display: block; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }
+  .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 600ms var(--ease-out); }
+  .niche { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+  .more-card h3 { max-width: 28ch; font-size: clamp(22px, 2.2vw, 32px); font-weight: 510; letter-spacing: -0.028em; line-height: 1.15; }
+  .summary { max-width: 58ch; color: var(--fg-muted); font-size: 16px; line-height: 1.6; }
+  .more-card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  @media (hover: hover) { .more-card:hover img { transform: scale(1.025); } }
+
+  @media (max-width: 1050px) {
+    .case-stage { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .more-grid { grid-template-columns: 1fr; }
+    .case-intro { flex-direction: column; align-items: start; }
+  }
+</style>

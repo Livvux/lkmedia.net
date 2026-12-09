@@ -183,7 +183,7 @@ test('marketing pages have no WCAG accessibility violations', async ({ page }) =
   const axePath = require.resolve('axe-core/axe.min.js');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const path of ['/', '/en', '/leistungen', '/ueber', '/fahrschule-webdesign', '/docweb', '/handwerk']) {
+  for (const path of ['/', '/en', '/leistungen', '/ueber', '/wartung', '/seo-rastatt', '/anwaelte', '/cases/eichhoernchenberger', '/anleitungen', '/fahrschule-webdesign', '/docweb', '/handwerk']) {
     await page.goto(path);
     await page.addScriptTag({ path: axePath });
     const violations = await page.evaluate(async () => {

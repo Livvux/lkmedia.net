@@ -12,6 +12,7 @@ const body = `# lkmedia
 - [Home](https://lkmedia.net/)
 - [Leistungen und Paketpreise](https://lkmedia.net/leistungen): Aktuelle Angebote, Leistungen und Preise vergleichen.
 - [WordPress](https://lkmedia.net/wordpress): Eigene Themes, WooCommerce, Plugins, Wartung, Migrationen und Schnittstellen.
+- [WordPress-Wartung](https://lkmedia.net/wartung): Laufende Betreuung bestehender WordPress-Websites mit geprüften Updates, externen Backups, Ladezeiten-Optimierung und Übernahme fremder Installationen.
 - [KI & Automatisierung](https://lkmedia.net/ki-automatisierung): KI-Funktionen und automatisierte Abläufe für Unternehmen.
 - [Webentwicklung](https://lkmedia.net/webentwicklung): Individuelle Websites und Web-Anwendungen.
 - [SEO in Rastatt](https://lkmedia.net/seo-rastatt): Analyse und Optimierung bestehender Websites, auch anderer Anbieter.

@@ -1,17 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import { blogPostUrl } from '../lib/blog-topics';
-import Base from '../layouts/Base.astro';
-import Hero from '../components/landing/Hero.astro';
-import CTABlock from '../components/landing/CTABlock.astro';
-import FaqBlock from '../components/FaqBlock.astro';
-import IndustryProof from '../components/landing/IndustryProof.astro';
+import IndustryDetail from '../components/services/IndustryDetail.astro';
 
 const seo = {
   title: 'Webdesign für Anwaltskanzleien: Konzept, Website & SEO',
   description: 'Webdesign für Anwaltskanzleien: Rechtsgebiete, Teamprofile, lokale Sichtbarkeit und klare Mandantenanfragen. Individuelle Projekte ab 25.000 €.',
   canonical: '/anwaelte',
-  lang: 'de' as const,
 };
 
 const pains = [
@@ -26,6 +21,7 @@ const features = [
   { title: 'E-E-A-T Autorenprofile', body: 'Partner- und Associate-Profile mit Expertise-Signalen, die Google und KI-Assistenten zitieren.' },
   { title: 'Team- und Rechtsgebiets-Seiten', body: 'Strukturierte Übersichten für Dezernate, Partner und Fachbereiche — klar navigierbar.' },
   { title: 'RA-Verzeichnis-Integration', body: 'Saubere Verlinkung zu BRAK, anwalt.de und Fachanwaltsverzeichnissen für zusätzliche Trust-Signale.' },
+  { title: 'Relaunch ohne URL-Verlust', body: 'Bestehende Rankings und Mandanten-Links bleiben durch ein vollständiges Weiterleitungskonzept erhalten.' },
 ];
 
 const faqs = [
@@ -39,8 +35,14 @@ const allCases = await getCollection('cases');
 const relatedCase = allCases.find((c) => c.data.niche === 'anwaelte');
 const kanzleiGuides = (await getCollection('posts', (p) =>
   p.data.lang === 'de' && p.data.topic === 'kanzleien' && !p.data.draft && !p.data.noindex,
-)).filter((post) => blogPostUrl(post) !== '/blog/kanzlei-website-kosten/') // Already linked in IndustryProof.
-  .sort((a, b) => +b.data.pubDate - +a.data.pubDate);
+))
+  .filter((post) => blogPostUrl(post) !== '/blog/kanzlei-website-kosten/')
+  .sort((a, b) => +b.data.pubDate - +a.data.pubDate)
+  .map((post) => ({
+    href: blogPostUrl(post),
+    title: post.data.title,
+    description: post.data.description,
+  }));
 
 const serviceSchema = {
   '@context': 'https://schema.org',
@@ -52,77 +54,48 @@ const serviceSchema = {
   url: 'https://lkmedia.net/anwaelte',
 };
 ---
-<Base seo={seo} jsonLd={[serviceSchema]}>
-  <Hero
-    headline="Webdesign für Anwaltskanzleien."
-    sub="Individuelle Websites für Kanzleien: mit klaren Rechtsgebieten, aussagekräftigen Teamprofilen und kurzen Wegen zur Mandatsanfrage."
-    ctaHref="/kontakt" ctaLabel="Projekt starten" />
-
-  <section class="py-24 px-6 max-w-6xl mx-auto">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Warum Kanzleien zu uns kommen.</h2>
-    <div class="grid md:grid-cols-3 gap-6">
-      {pains.map((p) => (
-        <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-8">
-          <div class="text-red-400/80 text-sm tracking-widest mb-4">PAIN</div>
-          <h3 class="text-xl font-semibold mb-3">{p.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{p.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Was eine Kanzlei-Website heute leisten muss.</h2>
-    <div class="grid md:grid-cols-2 gap-10">
-      {features.map((f) => (
-        <div>
-          <h3 class="text-xl font-semibold mb-3">{f.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{f.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {relatedCase && (
-    <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-      <div class="text-black/40 dark:text-white/40 text-sm tracking-widest mb-6">PROJEKT</div>
-      <a href={`/cases/${relatedCase.id}`} class="group block">
-        <div class="aspect-[16/7] rounded-2xl overflow-hidden bg-black/5 dark:bg-white/5 mb-6">
-          <img src={relatedCase.data.heroImage} alt={relatedCase.data.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-        </div>
-        <h3 class="text-2xl md:text-4xl font-semibold tracking-tight">{relatedCase.data.title}</h3>
-        <p class="mt-3 text-black/70 dark:text-white/70 max-w-2xl">{relatedCase.data.summary}</p>
-      </a>
-    </section>
-  )}
-
-  <IndustryProof industry="anwaelte" hasReference={!!relatedCase} />
-
-  {kanzleiGuides.length > 0 && (
-    <section class="mx-auto max-w-6xl border-t border-white/10 px-6 py-20" aria-labelledby="kanzlei-ratgeber-title">
-      <p class="eyebrow">Kanzlei-Wissen</p>
-      <h2 id="kanzlei-ratgeber-title" class="mt-4 text-3xl font-semibold tracking-tight md:text-5xl">
-        Vor dem Projekt gut informiert.
-      </h2>
-      <p class="mt-4 max-w-2xl leading-relaxed text-white/60">
-        Kosten realistisch planen, lokale Sichtbarkeit verbessern und die nächsten Schritte für Ihre Kanzlei festlegen.
-      </p>
-      <ul class="mt-10 grid gap-4 md:grid-cols-3">
-        {kanzleiGuides.map((post) => (
-          <li class="rounded-2xl border border-white/15 p-6">
-            <a href={blogPostUrl(post)} class="group block">
-              <h3 class="text-lg font-medium leading-snug group-hover:underline">{post.data.title}</h3>
-              <p class="mt-3 text-sm leading-relaxed text-white/60">{post.data.description}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-
-  <FaqBlock items={faqs} />
-
-  <CTABlock headline="Bereit für gezieltere Kunden?"
-    formHref="/kontakt" calHref="/kontakt#termin"
-    formLabel="Projekt starten" calLabel="15 min Call" />
-</Base>
+<IndustryDetail
+  seo={seo}
+  serviceSchema={serviceSchema}
+  crumbLabel="Anwaltskanzleien"
+  hero={{
+    title: ['Webdesign für', 'Anwaltskanzleien.'],
+    lede: 'Individuelle Websites für Kanzleien: mit klaren Rechtsgebieten, aussagekräftigen Teamprofilen und kurzen Wegen zur Mandatsanfrage.',
+    facts: [
+      { label: 'Investition', value: 'Ab 25.000 € Fixpreis auf Scope' },
+      { label: 'Zeitrahmen', value: 'Typischerweise 8–12 Wochen' },
+      { label: 'Kontakt', value: 'Lucas Kleipoedszus' },
+      { label: 'Standort', value: 'Rastatt & DACH-weit remote' },
+    ],
+  }}
+  pains={{
+    title: 'Warum Kanzleien zu uns kommen.',
+    intro: 'Viele Kanzlei-Websites wirken wie eine digitale Visitenkarte aus dem letzten Jahrzehnt — und verschenken passende Mandate an sichtbarere Mitbewerber.',
+    items: pains,
+  }}
+  features={{
+    title: 'Was eine Kanzlei-Website heute leisten muss.',
+    intro: 'Sachliche Positionierung, schnelle Orientierung nach Rechtsgebiet und ein Kontaktweg, der Mandanten keine Hürden stellt.',
+    items: features,
+  }}
+  proof={{
+    audience: 'Kanzleien',
+    scope: 'Rechtsgebiete und Teamprofile, verständliche Kontaktwege, technische SEO, Weiterleitungen beim Relaunch und gemeinsame Abnahme vor dem Start.',
+    guideHref: '/blog/kanzlei-website-kosten/',
+    guideLabel: 'Was kostet eine Kanzlei-Website?',
+    relatedCase: relatedCase
+      ? { id: relatedCase.id, title: relatedCase.data.title, summary: relatedCase.data.summary, heroImage: relatedCase.data.heroImage }
+      : undefined,
+  }}
+  guides={{
+    headingId: 'kanzlei-ratgeber-title',
+    title: 'Vor dem Projekt gut informiert.',
+    intro: 'Lokale Sichtbarkeit verbessern und die nächsten Schritte für Ihre Kanzlei festlegen.',
+    items: kanzleiGuides,
+  }}
+  faqs={faqs}
+  cta={{
+    title: 'Bereit für gezieltere Mandate?',
+    body: 'Im kostenlosen 15-Minuten-Erstgespräch klären wir Ausgangslage, Rechtsgebiete und Umfang für Ihren Relaunch.',
+  }}
+/>

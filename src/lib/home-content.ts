@@ -211,7 +211,7 @@ const de: HomeContent = {
     secondary: { label: "Projekt ansehen", href: "#arbeit" },
   },
   services: {
-    title: "Vier Leistungen,",
+    title: "Fünf Leistungen,",
     quiet: "ein Ansprechpartner.",
     sub: "Das Werkzeug folgt der Aufgabe: WordPress, wo Ihr Team Inhalte selbst pflegt. Astro oder eigener Code, wo Tempo und Kontrolle zählen.",
     items: [
@@ -220,6 +220,13 @@ const de: HomeContent = {
         outcome: "Websites, die Ihr Team ohne Entwickler pflegt und die trotzdem schnell bleiben.",
         keywords: ["Eigene Themes", "Gutenberg-Blöcke", "Migration"],
         href: routeFor("wordpress", "de"),
+      },
+      {
+        title: "WordPress-Wartung",
+        outcome:
+          "Bestehende WordPress-Websites, die geprüft aktuell bleiben, schnell laden und sauber gesichert sind.",
+        keywords: ["Updates & Backups", "Ladezeit", "Übernahme"],
+        href: routeFor("maintenance", "de"),
       },
       {
         title: "KI-Automatisierung",
@@ -234,10 +241,10 @@ const de: HomeContent = {
         href: routeFor("development", "de"),
       },
       {
-        title: "Optimierung & Wartung",
+        title: "SEO & Optimierung",
         outcome:
-          "Bestehende Websites, die schneller laden, besser gefunden werden und sicher laufen.",
-        keywords: ["Local SEO Rastatt", "Ladezeit", "Updates"],
+          "Bestehende Websites, die besser gefunden werden und Besucher gezielter zur Anfrage führen.",
+        keywords: ["Local SEO Rastatt", "Suchdaten", "Struktur"],
         href: routeFor("seo", "de"),
       },
     ],

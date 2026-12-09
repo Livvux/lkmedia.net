@@ -9,6 +9,7 @@ export const ui = {
     "nav.contact": "Kontakt",
     "nav.blog": "Insights",
     "nav.wordpress": "WordPress",
+    "nav.maintenance": "WordPress-Wartung",
     "nav.ai": "KI & Automation",
     "nav.development": "Webentwicklung",
     "cta.start": "Projekt starten",
@@ -22,6 +23,7 @@ export const ui = {
     "nav.contact": "Contact",
     "nav.blog": "Insights",
     "nav.wordpress": "WordPress",
+    "nav.maintenance": "WordPress Care",
     "nav.ai": "AI & Automation",
     "nav.development": "Web Development",
     "cta.start": "Start a project",
@@ -36,6 +38,7 @@ export const ui = {
 export const routes = {
   home: { de: "/", en: "/en" },
   wordpress: { de: "/wordpress", en: "/en/wordpress" },
+  maintenance: { de: "/wartung" },
   ai: { de: "/ki-automatisierung", en: "/en/ai-automation" },
   development: { de: "/webentwicklung", en: "/en/web-development" },
   contact: { de: "/kontakt", en: "/en/contact" },

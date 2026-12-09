@@ -23,9 +23,9 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
 const t = lang === 'en'
   ? { crumbs: 'Breadcrumb', case: 'Read the case study', german: 'in German', next: 'What happens next' }
   : { crumbs: 'Brotkrumen', case: 'Zum Projekt', german: '', next: 'So geht es weiter' };
-const sample = p.route === 'wordpress'
+const sample = p.hero.sample ?? (p.route === 'wordpress'
   ? { href: '/cases/streamerloft', src: '/cases/streamerloft.webp', name: 'StreamerLoft' }
-  : { href: '/cases/eichhoernchenberger', src: '/cases/eichhoernchenberger/desktop.webp', name: 'Eichhörnchen Berger' };
+  : { href: '/cases/eichhoernchenberger', src: '/cases/eichhoernchenberger/desktop.webp', name: 'Eichhörnchen Berger' });
 // Belege zeigen das Bild ihres Linkziels: Case-Screenshot oder die Paket-Beispielwebsite.
 const shots = new Map(homeContent.de.proof.shots.map((s) => [`/cases/${s.slug}`, s.image ?? `/landing/shots/${s.slug}-1440.webp`]));
 shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');

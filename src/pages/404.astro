@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
 
 export const prerender = false;
 
@@ -10,17 +11,51 @@ const seo = {
   noindex: true,
   lang: 'de' as const,
 };
+
+const destinations = [
+  { href: '/', label: 'Startseite', desc: 'Überblick über WordPress, KI-Abläufe und ausgewählte Projekte.' },
+  { href: '/leistungen', label: 'Leistungen & Pakete', desc: 'Alle Leistungen sowie Website-Pakete zum Festpreis vergleichen.' },
+  { href: '/wordpress', label: 'WordPress', desc: 'Eigene Themes, WooCommerce, Plugins und Migrationen.' },
+  { href: '/wartung', label: 'WordPress-Wartung', desc: 'Geprüfte Updates, Backups und laufende technische Betreuung.' },
+  { href: '/cases', label: 'Arbeiten', desc: 'Veröffentlichte Projekte und Fallstudien im Detail.' },
+  { href: '/tools', label: 'Kostenlose Tools', desc: 'Browser-Tools für KI-Crawler, robots.txt, llms.txt und Redirects.' },
+  { href: '/kontakt', label: 'Kontakt', desc: 'Kurze Projektanfrage senden oder 15-Minuten-Call buchen.' },
+];
 ---
 <Base seo={seo} analytics={false}>
-  <section class="py-32 px-6 max-w-4xl mx-auto">
-    <p class="text-sm mb-6">Fehler 404</p>
-    <h1 class="text-4xl md:text-6xl font-semibold">Seite nicht gefunden.</h1>
-    <p class="mt-6 text-lg">Die angefragte Seite existiert nicht oder wurde entfernt.</p>
-    <nav class="mt-10 flex flex-wrap gap-6 underline" aria-label="Weitere Seiten">
-      <a href="/">Startseite</a>
-      <a href="/leistungen">Leistungen</a>
-      <a href="/blog">Blog</a>
-      <a href="/kontakt">Kontakt</a>
+  <section class="wrap not-found">
+    <h1 class="display">Seite nicht <span class="quiet">gefunden.</span></h1>
+    <p class="lede">Die angefragte Adresse existiert nicht oder wurde entfernt. Hier gelangen Sie direkt zu den wichtigsten Bereichen von lk media.</p>
+    <nav class="dest-list" aria-label="Weitere Seiten">
+      <ul>
+        {destinations.map((item) => (
+          <li>
+            <a href={item.href}>
+              <span class="dest-label">{item.label}</span>
+              <span class="dest-desc">{item.desc}</span>
+              <Arrow dir="right" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
   </section>
 </Base>
+
+<style>
+  .not-found { padding-block: clamp(56px, 9vw, 136px) var(--section-space); }
+  .not-found .display { max-width: 14ch; }
+  .not-found .display .quiet { display: block; }
+  .not-found .lede { margin-top: 28px; max-width: 52ch; }
+  .dest-list { margin-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--border-strong); }
+  .dest-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 12px clamp(24px, 4vw, 64px); padding-block: 22px; border-bottom: 1px solid var(--border); transition: color 180ms; }
+  .dest-label { font-size: clamp(20px, 2vw, 28px); font-weight: 510; letter-spacing: -.025em; }
+  .dest-desc { color: var(--fg-muted); font-size: 15px; line-height: 1.6; }
+  .dest-list a:hover .dest-label { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+  .dest-list a:hover .dest-desc { color: var(--fg); }
+  .dest-list a:hover :global(.arrow-icon) { transform: translateX(4px); }
+  @media (max-width: 760px) {
+    .dest-list a { grid-template-columns: minmax(0, 1fr) auto; }
+    .dest-desc { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

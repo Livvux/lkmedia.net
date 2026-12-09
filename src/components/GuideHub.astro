@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import GuideLogos from './GuideLogos.astro';
+import Arrow from './Arrow.astro';
 import { routeFor, type Lang } from '../lib/i18n';
 import { breadcrumbs } from '../lib/schema';
 
@@ -13,44 +14,117 @@ const copy = lang === 'en'
   ? {
       title: 'Guides: WordPress migration and AI visibility',
       description: 'Step-by-step guides: moving from WordPress to Astro or Next.js, and getting a site named in AI answers, based on the vendors’ own documentation.',
-      eyebrow: 'Guides',
-      h1: 'Guides for migration and AI visibility.',
+      h1: ['Guides for migration', 'and AI visibility.'],
       lede: 'Leaving WordPress or running it headless, and showing up in Google, ChatGPT and Perplexity answers. Every claim is checked against the current documentation.',
+      home: 'Home',
       crumb: 'Guides',
+      crumbs: 'Breadcrumb',
+      toolsTitle: 'Free tools to match the guides.',
+      toolsBody: 'Test robots.txt rules for AI crawlers, validate llms.txt files or generate 301 redirect maps right in your browser.',
+      toolsLink: 'Open free tools',
+      ctaTitle: 'Planning a migration or SEO check?',
+      ctaBody: 'Lucas reviews existing websites, plans migrations without losing URLs and builds the agreed changes directly.',
+      ctaPrimary: 'Start a project',
+      ctaSecondary: 'Book a 15-min call',
     }
   : {
       title: 'Anleitungen: WordPress-Umzug und KI-Sichtbarkeit',
       description: 'Schritt-für-Schritt-Anleitungen: von WordPress zu Astro oder Next.js umziehen und in KI-Antworten genannt werden, belegt aus der Dokumentation der Anbieter.',
-      eyebrow: 'Anleitungen',
-      h1: 'Anleitungen für Umzug und KI-Sichtbarkeit.',
+      h1: ['Anleitungen für Umzug', 'und KI-Sichtbarkeit.'],
       lede: 'WordPress ablösen oder headless betreiben, und in den Antworten von Google, ChatGPT und Perplexity auftauchen. Jede Aussage ist gegen die aktuelle Dokumentation geprüft.',
+      home: 'Startseite',
       crumb: 'Anleitungen',
+      crumbs: 'Brotkrumen',
+      toolsTitle: 'Passende kostenlose Browser-Tools.',
+      toolsBody: 'Prüfen Sie robots.txt-Regeln für KI-Crawler, validieren Sie llms.txt-Dateien oder erzeugen Sie 301-Weiterleitungen direkt im Browser.',
+      toolsLink: 'Zu den kostenlosen Tools',
+      ctaTitle: 'Umzug oder Technik-Prüfung geplant?',
+      ctaBody: 'Lucas prüft bestehende Websites, plant Migrationen ohne URL-Verlust und setzt die vereinbarten Schritte direkt um.',
+      ctaPrimary: 'Projekt starten',
+      ctaSecondary: '15-Minuten-Call buchen',
     };
 const path = routeFor('guides', lang);
+const home = { name: copy.home, url: routeFor('home', lang) };
 const seo = { title: copy.title, description: copy.description, canonical: path, lang };
-const bc = breadcrumbs([
-  { name: 'Home', url: routeFor('home', lang) },
-  { name: copy.crumb, url: path },
-]);
+const bc = breadcrumbs([home, { name: copy.crumb, url: path }]);
 ---
 <Base seo={seo} jsonLd={[bc]}>
-  <div class="wrap pb-24 pt-28 md:pt-36">
-    <header class="max-w-4xl">
-      <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 class="mt-5 text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">{copy.h1}</h1>
-      <p class="lede mt-6 max-w-2xl">{copy.lede}</p>
+  <div class="guide-hub">
+    <header class="wrap hub-hero">
+      <nav aria-label={copy.crumbs} class="crumbs">
+        <a href={home.url}>{home.name}</a><span aria-hidden="true">/</span><span aria-current="page">{copy.crumb}</span>
+      </nav>
+      <h1 class="display">{copy.h1[0]} <span class="quiet">{copy.h1[1]}</span></h1>
+      <p class="lede">{copy.lede}</p>
     </header>
-    <ol class="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-      {guides.map((g, i) => (
-        <li class="rounded-lg border border-white/15 p-6 transition-colors hover:border-white/40">
-          <a href={routeFor(g.data.route, lang)} class="block h-full">
-            <span class="block font-mono text-sm text-white/45">0{i + 1}</span>
-            <div class="mt-4"><GuideLogos route={g.data.route} size="sm" /></div>
-            <h2 class="mt-5 text-xl font-semibold tracking-tight">{g.data.title}</h2>
-            <p class="mt-3 text-white/60 leading-relaxed">{g.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ol>
+
+    <section class="wrap" aria-label={copy.crumb}>
+      <ol class="hub-list">
+        {guides.map((g) => (
+          <li>
+            <a href={routeFor(g.data.route, lang)}>
+              <div class="hub-meta">
+                <GuideLogos route={g.data.route} size="sm" />
+                <h2>{g.data.title}</h2>
+              </div>
+              <p>{g.data.description}</p>
+              <Arrow dir="right" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="paper section" aria-labelledby="guides-tools-title">
+      <div class="wrap tools-band">
+        <div>
+          <h2 id="guides-tools-title" class="section-title">{copy.toolsTitle}</h2>
+          <p class="lede">{copy.toolsBody}</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href={routeFor('tools', lang)}>{copy.toolsLink}<Arrow dir="right" /></a>
+      </div>
+    </section>
+
+    <section class="section hub-cta" aria-labelledby="guides-cta-title">
+      <div class="wrap cta-band">
+        <div>
+          <h2 id="guides-cta-title" class="section-title">{copy.ctaTitle}</h2>
+          <p class="lede">{copy.ctaBody}</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href={`${routeFor('contact', lang)}#anfrage`}>{copy.ctaPrimary}<Arrow /></a>
+          <a class="btn btn-ghost btn-lg" href={`${routeFor('contact', lang)}#termin`}>{copy.ctaSecondary}</a>
+        </div>
+      </div>
+    </section>
   </div>
 </Base>
+
+<style>
+  .crumbs { display: flex; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+  .crumbs a { color: var(--fg-muted); }
+  .crumbs a:hover { color: var(--fg); }
+
+  .hub-hero { padding-block: 28px clamp(48px, 6vw, 88px); }
+  .hub-hero .display { max-width: 17ch; margin-top: clamp(40px, 7vw, 104px); }
+  .hub-hero .display .quiet { display: block; }
+  .hub-hero .lede { margin-top: 28px; }
+
+  .hub-list { margin-bottom: var(--section-space); border-top: 1px solid var(--border-strong); }
+  .hub-list a { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) auto; align-items: center; gap: 16px clamp(24px, 5vw, 80px); padding-block: clamp(26px, 3vw, 40px); border-bottom: 1px solid var(--border); transition: color 180ms; }
+  .hub-meta { display: grid; gap: 12px; }
+  .hub-list h2 { font-size: clamp(22px, 2.4vw, 34px); font-weight: 510; letter-spacing: -.03em; line-height: 1.12; }
+  .hub-list p { color: var(--fg-muted); font-size: 16px; line-height: 1.6; }
+  .hub-list a:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .hub-list a:hover p { color: var(--fg); }
+  .hub-list a:hover :global(.arrow-icon) { transform: translateX(4px); }
+
+  .tools-band, .cta-band { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 64px; }
+  .tools-band .lede, .cta-band .lede { margin-top: 20px; }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 860px) {
+    .hub-list a { grid-template-columns: minmax(0, 1fr) auto; }
+    .hub-list p { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

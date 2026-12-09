@@ -1,16 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Hero from '../components/landing/Hero.astro';
-import CTABlock from '../components/landing/CTABlock.astro';
-import FaqBlock from '../components/FaqBlock.astro';
-import IndustryProof from '../components/landing/IndustryProof.astro';
+import IndustryDetail from '../components/services/IndustryDetail.astro';
 
 const seo = {
   title: 'Webdesign für Luxus-Immobilien: Exposés & Objekt-Websites',
   description: 'Webdesign für Luxus-Immobilien: Objektpräsentation, Galerien und diskrete Anfragen. Individuelle Websites für Makler und Projektentwickler ab 25.000 €.',
   canonical: '/luxus-immobilien',
-  lang: 'de' as const,
 };
 
 const pains = [
@@ -25,6 +20,7 @@ const features = [
   { title: 'Virtuelle Touren', body: 'Integration von Matterport, 3D-Walkthroughs und Drohnenaufnahmen — direkt im Design.' },
   { title: 'Mehrsprachig', body: 'DE / EN / RU / AR auf Wunsch — für internationales Publikum und Family Offices.' },
   { title: 'Discretion-Mode', body: 'Passwort-geschützte Off-Market-Seiten. Sichtbar nur für qualifizierte Interessenten.' },
+  { title: 'Vorqualifizierte Anfragen', body: 'Diskrete Besichtigungsanfragen und Kalenderintegration ohne Standard-Portal-Optik.' },
 ];
 
 const faqs = [
@@ -48,55 +44,42 @@ const serviceSchema = {
   url: 'https://lkmedia.net/luxus-immobilien',
 };
 ---
-<Base seo={seo} jsonLd={[serviceSchema]}>
-  <Hero
-    headline="Webdesign für Luxus-Immobilien."
-    sub="Individuelle Objekt-Websites für Villen, Penthouses und Hotels — mit hochwertigen Medien und diskreten Kontaktwegen."
-    ctaHref="/kontakt" ctaLabel="Projekt starten" />
-
-  <section class="py-24 px-6 max-w-6xl mx-auto">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Was im Premium-Segment online fehlt.</h2>
-    <div class="grid md:grid-cols-3 gap-6">
-      {pains.map((p) => (
-        <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-8">
-          <div class="text-red-400/80 text-sm tracking-widest mb-4">PAIN</div>
-          <h3 class="text-xl font-semibold mb-3">{p.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{p.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Was ein Premium-Objekt online braucht.</h2>
-    <div class="grid md:grid-cols-2 gap-10">
-      {features.map((f) => (
-        <div>
-          <h3 class="text-xl font-semibold mb-3">{f.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{f.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {relatedCase && (
-    <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-      <div class="text-black/40 dark:text-white/40 text-sm tracking-widest mb-6">PROJEKT</div>
-      <a href={`/cases/${relatedCase.id}`} class="group block">
-        <div class="aspect-[16/7] rounded-2xl overflow-hidden bg-black/5 dark:bg-white/5 mb-6">
-          <img src={relatedCase.data.heroImage} alt={relatedCase.data.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-        </div>
-        <h3 class="text-2xl md:text-4xl font-semibold tracking-tight">{relatedCase.data.title}</h3>
-        <p class="mt-3 text-black/70 dark:text-white/70 max-w-2xl">{relatedCase.data.summary}</p>
-      </a>
-    </section>
-  )}
-
-  <IndustryProof industry="luxus-immobilien" hasReference={!!relatedCase} />
-
-  <FaqBlock items={faqs} />
-
-  <CTABlock headline="Bereit für Off-Market-Anfragen, die sitzen?"
-    formHref="/kontakt" calHref="/kontakt#termin"
-    formLabel="Projekt starten" calLabel="15 min Call" />
-</Base>
+<IndustryDetail
+  seo={seo}
+  serviceSchema={serviceSchema}
+  crumbLabel="Luxus-Immobilien"
+  hero={{
+    title: ['Webdesign für', 'Luxus-Immobilien.'],
+    lede: 'Individuelle Objekt-Websites für Villen, Penthouses und Hotels — mit hochwertigen Medien und diskreten Kontaktwegen.',
+    facts: [
+      { label: 'Investition', value: 'Ab 25.000 € Fixpreis auf Scope' },
+      { label: 'Formate', value: 'Objekt-Websites & Portfolios' },
+      { label: 'Kontakt', value: 'Lucas Kleipoedszus' },
+      { label: 'Diskretion', value: 'Off-Market & mehrsprachig möglich' },
+    ],
+  }}
+  pains={{
+    title: 'Was im Premium-Segment online fehlt.',
+    intro: 'Hochwertige Immobilien verlieren an Wirkung, wenn sie zwischen Standard-Inseraten oder schwerfälligen PDF-Exposés präsentiert werden.',
+    items: pains,
+  }}
+  features={{
+    title: 'Was ein Premium-Objekt online braucht.',
+    intro: 'Ruhige Gestaltung, gestochen scharfe Medien und ein Anfragemodell, das Seriosität und Diskretion wahrt.',
+    items: features,
+  }}
+  proof={{
+    audience: 'Luxus-Immobilien',
+    scope: 'Objektstruktur und Exposés, Bild- und Videokonzept, mobile Galerien, technische SEO und Kontaktwege. Mehrsprachigkeit und geschützte Bereiche nach vereinbartem Umfang.',
+    guideHref: '/cases',
+    guideLabel: 'Weitere Webdesign-Referenzen ansehen',
+    relatedCase: relatedCase
+      ? { id: relatedCase.id, title: relatedCase.data.title, summary: relatedCase.data.summary, heroImage: relatedCase.data.heroImage }
+      : undefined,
+  }}
+  faqs={faqs}
+  cta={{
+    title: 'Bereit für Off-Market-Anfragen, die sitzen?',
+    body: 'Im kurzen Erstgespräch klären wir Objektstruktur, Medienkonzept und den passenden technischen Rahmen.',
+  }}
+/>

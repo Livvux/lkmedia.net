@@ -29,6 +29,7 @@ const columns = en
         title: 'Leistungen',
         links: [
           ...serviceLinks,
+          { href: routeFor('maintenance', lang), label: t('nav.maintenance') },
           { href: routeFor('services', lang), label: 'Website-Pakete' },
           { href: routeFor('seo', lang), label: 'SEO in Rastatt' },
         ],

@@ -1,16 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Hero from '../components/landing/Hero.astro';
-import CTABlock from '../components/landing/CTABlock.astro';
-import FaqBlock from '../components/FaqBlock.astro';
-import IndustryProof from '../components/landing/IndustryProof.astro';
+import IndustryDetail from '../components/services/IndustryDetail.astro';
 
 const seo = {
   title: 'Webdesign für Privatkliniken: Leistungen & Patientenanfragen',
   description: 'Webdesign für Privatkliniken: Fachbereiche, Arztprofile und verständliche Kontaktwege. Individuelle Klinik-Websites ab 25.000 € anfragen.',
   canonical: '/privatkliniken',
-  lang: 'de' as const,
 };
 
 const pains = [
@@ -25,6 +20,7 @@ const features = [
   { title: 'Terminbuchung', body: 'Direkte Online-Buchung mit Vorqualifizierung — integriert mit gängigen Praxisverwaltungen oder Cal.com.' },
   { title: 'Patientenstimmen-Framework', body: 'Erfahrungsberichte nur mit geklärten Einwilligungen und Ihrer rechtlichen Freigabe. Keine erfundenen Bewertungen oder unbelegten Behandlungserfolge.' },
   { title: 'Mehrsprachigkeit', body: 'DE / EN / AR für internationale Selbstzahler und Medical-Tourism-Anfragen.' },
+  { title: 'Datensparsame Technik', body: 'Keine unnötigen Drittanbieter-Tracker, saubere Einbindung externer Buchungssysteme und klare Zuständigkeiten.' },
 ];
 
 const faqs = [
@@ -47,55 +43,42 @@ const serviceSchema = {
   url: 'https://lkmedia.net/privatkliniken',
 };
 ---
-<Base seo={seo} jsonLd={[serviceSchema]}>
-  <Hero
-    headline="Webdesign für Privatkliniken."
-    sub="Individuelle Klinik-Websites für Ästhetik, Orthopädie und Zahnmedizin: verständliche Leistungen, qualifizierte Arztprofile und klare Kontaktwege."
-    ctaHref="/kontakt" ctaLabel="Projekt starten" />
-
-  <section class="py-24 px-6 max-w-6xl mx-auto">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Was im Klinik-Segment online fehlt.</h2>
-    <div class="grid md:grid-cols-3 gap-6">
-      {pains.map((p) => (
-        <div class="rounded-2xl border border-red-500/20 bg-red-500/5 p-8">
-          <div class="text-red-400/80 text-sm tracking-widest mb-4">PAIN</div>
-          <h3 class="text-xl font-semibold mb-3">{p.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{p.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-    <h2 class="text-3xl md:text-5xl font-semibold tracking-tight mb-12">Was eine Privatklinik-Website leisten muss.</h2>
-    <div class="grid md:grid-cols-2 gap-10">
-      {features.map((f) => (
-        <div>
-          <h3 class="text-xl font-semibold mb-3">{f.title}</h3>
-          <p class="text-black/70 dark:text-white/70 leading-relaxed">{f.body}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  {relatedCase && (
-    <section class="py-24 px-6 max-w-6xl mx-auto border-t border-black/10 dark:border-white/10">
-      <div class="text-black/40 dark:text-white/40 text-sm tracking-widest mb-6">ÄHNLICHER PREMIUM-AUFTRITT</div>
-      <a href={`/cases/${relatedCase.id}`} class="group block">
-        <div class="aspect-[16/7] rounded-2xl overflow-hidden bg-black/5 dark:bg-white/5 mb-6">
-          <img src={relatedCase.data.heroImage} alt={relatedCase.data.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy" />
-        </div>
-        <h3 class="text-2xl md:text-4xl font-semibold tracking-tight">{relatedCase.data.title}</h3>
-        <p class="mt-3 text-black/70 dark:text-white/70 max-w-2xl">{relatedCase.data.summary}</p>
-      </a>
-    </section>
-  )}
-
-  <IndustryProof industry="privatkliniken" hasReference={!!relatedCase} />
-
-  <FaqBlock items={faqs} />
-
-  <CTABlock headline="Bereit für mehr Patientenanfragen?"
-    formHref="/kontakt" calHref="/kontakt#termin"
-    formLabel="Projekt starten" calLabel="15 min Call" />
-</Base>
+<IndustryDetail
+  seo={seo}
+  serviceSchema={serviceSchema}
+  crumbLabel="Privatkliniken"
+  hero={{
+    title: ['Webdesign für', 'Privatkliniken.'],
+    lede: 'Individuelle Klinik-Websites für Ästhetik, Orthopädie und Zahnmedizin: verständliche Leistungen, qualifizierte Arztprofile und klare Kontaktwege.',
+    facts: [
+      { label: 'Investition', value: 'Ab 25.000 € Fixpreis auf Scope' },
+      { label: 'Zeitrahmen', value: 'Typischerweise 10–14 Wochen' },
+      { label: 'Einzelpraxis?', value: 'Festpreis-Paket docweb verfügbar' },
+      { label: 'Kontakt', value: 'Lucas Kleipoedszus' },
+    ],
+  }}
+  pains={{
+    title: 'Was im Klinik-Segment online fehlt.',
+    intro: 'Selbstzahler und überweisende Ärzte erwarten Klarheit über Fachbereiche, Qualifikationen und den nächsten Schritt — ohne rechtliche Risiken.',
+    items: pains,
+  }}
+  features={{
+    title: 'Was eine Privatklinik-Website leisten muss.',
+    intro: 'Vertrauenswürdige Struktur für Fachbereiche, ärztliche Profile und barrierearme Kontakt- und Terminwege.',
+    items: features,
+  }}
+  proof={{
+    audience: 'Privatkliniken',
+    scope: 'Fachbereiche, Arztprofile und Standorte, mobile Kontaktwege, technische SEO und eine Abstimmung der Inhalte mit Ihren medizinisch und rechtlich Verantwortlichen.',
+    guideHref: '/docweb',
+    guideLabel: 'Website-Paket für eine einzelne Arztpraxis ansehen',
+    relatedCase: relatedCase
+      ? { id: relatedCase.id, title: relatedCase.data.title, summary: relatedCase.data.summary, heroImage: relatedCase.data.heroImage }
+      : undefined,
+  }}
+  faqs={faqs}
+  cta={{
+    title: 'Bereit für qualifiziertere Patientenanfragen?',
+    body: 'Im kostenlosen 15-Minuten-Erstgespräch klären wir Fachbereiche, Freigabeprozesse und den sinnvollen Projektumfang.',
+  }}
+/>

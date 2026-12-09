@@ -16,13 +16,14 @@ test('homepage connects hero, services, work evidence and the project enquiry', 
   const services = page.locator('#leistungen');
   for (const [name, href] of [
     ['WordPress', '/wordpress'],
+    ['WordPress-Wartung', '/wartung'],
     ['KI-Automatisierung', '/ki-automatisierung'],
     ['Webentwicklung', '/webentwicklung'],
-    ['Optimierung & Wartung', '/seo-rastatt'],
+    ['SEO & Optimierung', '/seo-rastatt'],
   ]) {
     await expect(services.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   }
-  await services.getByRole('link', { name: 'Optimierung & Wartung', exact: true }).click();
+  await services.getByRole('link', { name: 'SEO & Optimierung', exact: true }).click();
   await expect(page).toHaveURL(/\/seo-rastatt$/);
 
   await page.goto('/');

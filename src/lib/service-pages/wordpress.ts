@@ -200,7 +200,7 @@ export const wordpress: Record<Lang, ServicePage> = {
         },
         {
           q: "Was gehört zur Wartung?",
-          a: "Updates von WordPress, Theme und Plugins mit Backup vorher und Prüfung danach, Uptime-Monitoring und Reaktion bei Störungen. Umfang und Reaktionszeiten legen wir im Angebot fest, abgerechnet wird monatlich.",
+          a: "Updates von WordPress, Theme und Plugins mit Backup vorher und Prüfung danach, Uptime-Monitoring und Reaktion bei Störungen. Alle Details zur laufenden Betreuung finden Sie auf unserer eigenen Seite zur WordPress-Wartung (/wartung).",
         },
       ],
     },

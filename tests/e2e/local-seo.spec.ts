@@ -14,12 +14,12 @@ for (const width of [320, 390, 1280]) {
     });
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
-    await page.locator('#leistungen').getByRole('link', { name: 'Optimierung & Wartung', exact: true }).click();
+    await page.locator('#leistungen').getByRole('link', { name: 'SEO & Optimierung', exact: true }).click();
     await expect(page).toHaveURL(/\/seo-rastatt$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Suchmaschinenoptimierung für Unternehmen in Rastatt');
     await expect(page.getByRole('link', { name: 'SEO-Erstgespräch vereinbaren', exact: true })).toHaveAttribute('href', '/kontakt#termin');
     await expect(page.locator('main')).toContainText('Bezahlte Analyse zum Festpreis');
-    await expect(page.getByRole('link', { name: 'Projekt und vollständige Kundenstimme ansehen →' })).toHaveAttribute('href', '/cases/cleo-coaching');
+    await expect(page.getByRole('link', { name: 'Projekt und vollständige Kundenstimme ansehen' })).toHaveAttribute('href', '/cases/cleo-coaching');
     await page.getByRole('link', { name: 'Website und Anliegen senden' }).click();
     await expect(page.getByRole('heading', { name: 'Wo bleiben die Anfragen aus?' })).toBeInViewport();
     await expect(page.getByLabel('Nachricht', { exact: true })).toHaveAccessibleDescription(/Einzugsgebiet/);

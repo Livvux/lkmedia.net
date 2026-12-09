@@ -1,6 +1,7 @@
 ---
 import Base from './Base.astro';
 import GuideLogos from '../components/GuideLogos.astro';
+import Arrow from '../components/Arrow.astro';
 import type { CollectionEntry } from 'astro:content';
 import { routeFor } from '../lib/i18n';
 import { breadcrumbs, blogPosting } from '../lib/schema';
@@ -18,8 +19,8 @@ const dataCopy = en
   ? { next: 'Need to connect a dataset?', nextBody: 'Talk to us about adding a public data source to your website without making it depend on every live request.' }
   : { next: 'Offene Daten in Ihre Website einbinden?', nextBody: 'Wir besprechen mit Ihnen, welche Quelle passt und wie die Website auch bei einem Ausfall benutzbar bleibt.' };
 const copy = en
-  ? { hub: 'Guides', published: 'Published', updated: 'Updated', by: 'Written by', next: ai ? 'Not named in AI answers?' : 'Planning a migration?', nextBody: ai ? 'Lucas checks crawler access, indexing and content of your site and implements the changes you agree on.' : 'We move WordPress sites to Astro or Next.js, or keep WordPress where it is the better fit.', dev: ai ? 'Have your site checked' : 'Web development', contact: ai ? 'Free tools' : 'Contact' }
-  : { hub: 'Anleitungen', published: 'Veröffentlicht', updated: 'Aktualisiert', by: 'Geschrieben von', next: ai ? 'In KI-Antworten nicht genannt?' : 'Umzug geplant?', nextBody: ai ? 'Lucas prüft Crawler-Zugang, Indexierung und Inhalte Ihrer Website und setzt die vereinbarten Änderungen um.' : 'Wir ziehen WordPress-Websites auf Astro oder Next.js um oder behalten WordPress, wo es besser passt.', dev: ai ? 'Website prüfen lassen' : 'Webentwicklung', contact: ai ? 'Kostenlose Tools' : 'Kontakt' };
+  ? { home: 'Home', crumbs: 'Breadcrumb', hub: 'Guides', published: 'Published', updated: 'Updated', by: 'Written by', next: ai ? 'Not named in AI answers?' : 'Planning a migration?', nextBody: ai ? 'Lucas checks crawler access, indexing and content of your site and implements the changes you agree on.' : 'We move WordPress sites to Astro or Next.js, or keep WordPress where it is the better fit.', dev: ai ? 'Have your site checked' : 'Web development', contact: ai ? 'Free tools' : 'Contact' }
+  : { home: 'Startseite', crumbs: 'Brotkrumen', hub: 'Anleitungen', published: 'Veröffentlicht', updated: 'Aktualisiert', by: 'Geschrieben von', next: ai ? 'In KI-Antworten nicht genannt?' : 'Umzug geplant?', nextBody: ai ? 'Lucas prüft Crawler-Zugang, Indexierung und Inhalte Ihrer Website und setzt die vereinbarten Änderungen um.' : 'Wir ziehen WordPress-Websites auf Astro oder Next.js um oder behalten WordPress, wo es besser passt.', dev: ai ? 'Website prüfen lassen' : 'Webentwicklung', contact: ai ? 'Kostenlose Tools' : 'Kontakt' };
 const primary = ai ? `${routeFor('contact', lang)}?service=seo#anfrage` : routeFor('development', lang);
 const secondary = routeFor(ai ? 'tools' : 'contact', lang);
 const day = (d: Date) => d.toISOString().slice(0, 10);
@@ -36,39 +37,81 @@ const seo: SeoProps = {
 };
 const jsonLd = [
   breadcrumbs([
-    { name: 'Home', url: routeFor('home', lang) },
+    { name: copy.home, url: routeFor('home', lang) },
     { name: copy.hub, url: hub },
     { name: entry.data.title, url },
   ]),
   blogPosting({ ...entry.data, image: entry.data.image, url, lang }),
 ];
 ---
-<Base seo={seo} jsonLd={jsonLd}>
-  <article class="max-w-3xl mx-auto px-6 py-20 md:py-28 prose dark:prose-invert prose-lg prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4">
-    <nav class="text-sm text-white/50 mb-8 not-prose">
-      <a href={hub}>← {copy.hub}</a>
-    </nav>
-    <GuideLogos route={entry.data.route} size="lg" />
-    <h1 class="mt-6 text-4xl md:text-6xl font-semibold leading-[1.08] tracking-tight">{entry.data.title}</h1>
-    <div class="text-sm text-white/50 mt-4 not-prose">
-      {copy.published}: <time datetime={entry.data.pubDate.toISOString()}>{day(entry.data.pubDate)}</time>
-      {entry.data.updatedDate && <>
-        {` · ${copy.updated}: `}<time datetime={entry.data.updatedDate.toISOString()}>{day(entry.data.updatedDate)}</time>
-      </>}
-      {' · '}{entry.data.author}
+<Base seo={seo} jsonLd={jsonLd} studio={true}>
+  <article class="guide-article wrap">
+    <header class="guide-header">
+      <nav aria-label={copy.crumbs} class="crumbs">
+        <a href={routeFor('home', lang)}>{copy.home}</a><span aria-hidden="true">/</span>
+        <a href={hub}>{copy.hub}</a>
+      </nav>
+      <div class="guide-logos">
+        <GuideLogos route={entry.data.route} size="lg" />
+      </div>
+      <h1 class="guide-title">{entry.data.title}</h1>
+      <p class="lede">{entry.data.description}</p>
+      <div class="meta-bar">
+        <span>{copy.published}: <time datetime={entry.data.pubDate.toISOString()}>{day(entry.data.pubDate)}</time></span>
+        {entry.data.updatedDate && (
+          <span>{copy.updated}: <time datetime={entry.data.updatedDate.toISOString()}>{day(entry.data.updatedDate)}</time></span>
+        )}
+        <span>{entry.data.author}</span>
+      </div>
+    </header>
+
+    <figure class="guide-cover">
+      <img src={entry.data.image} alt={entry.data.imageAlt} width="1200" height="675" decoding="async" fetchpriority="high" />
+    </figure>
+
+    <div class="guide-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll">
+      <slot />
     </div>
-    <img src={entry.data.image} alt={entry.data.imageAlt} width="1200" height="675" class="mt-10 w-full rounded-lg border border-white/10" />
-    <div class="mt-10 prose-tables-scroll"><slot /></div>
-    <aside class="not-prose mt-16 border-t border-white/15 pt-9">
-      <h2 class="text-2xl font-semibold tracking-tight">{openData ? dataCopy.next : copy.next}</h2>
-      <p class="mt-3 leading-relaxed text-white/60">{openData ? dataCopy.nextBody : copy.nextBody}</p>
-      <p class="mt-6 flex flex-wrap gap-3">
-        <a class="btn btn-primary" href={primary}>{copy.dev}</a>
+
+    <aside class="guide-next">
+      <div>
+        <h2>{openData ? dataCopy.next : copy.next}</h2>
+        <p>{openData ? dataCopy.nextBody : copy.nextBody}</p>
+      </div>
+      <div class="guide-next-actions">
+        <a class="btn btn-primary" href={primary}>{copy.dev}<Arrow /></a>
         <a class="btn btn-ghost" href={secondary}>{copy.contact}</a>
-      </p>
+      </div>
     </aside>
-    <footer class="mt-12 text-sm text-white/50 not-prose">
-      {copy.by} <a href={routeFor('about', lang)} class="underline" hreflang={en ? 'de' : undefined}>{entry.data.author}</a>{en && ' (page in German)'}.
+
+    <footer class="guide-footer">
+      {copy.by} <a href={routeFor('about', lang)} hreflang={en ? 'de' : undefined}>{entry.data.author}</a>{en && ' (page in German)'}.
     </footer>
   </article>
 </Base>
+
+<style>
+  .guide-article { padding-block: 28px clamp(72px, 9vw, 128px); }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+  .crumbs a { color: var(--fg-muted); }
+  .crumbs a:hover { color: var(--fg); }
+
+  .guide-header { max-width: 880px; }
+  .guide-logos { margin-top: clamp(32px, 5vw, 64px); }
+  .guide-title { margin-top: 20px; font-size: clamp(36px, 5.2vw, 68px); font-weight: 510; letter-spacing: -.035em; line-height: 1.04; }
+  .guide-header .lede { margin-top: 24px; max-width: 60ch; }
+  .meta-bar { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
+
+  .guide-cover { max-width: 960px; margin: clamp(36px, 5vw, 56px) 0 0; overflow: clip; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-elev); }
+  .guide-cover img { display: block; width: 100%; height: auto; }
+
+  .guide-prose { max-width: 72ch; margin-top: clamp(44px, 6vw, 72px); }
+
+  .guide-next { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; max-width: 960px; margin-top: clamp(56px, 7vw, 88px); padding: clamp(24px, 3.5vw, 40px); border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-elev); }
+  .guide-next h2 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 510; letter-spacing: -.028em; line-height: 1.15; }
+  .guide-next p { margin-top: 12px; max-width: 52ch; color: var(--fg-muted); font-size: 16px; line-height: 1.65; }
+  .guide-next-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .guide-footer { max-width: 72ch; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 14px; color: var(--fg-muted); }
+  .guide-footer a { color: var(--fg); text-decoration: underline; text-underline-offset: 4px; }
+</style>

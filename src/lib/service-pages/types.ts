@@ -14,6 +14,8 @@ export interface ServicePage {
     lede: string;
     primary: string;
     secondary: { label: string; href: string };
+    /** Optionales Projektbild für den Hero; Standard hängt an der Route. */
+    sample?: { href: string; src: string; name: string };
     /** Datenblatt neben der Überschrift: nur belegbare Angaben. */
     facts: { label: string; value: string }[];
   };

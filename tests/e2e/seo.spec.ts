@@ -9,6 +9,7 @@ const pages = [
   ['/docweb', 'Website für Ihre Arztpraxis erstellen lassen'],
   ['/handwerk', 'Website für Handwerker erstellen lassen'],
   ['/fahrschule-webdesign', 'Fahrschul-Website erstellen lassen'],
+  ['/wartung', 'WordPress-Wartung'],
   ['/seo-rastatt', 'Suchmaschinenoptimierung für Unternehmen in Rastatt'],
   ['/blog', 'SEO, Webdesign & Marketing'],
   ['/cases', 'Webdesign-Referenzen & SEO-Ergebnisse'],
@@ -47,7 +48,8 @@ test('articles have absolute social images and article metadata', async ({ page,
 test('homepage names its local service area and links the Rastatt SEO page', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('main')).toContainText('Rastatt, Mittelbaden und der Südpfalz');
-  await expect(page.locator('#leistungen a[href="/seo-rastatt"]')).toHaveText('Optimierung & Wartung');
+  await expect(page.locator('#leistungen a[href="/wartung"]')).toHaveText('WordPress-Wartung');
+  await expect(page.locator('#leistungen a[href="/seo-rastatt"]')).toHaveText('SEO & Optimierung');
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain('ProfessionalService');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Rastatt.*WordPress.*KI-Abläufe/);
 });

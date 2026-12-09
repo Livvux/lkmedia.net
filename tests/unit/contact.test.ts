@@ -66,6 +66,31 @@ describe("contact", () => {
     expect(text).toContain("Sprache: en");
     expect(text).toContain("Angebotsseite: /en");
   });
+  it("retains maintenance service and /wartung source", async () => {
+    send.mockClear();
+    send.mockResolvedValue({ error: null });
+    vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.stubEnv("RESEND_API_KEY", "runtime-key");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    const { POST } = await import("../../src/pages/api/contact");
+    const body = new URLSearchParams({
+      name: "Wartung Test",
+      email: "wartung@example.test",
+      message: "Bitte Updates prüfen.",
+      lang: "de",
+      service: "maintenance",
+      source: "/wartung",
+    });
+    const r = await POST({
+      request: new Request("https://lkmedia.net/api/contact", { method: "POST", body }),
+      clientAddress: "10.0.0.1",
+    } as Parameters<typeof POST>[0]);
+    expect(r.status).toBe(303);
+    expect(r.headers.get("location")).toBe("/danke");
+    const text = send.mock.calls[0]?.[0]?.text as string;
+    expect(text).toContain("Anliegen: WordPress-Wartung & Betreuung");
+    expect(text).toContain("Angebotsseite: /wartung");
+  });
   it("falls back to German and an unknown service for unexpected values", async () => {
     send.mockClear();
     send.mockResolvedValue({ error: null });

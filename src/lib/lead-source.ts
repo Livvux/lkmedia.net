@@ -10,6 +10,7 @@ const SOURCES = new Set([
   "/seo-rastatt",
   "/blog",
   "/wordpress",
+  "/wartung",
   "/ki-automatisierung",
   "/grok-bot-wordpress",
   "/webentwicklung",
@@ -39,6 +40,7 @@ const SOURCES = new Set([
 export const SERVICES = {
   unknown: { de: "Noch offen", en: "Not sure yet" },
   wordpress: { de: "WordPress", en: "WordPress" },
+  maintenance: { de: "WordPress-Wartung & Betreuung", en: "WordPress care & maintenance" },
   ai: { de: "KI & Automation", en: "AI & automation" },
   development: { de: "Website oder Web-Anwendung", en: "Website or web application" },
   package: { de: "Website-Paket (Praxis, Handwerk, Fahrschule)", en: "Website package (Germany)" },
