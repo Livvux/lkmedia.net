@@ -45,7 +45,7 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('link', { name: 'SEO-Erstgespräch vereinbaren', exact: true }).click();
     await expect(page).toHaveURL(/\/kontakt#termin$/);
     await expect(page.locator('input[name="source"]')).toHaveValue('/seo-rastatt');
-    await expect(page.locator('main')).toContainText('Die Website-Preisuntergrenze gilt dafür nicht.');
+    await expect(page.locator('main')).toContainText('Diese Preisuntergrenze gilt nicht für Wartung');
     for (const path of ['/seo-rastatt', '/leistungen', '/kontakt']) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path).toBe(true);
