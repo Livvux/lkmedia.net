@@ -19,10 +19,6 @@ const contact = routeFor('contact', lang);
         <p>{en ? 'Where do visitors drop off? Send me your website and tell me what kind of enquiry you want to receive more often.' : 'Wo steigen Ihre Besucher aus? Schicken Sie mir Ihre Website und sagen Sie mir, welche Anfrage Sie häufiger bekommen möchten.'}</p>
         <a class="primary" href={`${contact}?service=wordpress#anfrage`}>{en ? 'Discuss a WordPress project' : 'WordPress-Projekt anfragen'}<Arrow /></a>
       </div>
-      <figure class="testimonial">
-        <blockquote lang="de">„Wünsche, Änderungen und Fragen werden immer sofort bearbeitet und beantwortet.“</blockquote>
-        <figcaption><a href="/cases/patricks-fahrschule" hreflang="de"><strong>Patrick Janiak</strong><span>Patricks Fahrschule{en ? ' (in German)' : ''}</span><Arrow /></a></figcaption>
-      </figure>
     </div>
     <div class="panel" id="choice-ai">
       <div>
@@ -67,16 +63,11 @@ const contact = routeFor('contact', lang);
   .panel p { margin-block: 16px 28px; max-width: 46ch; color: var(--fg-muted); font-size: 17px; line-height: 1.6; }
   .primary { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 24px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 520; transition: background 180ms; }
   .primary:hover { background: color-mix(in srgb, var(--fg) 84%, var(--bg)); }
-  .primary:hover :global(.arrow-icon), .flow a:hover :global(.arrow-icon), figcaption a:hover :global(.arrow-icon) { transform: translate(2px, -2px); }
+  .primary:hover :global(.arrow-icon), .flow a:hover :global(.arrow-icon) { transform: translate(2px, -2px); }
   .flow { padding: 24px 28px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-card); }
   .flow small { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; }
   .flow ol { list-style: decimal; padding-left: 20px; margin-block: 12px 16px; font-size: 17px; }
   .flow li { padding-block: 6px; border-bottom: 1px solid var(--border); }
-  .flow a, figcaption a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--border-strong); }
-  .testimonial { margin: 0; }
-  blockquote { max-width: 20ch; font-size: clamp(26px, 2.8vw, 40px); font-weight: 460; line-height: 1.18; letter-spacing: -.03em; text-wrap: balance; }
-  figcaption { margin-top: 20px; font-size: 14px; }
-  figcaption span { color: var(--fg-muted); }
-  figcaption strong::after { content: " · "; font-weight: 400; }
+  .flow a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--border-strong); }
   @media (max-width: 700px) { .panel { grid-template-columns: 1fr; }}
 </style>
