@@ -1,6 +1,7 @@
 ---
 import { routeFor, type Lang } from '../../lib/i18n';
 import Arrow from '../Arrow.astro';
+import { wordpress } from '../../lib/service-pages/wordpress';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const en = lang === 'en';
@@ -18,6 +19,10 @@ const contact = routeFor('contact', lang);
         <h3>{en ? 'Your WordPress website' : 'Ihre WordPress-Website'}</h3>
         <p>{en ? 'Where do visitors drop off? Send me your website and tell me what kind of enquiry you want to receive more often.' : 'Wo steigen Ihre Besucher aus? Schicken Sie mir Ihre Website und sagen Sie mir, welche Anfrage Sie häufiger bekommen möchten.'}</p>
         <a class="primary" href={`${contact}?service=wordpress#anfrage`}>{en ? 'Discuss a WordPress project' : 'WordPress-Projekt anfragen'}<Arrow /></a>
+      </div>
+      <div class="flow"><small>{en ? 'What happens next' : 'So geht es weiter'}</small>
+        <ol>{wordpress[lang].cta.next.map(step => <li>{step}</li>)}</ol>
+        <a href={routeFor('wordpress', lang)}>{en ? 'More on WordPress' : 'Mehr zu WordPress'}<Arrow /></a>
       </div>
     </div>
     <div class="panel" id="choice-ai">
