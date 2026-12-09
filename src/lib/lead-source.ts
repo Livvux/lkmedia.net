@@ -9,6 +9,8 @@ const SOURCES = new Set([
   "/leistungen",
   "/seo-rastatt",
   "/blog",
+  "/blog/wordpress-betreuung-wechseln",
+  "/blog/kontaktformular-sendet-nicht",
   "/wordpress",
   "/wartung",
   "/ki-automatisierung",

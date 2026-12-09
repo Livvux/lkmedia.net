@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
+<title id="t">WordPress-Betreuung wechseln</title><desc id="d">Zugänge klären. Backup prüfen. Funktionen testen.</desc>
+<rect width="1200" height="630" fill="#d7e2fd"/>
+<g fill="#13222d" font-family="system-ui, sans-serif">
+<text x="72" y="93" font-size="22" font-weight="700">LK MEDIA / PRAXISRATGEBER</text>
+<text x="72" y="211" font-size="82" font-weight="750">WordPress-Betreuung</text>
+<text x="72" y="303" font-size="82" font-weight="750">wechseln</text>
+<text x="74" y="358" font-size="29">Die Übergabe in drei Schritten</text>
+<g transform="translate(72 392)"><rect width="336" height="112" rx="14" fill="#c6d6fb" stroke="#243445"/><text x="24" y="46" font-size="21">01</text><text x="24" y="80" font-size="27" font-weight="650">Zugänge klären</text></g><g transform="translate(432 392)"><rect width="336" height="112" rx="14" fill="#c6d6fb" stroke="#243445"/><text x="24" y="46" font-size="21">02</text><text x="24" y="80" font-size="27" font-weight="650">Backup prüfen</text></g><g transform="translate(792 392)"><rect width="336" height="112" rx="14" fill="#c6d6fb" stroke="#243445"/><text x="24" y="46" font-size="21">03</text><text x="24" y="80" font-size="27" font-weight="650">Funktionen testen</text></g>
+<path d="M72 552h1056" stroke="#243445"/>
+<text x="72" y="591" font-size="22">lkmedia.net</text>
+</g></svg>

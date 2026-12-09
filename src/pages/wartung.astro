@@ -2,4 +2,12 @@
 import ServiceDetail from '../components/services/ServiceDetail.astro';
 import { maintenance } from '../lib/service-pages/maintenance';
 ---
-<ServiceDetail page={maintenance.de} lang="de" />
+<ServiceDetail page={maintenance.de} lang="de">
+  <aside class="wrap mt-12" aria-label="Ratgeber für bestehende Websites">
+    <h3 class="text-xl font-medium">Was Sie selbst vorbereiten und prüfen können</h3>
+    <ul class="mt-4 flex flex-wrap gap-x-8 gap-y-3">
+      <li><a class="underline underline-offset-4" href="/blog/wordpress-betreuung-wechseln/">Checkliste für den Wechsel der WordPress-Betreuung</a></li>
+      <li><a class="underline underline-offset-4" href="/blog/kontaktformular-sendet-nicht/">Kontaktformular bis zum Postfach testen</a></li>
+    </ul>
+  </aside>
+</ServiceDetail>
