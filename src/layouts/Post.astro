@@ -83,10 +83,12 @@ const bp = blogPosting({
       <div class="post-body-grid">
         <div class="post-side">
           <nav class="post-toc" aria-labelledby="post-toc-title">
-            <h2 id="post-toc-title">Inhaltsverzeichnis</h2>
-            <ol>
-              {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
-            </ol>
+            <details open>
+              <summary><h2 id="post-toc-title">Inhaltsverzeichnis</h2></summary>
+              <ol>
+                {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+              </ol>
+            </details>
           </nav>
           <a class="side-offer" href={sideOffer.href}>
             <span>{sideOffer.label}</span>
@@ -134,6 +136,10 @@ const bp = blogPosting({
 </Base>
 
 <script>
+  // Auf schmalen Bildschirmen startet das Verzeichnis eingeklappt, damit der Text zuerst kommt.
+  const fold = document.querySelector<HTMLDetailsElement>('.post-toc details');
+  if (fold && matchMedia('(max-width: 69.99rem)').matches) fold.open = false;
+
   // Markiert im Inhaltsverzeichnis den Abschnitt, der gerade gelesen wird.
   const links = new Map(
     [...document.querySelectorAll<HTMLAnchorElement>('.post-toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
@@ -175,7 +181,12 @@ const bp = blogPosting({
   .post-body-grid .post-prose :global(h2[id]) { scroll-margin-top: 112px; }
   .side-offer { display: none; }
   .post-toc { max-width: 72ch; padding: 18px 20px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-elev); }
-  .post-toc h2 { margin: 0 0 8px; font-size: 15px; font-weight: 650; color: var(--fg); }
+  .post-toc summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; cursor: pointer; list-style: none; }
+  .post-toc summary::-webkit-details-marker { display: none; }
+  .post-toc summary::after { content: '+'; color: var(--fg-muted); font-size: 18px; }
+  .post-toc details[open] summary::after { content: '−'; }
+  .post-toc details[open] summary { margin-bottom: 8px; }
+  .post-toc h2 { margin: 0; font-size: 15px; font-weight: 650; color: var(--fg); }
   .post-toc ol { display: grid; margin: 0; padding: 0; list-style: none; }
   .post-toc a { display: flex; align-items: center; min-height: 32px; padding: 4px 0; line-height: 1.4; color: var(--fg-muted); font-size: 14px; }
   .post-toc a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
@@ -185,6 +196,8 @@ const bp = blogPosting({
     .post-body-grid .post-prose { grid-column: 1; grid-row: 1; }
     .post-side { position: sticky; top: 100px; display: grid; gap: 16px; grid-column: 2; grid-row: 1; }
     .post-toc { max-height: calc(100dvh - 200px); overflow-y: auto; }
+    .post-toc summary { cursor: default; pointer-events: none; }
+    .post-toc summary::after { content: none; }
     .post-toc a[aria-current='true'] { color: var(--fg); box-shadow: inset 2px 0 0 var(--fg); padding-left: 10px; }
     .post-toc a { transition: color 160ms, padding 160ms var(--ease-out); }
     .side-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 14px 18px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 560; }

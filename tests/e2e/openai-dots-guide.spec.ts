@@ -44,6 +44,11 @@ test('Dots guide puts its index above the article on mobile without horizontal p
   const navBox = await toc.boundingBox();
   const proseBox = await prose.boundingBox();
   expect(navBox?.y).toBeLessThan(proseBox?.y ?? 0);
+  // Eingeklappt, damit der Artikel auf dem ersten Bildschirm beginnt; ein Tipp öffnet die Liste.
+  await expect(toc.getByRole('link').first()).toBeHidden();
+  expect(proseBox?.y ?? 0).toBeLessThan(844);
+  await toc.locator('summary').click();
+  await expect(toc.getByRole('link').first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
