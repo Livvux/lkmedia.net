@@ -98,6 +98,13 @@ const hreflang = proof.langNote ? 'de' : undefined;
     object-position: top center;
     transition: transform 600ms var(--ease-out);
   }
+  /* Bilder setzen sich beim Hereinscrollen; `scale`/`translate` addieren sich zum Hover-`transform`. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .frame img { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+    }
+  }
+  @keyframes drift { from { scale: 1.1; translate: 0 4%; } }
   .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .client { font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
   .lang-note { color: var(--fg-dim); font-size: 13px; font-weight: 400; letter-spacing: 0; }

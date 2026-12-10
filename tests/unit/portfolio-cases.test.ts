@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { homeContent } from "../../src/lib/home-content";
 
@@ -40,6 +40,18 @@ describe("Portfolio cases and proof", () => {
       expect(entry).toContain("## Herausforderung");
       expect(entry).toContain("## Lösung");
       expect(entry).toContain("## Ergebnis");
+    }
+  });
+
+  it("hosts every case hero and live-page capture locally", () => {
+    const dir = new URL("../../src/content/cases/", import.meta.url);
+    for (const file of readdirSync(dir).filter((name) => name.endsWith(".mdx"))) {
+      const entry = readFileSync(new URL(file, dir), "utf8");
+      const images = [...entry.matchAll(/^\s*(?:heroImage|image): "(\/[^"]+)"/gm)].map((m) => m[1]);
+      expect(entry, file).toMatch(/heroImage: "\//);
+      for (const image of images) {
+        expect(existsSync(new URL(`../../public${image}`, import.meta.url)), image).toBe(true);
+      }
     }
   });
 });

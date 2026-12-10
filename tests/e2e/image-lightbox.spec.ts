@@ -46,12 +46,13 @@ test("mobile image fits the visible viewport and the close button remains usable
 });
 
 test("unlinked case image is enhanced but route cards and external links are not intercepted", async ({ page }) => {
-  await page.goto("/cases/patricks-fahrschule/");
+  await page.goto("/cases/cleo-coaching/");
   const cover = page.locator(".case-stage .print .lightbox-trigger");
   await expect(cover).toHaveCount(1);
   await cover.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
+  await page.goto("/cases/patricks-fahrschule/");
   await expect(page.getByRole("link", { name: "Projektwebsite ansehen" })).not.toHaveAttribute("aria-haspopup", "dialog");
   await page.goto("/cases/");
   const card = page.locator('a[href="/cases/patricks-fahrschule"]').filter({ has: page.locator("img") });
