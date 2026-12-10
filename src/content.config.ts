@@ -47,6 +47,16 @@ const caseSchema = z.object({
   summary: z.string().max(160),
   heroImage: z.string(),
   website: z.string().url().optional(),
+  // Ganzseitige Aufnahme der Live-Seite; scrollt auf der Case-Seite mit. URL und Datum stehen in der Bildunterschrift.
+  capture: z
+    .object({
+      image: z.string(),
+      url: z.string().url(),
+      date: z.coerce.date(),
+      width: z.number().int(),
+      height: z.number().int(),
+    })
+    .optional(),
   pubDate: z.coerce.date(),
   featured: z.boolean().default(false),
 });

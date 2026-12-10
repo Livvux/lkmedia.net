@@ -3,8 +3,8 @@ import { splitWords } from "./split-words";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = [0.22, 1, 0.36, 1] as const;
-// React-Inseln nicht verändern (Hydration), Formulare in Ruhe lassen.
-const SKIP = "astro-island, form";
+// React-Inseln nicht verändern (Hydration), Formulare und eigene Scroll-Inszenierungen in Ruhe lassen.
+const SKIP = "astro-island, form, [data-no-reveal]";
 
 type Keyframes = Record<string, string[]>;
 
