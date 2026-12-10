@@ -16,6 +16,5 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const toc = entry.data.tableOfContents ? headings.filter(({ depth }) => depth === 2) : undefined;
 ---
-<Post entry={entry} lang="de" toc={toc}><Content components={{ OfferCta }} /></Post>
+<Post entry={entry} lang="de" headings={headings}><Content components={{ OfferCta }} /></Post>
