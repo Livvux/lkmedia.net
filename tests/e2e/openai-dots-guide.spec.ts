@@ -9,7 +9,7 @@ test('German Dots guide links to every main heading and keeps its screenshot loc
   const toc = page.getByRole('navigation', { name: 'Inhaltsverzeichnis' });
   const prose = page.locator('.post-prose');
   await expect(toc).toBeVisible();
-  expect(await toc.evaluate((nav) => getComputedStyle(nav).position)).toBe('sticky');
+  expect(await toc.evaluate((nav) => getComputedStyle(nav.parentElement as Element).position)).toBe('sticky');
   const navBox = await toc.boundingBox();
   const proseBox = await prose.boundingBox();
   expect(navBox?.x).toBeGreaterThan((proseBox?.x ?? 0) + (proseBox?.width ?? 0));
@@ -47,8 +47,16 @@ test('Dots guide puts its index above the article on mobile without horizontal p
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
-test('unrelated articles do not get a table of contents by default', async ({ page }) => {
+test('long articles get the index, the active section and the topic offer beside the text', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/blog/kanzlei-website-kosten/');
-  await expect(page.getByRole('navigation', { name: 'Inhaltsverzeichnis' })).toHaveCount(0);
-  await expect(page.locator('.post-prose')).toBeVisible();
+  const toc = page.getByRole('navigation', { name: 'Inhaltsverzeichnis' });
+  await expect(toc).toBeVisible();
+  await expect(page.locator('.post-side .side-offer')).toHaveAttribute('href', '/anwaelte');
+  const second = page.locator('.post-prose h2[id]').nth(1);
+  const id = await second.getAttribute('id');
+  // Wie nach einem Klick im Verzeichnis: die Überschrift landet an ihrem scroll-margin.
+  await second.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await expect(toc.locator(`a[href="#${id}"]`)).toHaveAttribute('aria-current', 'true');
+  await expect(toc.locator('a[aria-current]')).toHaveCount(1);
 });

@@ -5,14 +5,17 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { blogPostUrl, blogTopics } from '../lib/blog-topics';
 import { breadcrumbs, blogPosting } from '../lib/schema';
 import type { SeoProps } from '../lib/seo';
+import type { MarkdownHeading } from 'astro';
 
 interface Props {
   entry: CollectionEntry<'posts'>;
   lang: 'de';
-  toc?: { slug: string; text: string }[];
+  headings?: MarkdownHeading[];
 }
-const { entry, lang, toc = [] } = Astro.props as Props;
-const showToc = toc.length > 0;
+const { entry, lang, headings = [] } = Astro.props as Props;
+// Ab vier Abschnitten bekommt ein Artikel das Inhaltsverzeichnis; `tableOfContents` erzwingt oder verbietet es.
+const toc = headings.filter(({ depth }) => depth === 2);
+const showToc = entry.data.tableOfContents ?? toc.length >= 4;
 const proseClass = 'post-prose prose dark:prose-invert prose-lg max-w-none prose-headings:tracking-tight prose-p:leading-[1.8] prose-a:underline-offset-4 prose-tables-scroll';
 
 const url = blogPostUrl(entry);
@@ -24,6 +27,7 @@ const relatedPosts = topicId
     )).sort((a, b) => +b.data.pubDate - +a.data.pubDate)
   : [];
 const blogIndex = '/blog';
+const sideOffer = topic?.offer ?? { href: '/kontakt#anfrage', label: 'Projekt besprechen' };
 const seo: SeoProps = {
   title: entry.data.title,
   description: entry.data.description,
@@ -77,12 +81,18 @@ const bp = blogPosting({
 
     {showToc ? (
       <div class="post-body-grid">
-        <nav class="post-toc" aria-labelledby="post-toc-title">
-          <h2 id="post-toc-title">Inhaltsverzeichnis</h2>
-          <ol>
-            {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
-          </ol>
-        </nav>
+        <div class="post-side">
+          <nav class="post-toc" aria-labelledby="post-toc-title">
+            <h2 id="post-toc-title">Inhaltsverzeichnis</h2>
+            <ol>
+              {toc.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+            </ol>
+          </nav>
+          <a class="side-offer" href={sideOffer.href}>
+            <span>{sideOffer.label}</span>
+            <Arrow dir="right" />
+          </a>
+        </div>
         <div class={proseClass} data-lightbox-content><slot /></div>
       </div>
     ) : (
@@ -123,6 +133,30 @@ const bp = blogPosting({
   </article>
 </Base>
 
+<script>
+  // Markiert im Inhaltsverzeichnis den Abschnitt, der gerade gelesen wird.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('.post-toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
+  );
+  const sections = [...links.keys()].map((id) => document.getElementById(id)).filter((el) => el !== null);
+  if (sections.length && 'IntersectionObserver' in window) {
+    let current: HTMLAnchorElement | undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          current?.removeAttribute('aria-current');
+          current = links.get(entry.target.id);
+          current?.setAttribute('aria-current', 'true');
+        }
+      },
+      // Ein Band ab 10 % der Höhe zählt als "gerade gelesen"; Sprungziele landen bei 112px (scroll-margin).
+      { rootMargin: '-10% 0px -60% 0px' },
+    );
+    for (const section of sections) observer.observe(section);
+  }
+</script>
+
 <style>
   .post-article { padding-block: 28px clamp(72px, 9vw, 128px); }
   .crumbs { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-dim); }
@@ -139,6 +173,7 @@ const bp = blogPosting({
   .post-body-grid { display: grid; gap: 24px; align-items: start; margin-top: clamp(32px, 5vw, 72px); }
   .post-body-grid .post-prose { min-width: 0; margin-top: 0; }
   .post-body-grid .post-prose :global(h2[id]) { scroll-margin-top: 112px; }
+  .side-offer { display: none; }
   .post-toc { max-width: 72ch; padding: 18px 20px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--bg-elev); }
   .post-toc h2 { margin: 0 0 8px; font-size: 15px; font-weight: 650; color: var(--fg); }
   .post-toc ol { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -148,7 +183,12 @@ const bp = blogPosting({
   @media (min-width: 70rem) {
     .post-body-grid { grid-template-columns: minmax(0, 72ch) minmax(200px, 250px); gap: clamp(28px, 5vw, 80px); }
     .post-body-grid .post-prose { grid-column: 1; grid-row: 1; }
-    .post-toc { position: sticky; top: 100px; grid-column: 2; grid-row: 1; max-height: calc(100dvh - 120px); overflow-y: auto; }
+    .post-side { position: sticky; top: 100px; display: grid; gap: 16px; grid-column: 2; grid-row: 1; }
+    .post-toc { max-height: calc(100dvh - 200px); overflow-y: auto; }
+    .post-toc a[aria-current='true'] { color: var(--fg); box-shadow: inset 2px 0 0 var(--fg); padding-left: 10px; }
+    .post-toc a { transition: color 160ms, padding 160ms var(--ease-out); }
+    .side-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 14px 18px; border-radius: 12px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 560; }
+    .side-offer:hover :global(.arrow-icon) { transform: translateX(3px); }
   }
 
   .post-author { max-width: 72ch; margin-top: clamp(48px, 6vw, 72px); padding-top: 20px; border-top: 1px solid var(--border); font-size: 14px; color: var(--fg-muted); }

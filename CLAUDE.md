@@ -37,7 +37,7 @@ German is the default at `/` without a prefix. English exists selectively under 
 ### Content collections
 
 Defined in `src/content.config.ts` via `astro:content` + `glob` loader:
-- `posts` (`src/content/posts/**/*.{md,mdx}`) — blog posts with strict zod schema (title ≤70, description ≤160, `lang: 'de'`, `route: 'blog'|'root'`).
+- `posts` (`src/content/posts/**/*.{md,mdx}`) — blog posts with strict zod schema (title ≤70, description ≤160, `lang: 'de'`, `route: 'blog'|'root'`). Posts with four or more `##` sections get a table of contents with the active section and the topic offer (`blogTopics[topic].offer`, else contact) in a sticky desktop sidebar (`Post.astro`); `tableOfContents` in frontmatter forces it on or off.
 - `cases` (`src/content/cases/**`) — case studies, niche enum: `anwaelte | luxus-immobilien | privatkliniken | fintech | other`.
 
 Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, and `src/pages/cases/`.
