@@ -82,6 +82,7 @@ const rating=slug==='google-bewertungsrechner';
       }else output.textContent=workflow(values[0],values[1],values[2],values[3]);
     }
     root.addEventListener('input',update);
+    root.addEventListener('change',event=>{ if(event.target instanceof HTMLSelectElement) update(); });
     window.addEventListener('pageshow',update);
     update();
     let previous='';

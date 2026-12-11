@@ -102,6 +102,7 @@ Apfelkompott mit Zimt · 4,50 €</textarea></label>
     }
   }
   root.addEventListener('input',render);
+  root.addEventListener('change',event=>{ if(event.target instanceof HTMLSelectElement) render(); });
   window.addEventListener('pageshow',render);
   render();
 </script>

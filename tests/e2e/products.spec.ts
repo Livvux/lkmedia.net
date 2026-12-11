@@ -49,6 +49,11 @@ test('calculator, workflow, QR and pricing respond to changes',async({page})=>{
  await page.goto('/produkte/angebotsrechner');
  await page.locator('[data-demo] select').selectOption('3');
  await expect(page.locator('[data-title]')).toContainText('1.020');
+ await page.locator('[data-demo] select').evaluate((select: HTMLSelectElement)=>{
+   select.value='7';
+   select.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+ await expect(page.locator('[data-title]')).toContainText('1.280');
 });
 test('check handles invalid domains and shows structured HTML results',async({page,request})=>{
  const response=await request.post('/api/website-check',{headers:{Origin:'http://localhost:4321','Content-Type':'text/plain'},data:'localhost'});
