@@ -6,6 +6,8 @@ const pairs = [
     de: `/tools${slug}`,
     en: `/en/tools${slug}`,
   })),
+  { de: '/tools/website-rechner', en: '/en/tools/website-break-even' },
+  { de: '/tools/automatisierungsrechner', en: '/en/tools/automation-calculator' },
   { de: '/tools/ki-crawler', en: '/en/tools/ai-crawlers' },
 ];
 
@@ -150,3 +152,24 @@ test('llms.txt generator writes a valid file and the validator flags broken line
   await page.locator('#llms-text').fill('Kein Titel');
   await expect(page.locator('#llms-check-summary')).toHaveAttribute('data-ok', 'false');
 });
+
+for (const [service, path, result, interest] of [
+  ['/ki-automatisierung', '/tools/automatisierungsrechner', '16', 'ai'],
+  ['/webentwicklung', '/tools/website-rechner', '4', 'development'],
+] as const) {
+  test(`${path} calculates locally and attributes the inquiry`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(service);
+    await page.locator(`main a[href="${path}"]`).click();
+    await expect(page.locator('#total')).toHaveText(result);
+    const field = page.locator('#calculator input').first();
+    await field.fill('0');
+    await expect(page.locator('#total')).toHaveText('–');
+    await field.fill(interest === 'ai' ? '60' : '3000');
+    await expect(page.locator('#total')).toHaveText(interest === 'ai' ? '8' : '2');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.locator('#calculator a').click();
+    await expect(page.locator('select[name="service"]')).toHaveValue(interest);
+    await expect(page.locator('input[name="source"]')).toHaveValue(path);
+  });
+}

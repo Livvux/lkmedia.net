@@ -25,7 +25,7 @@ const body = `# lkmedia
 - [Grok Bot für WordPress](https://lkmedia.net/grok-bot-wordpress)
 - [Anleitungen](https://lkmedia.net/anleitungen): Von WordPress zu Astro oder Next.js umziehen, mit geprüften Code-Beispielen, und KI-Sichtbarkeit.
 - [KI-Sichtbarkeit](https://lkmedia.net/anleitungen/ki-sichtbarkeit): Was Google, OpenAI, Perplexity und Bing selbst dazu schreiben, wie Websites in KI-Antworten erscheinen.
-- [Tools](https://lkmedia.net/tools): Kostenlose Browser-Tools: robots.txt-Tester und -Generator mit KI-Crawlern, llms.txt-Generator und -Validator, Weiterleitungs-Generator für Astro, Next.js, nginx und Apache.
+- [Tools](https://lkmedia.net/tools): Website- und Automatisierungsrechner, robots.txt-Tester und -Generator mit KI-Crawlern, llms.txt-Generator und -Validator, Weiterleitungs-Generator für Astro, Next.js, nginx und Apache.
 - [KI-Crawler-Liste](https://lkmedia.net/tools/ki-crawler): Alle KI-Crawler mit robots.txt-Token, Zweck und Quelle beim Anbieter.
 - [Kontakt](https://lkmedia.net/kontakt)
 - [Referenzen und Fallstudien](https://lkmedia.net/cases): Projektbeispiele und dokumentierte Ergebnisse.
@@ -39,7 +39,7 @@ const body = `# lkmedia
 - [Grok bot for WordPress](https://lkmedia.net/en/grok-bot-wordpress)
 - [Guides](https://lkmedia.net/en/guides): Moving from WordPress to Astro or Next.js with checked code samples, and AI visibility.
 - [AI visibility](https://lkmedia.net/en/guides/ai-visibility): What Google, OpenAI, Perplexity and Bing themselves say about how sites appear in AI answers.
-- [Tools](https://lkmedia.net/en/tools): Free browser tools: robots.txt tester and generator with AI crawlers, llms.txt generator and validator, redirect generator for Astro, Next.js, nginx and Apache.
+- [Tools](https://lkmedia.net/en/tools): Website and automation calculators, robots.txt tester and generator with AI crawlers, llms.txt generator and validator, redirect generator for Astro, Next.js, nginx and Apache.
 - [AI crawler list](https://lkmedia.net/en/tools/ai-crawlers): Every AI crawler with a robots.txt token, its purpose and the vendor's source.
 
 ## Contact

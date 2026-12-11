@@ -54,6 +54,11 @@ export const routes = {
     en: "/en/guides/open-data-for-websites",
   },
   tools: { de: "/tools", en: "/en/tools" },
+  relaunchCalculator: { de: "/tools/website-rechner", en: "/en/tools/website-break-even" },
+  automationCalculator: {
+    de: "/tools/automatisierungsrechner",
+    en: "/en/tools/automation-calculator",
+  },
   robotsTester: { de: "/tools/robots-txt-tester", en: "/en/tools/robots-txt-tester" },
   robotsGenerator: { de: "/tools/robots-txt-generator", en: "/en/tools/robots-txt-generator" },
   redirectGenerator: { de: "/tools/redirect-generator", en: "/en/tools/redirect-generator" },

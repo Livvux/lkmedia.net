@@ -1,0 +1,129 @@
+---
+import ToolShell from './ToolShell.astro';
+import Arrow from '../Arrow.astro';
+import { routeFor, type Lang } from '../../lib/i18n';
+import { TOOLS } from '../../lib/tools';
+
+interface Props { lang: Lang; route: 'automationCalculator' | 'relaunchCalculator' }
+const { lang, route } = Astro.props;
+const ai = route === 'automationCalculator';
+const t = (de: string, en: string) => lang === 'de' ? de : en;
+const tool = TOOLS.find(item => item.route === route)!;
+const fields: { label: string; value: number; min?: number; max?: number }[] = ai ? [
+  { label: t('Vorgänge im Monat', 'Tasks per month'), value: 120 },
+  { label: t('Minuten pro Vorgang heute', 'Minutes per task today'), value: 12 },
+  { label: t('Minuten danach inkl. Kontrolle', 'Minutes afterwards including review'), value: 4, min: 0 },
+  { label: t('Interne Kosten pro Stunde (€)', 'Internal hourly cost (€)'), value: 45 },
+  { label: t('Laufende Mehrkosten pro Monat (€)', 'Extra monthly costs (€)'), value: 60, min: 0 },
+] : [
+  { label: t('Geplante Investition (€)', 'Planned investment (€)'), value: 6000 },
+  { label: t('Deckungsbeitrag pro Auftrag (€)', 'Contribution per order (€)'), value: 500 },
+  { label: t('Anteil der Anfragen, die zu Aufträgen werden (%)', 'Enquiries that turn into orders (%)'), value: 25, max: 100 },
+  { label: t('Zeitraum in Monaten', 'Time frame in months'), value: 12, max: 120 },
+];
+const how = ai ? {
+  title: t('Was bleibt an Arbeit übrig?', 'What still needs doing?'),
+  intro: t('Nehmen Sie einen konkreten Ablauf, etwa das Übertragen einer E-Mail ins Kundensystem.', 'Pick one workflow, such as transferring an email into your CRM.'),
+  points: [
+    { title: t('Zeit messen', 'Time the task'), body: t('Stoppen Sie die Zeit für zehn typische Fälle und verwenden Sie den Durchschnitt. Rechnen Sie Rückfragen und Korrekturen auch nach der Umstellung ein.', 'Time ten typical cases and use the average. Allow for follow-up questions and corrections after the change.') },
+    { title: t('Zeit bewerten', 'Put a value on time'), body: t('Wir multiplizieren die gesparten Minuten mit der Fallzahl, teilen durch 60 und bewerten die Stunden mit Ihrem Kostensatz. Davon gehen etwa Lizenzkosten ab.', 'Multiply minutes saved by task volume, divide by 60 and apply your hourly cost. Subtract recurring costs such as licences.') },
+  ],
+} : {
+  title: t('Vom Auftrag zur Anfrage.', 'From orders to enquiries.'),
+  intro: t('Zählen Sie nur Anfragen, die zusätzlich zum bisherigen Geschäft entstehen.', 'Count only enquiries above your current baseline.'),
+  points: [
+    { title: t('Deckungsbeitrag ermitteln', 'Calculate contribution'), body: t('Ziehen Sie vom Netto-Auftragswert variable Kosten wie Material und Fremdleistungen ab. Die Investition geteilt durch diesen Betrag ergibt die nötigen Aufträge, aufgerundet.', 'Subtract variable costs such as materials and subcontractors from net sales per order. Divide the investment by this amount and round up to whole orders.') },
+    { title: t('Abschlussquote bestimmen', 'Find your close rate'), body: t('Aus fünf Aufträgen bei 20 Anfragen ergeben sich 25 %. Wir teilen die benötigten Aufträge durch diese Quote und runden Gesamtbedarf und Monatsziel jeweils auf.', 'Five orders from 20 enquiries give a 25% close rate. Divide the required orders by this rate and round up both the total and the monthly target.') },
+  ],
+};
+const faq = ai ? [
+  { q: t('Spare ich diesen Betrag tatsächlich?', 'Will I save this amount in cash?'), a: t('Freie Stunden haben vor allem dann einen wirtschaftlichen Wert, wenn Ihr Team sie für andere Aufgaben nutzen kann. Fixgehälter laufen weiter.', 'Freed time has value when your team can use it elsewhere. Fixed salaries still apply.') },
+  { q: t('Wie berücksichtige ich die Einrichtung?', 'How do I account for setup?'), a: t('Teilen Sie die einmaligen Kosten durch den positiven Monatswert. So erhalten Sie die rechnerische Amortisationszeit in Monaten.', 'Divide setup costs by a positive monthly value to estimate the payback period in months.') },
+] : [
+  { q: t('Erreicht meine Website dieses Ziel?', 'Will my website hit this target?'), a: t('Das Ergebnis ist eine Zielgröße. Vergleichen Sie sie mit den tatsächlichen Anfragen der letzten Monate und prüfen Sie, wo Besucher heute abbrechen.', 'This is a target. Compare it with recent enquiry volumes and check where visitors drop out today.') },
+  { q: t('Was gehört zur Investition?', 'What goes into the investment?'), a: t('Addieren Sie einmalige Projektkosten und zusätzliche laufende Kosten für den gewählten Zeitraum. Rechnen Sie durchgehend mit Nettobeträgen.', 'Include the project cost and any additional running costs over the chosen period. Use net amounts throughout.') },
+];
+const cta = {
+  title: ai ? t('Welcher Schritt kostet Sie Zeit?', 'Which step takes up your time?') : t('Wo springen Besucher ab?', 'Where do visitors leave?'),
+  body: ai ? t('Beschreiben Sie den Ablauf und die beteiligten Programme. Wir prüfen, was sich verbinden lässt und wo Ihr Team die Kontrolle behält.', 'Tell us about the workflow and the software involved. We’ll check what can be connected and where your team should review the result.') : t('Schicken Sie uns Ihre Website und Ihr Anfrageziel. Wir prüfen den Weg von der ersten Seite bis zum Kontaktformular.', 'Send us your website and enquiry target. We’ll review the path from landing page to contact form.'),
+  label: ai ? t('Automatisierung anfragen', 'Discuss automation') : t('Relaunch anfragen', 'Discuss a relaunch'),
+  service: ai ? 'ai' as const : 'development' as const,
+};
+---
+<ToolShell {lang} {route} seo={{ title: tool.name[lang], description: tool.summary[lang] }}
+  title={ai ? [t('Wie viel Zeit spart', 'How much time could'), t('Automatisierung?', 'automation save?')] : [t('Wann lohnt sich', 'When does a new'), t('eine neue Website?', 'website pay off?')]}
+  lede={t('Ersetzen Sie die Beispielwerte durch Ihre eigenen Zahlen. Das Ergebnis aktualisiert sich sofort.', 'Replace the sample figures with your own. The result updates as you type.')}
+  {how} {faq} {cta}>
+  <div class="tool-grid" id="calculator" data-ai={String(ai)}>
+    <div class="tool-form">
+      {fields.map(field => <label class="tool-field">
+        <span>{field.label}</span>
+        <input type="number" inputmode="numeric" min={field.min ?? 1} max={field.max ?? 10000000} required value={field.value} />
+      </label>)}
+      <p class="tool-note">{t('Bitte ganze Zahlen eingeben.', 'Use whole numbers.')}</p>
+    </div>
+    <div class="tool-out tool-sticky">
+      <div role="status" aria-atomic="true">
+        <p>{ai ? t('Gesparte Stunden pro Monat', 'Hours saved per month') : t('Zusätzliche Anfragen pro Monat', 'Extra enquiries per month')}</p>
+        <strong id="total">–</strong>
+        <p id="details"></p>
+      </div>
+      <noscript>{t('Bitte aktivieren Sie JavaScript für die Berechnung.', 'Enable JavaScript to calculate results.')}</noscript>
+      <p class="tool-note">{ai ? t('Zeitwert nach laufenden Mehrkosten, vor einmaliger Einrichtung. Die Gehaltskosten können unverändert bleiben.', 'Value of time after recurring costs, before setup. Payroll may stay the same.') : t('Aufgerundetes Monatsziel bei gleichbleibender Abschlussquote. Die tatsächliche Nachfrage kann abweichen.', 'Monthly target rounded up at a constant close rate. Actual demand may vary.')}</p>
+      <div class="tool-actions">
+        <a class="btn btn-primary" href={`${routeFor('contact', lang)}?service=${cta.service}#anfrage`}>{cta.label}<Arrow dir="right" /></a>
+        <button type="button" class="btn btn-ghost" data-copy="summary" data-done={t('Kopiert', 'Copied')}>{t('Rechnung kopieren', 'Copy calculation')}</button>
+      </div>
+      <details><summary>{t('Rechnung anzeigen', 'Show calculation')}</summary><p id="summary"></p></details>
+    </div>
+  </div>
+</ToolShell>
+
+<script>
+  import { automation, relaunch } from '../../lib/tools/calculators';
+  const root = document.querySelector<HTMLElement>('#calculator')!;
+  const inputs = Array.from(root.querySelectorAll('input'));
+  const total = root.querySelector('#total')!;
+  const details = root.querySelector('#details')!;
+  const copy = root.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const de = document.documentElement.lang === 'de';
+  const format = new Intl.NumberFormat(de ? 'de-DE' : 'en-GB', { maximumFractionDigits: 2 });
+  const n = format.format;
+  function update() {
+    const invalid = inputs.find(input => !input.validity.valid);
+    copy.disabled = Boolean(invalid);
+    root.querySelector('details')!.hidden = Boolean(invalid);
+    if (invalid) {
+      total.textContent = '–';
+      details.textContent = invalid.labels?.[0].innerText.trim() + " · " + invalid.validationMessage;
+      return;
+    }
+    const [a, b, c, d, e] = inputs.map(input => input.valueAsNumber);
+    if (root.dataset.ai === 'true') {
+      const { hours, monthly, annual } = automation(a, b, c, d, e);
+      total.textContent = n(hours);
+      details.textContent = de ? `${n(monthly)} € im Monat · ${n(annual)} € im Jahr` : `€${n(monthly)} per month · €${n(annual)} per year`;
+      if (monthly <= 0) details.textContent += de ? ' · Kein wirtschaftlicher Vorteil unter diesen Annahmen.' : ' · No net benefit under these assumptions.';
+    } else {
+      const { orders, enquiries, perMonth } = relaunch(a, b, c, d);
+      total.textContent = n(perMonth);
+      details.textContent = de ? `Gesamtziel (${d} ${d === 1 ? "Monat" : "Monate"}) · Anfragen ${n(enquiries)} · Aufträge ${n(orders)}` : `Target over ${d} ${d === 1 ? "month" : "months"} · Enquiries ${n(enquiries)} · Orders ${n(orders)}`;
+    }
+    root.querySelector('#summary')!.textContent = [
+      ...inputs.map(input => `${input.labels?.[0].innerText.trim()} — ${input.value}`),
+      `${total.previousElementSibling?.textContent} — ${total.textContent}`, details.textContent
+    ].join('\n');
+  }
+  root.addEventListener('input', update);
+  window.addEventListener('pageshow', update);
+  update();
+</script>
+
+<style>
+  input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--bg-card); color: var(--fg); font-size: 18px; }
+  #summary { white-space: pre-line; padding-top: 12px; }
+  summary { cursor: pointer; }
+  #total { display: block; font-size: clamp(56px, 7vw, 104px); line-height: 1.15; letter-spacing: -.05em; font-weight: 500; overflow-wrap: anywhere; }
+  #details { padding-top: 16px; border-top: 1px solid var(--border-strong); margin-top: 16px; }
+  input:user-invalid { border-color: #b3261e; }
+</style>

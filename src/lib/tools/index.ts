@@ -7,6 +7,22 @@ export const TOOLS: readonly {
   summary: Record<Lang, string>;
 }[] = [
   {
+    route: "automationCalculator",
+    name: { de: "Automatisierungsrechner", en: "Automation calculator" },
+    summary: {
+      de: "Wie viele Stunden spart Ihr Team pro Monat? Rechnen Sie Prüfzeit und laufende Kosten gleich mit ein.",
+      en: "How many hours could your team save each month? Include manual reviews and running costs.",
+    },
+  },
+  {
+    route: "relaunchCalculator",
+    name: { de: "Website-Rechner", en: "Website break-even calculator" },
+    summary: {
+      de: "Wie viele zusätzliche Anfragen braucht Ihre neue Website, damit sich die Investition lohnt?",
+      en: "How many extra enquiries would it take for your new website to pay for itself?",
+    },
+  },
+  {
     route: "robotsTester",
     name: { de: "robots.txt-Tester", en: "robots.txt tester" },
     summary: {

@@ -95,6 +95,14 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
         <ul class="grid cases">
           {p.useCases.items.map((x) => <li><h3>{x.title}</h3><p>{x.body}</p></li>)}
         </ul>
+        {p.route !== 'maintenance' && (
+          <a class="btn btn-ghost" style="margin-top: 32px" href={routeFor(p.route === 'ai' ? 'automationCalculator' : 'relaunchCalculator', lang)}>
+            {p.route === 'ai'
+              ? (lang === 'en' ? 'Calculate time savings' : 'Zeitersparnis berechnen')
+              : (lang === 'en' ? 'Calculate the enquiries you need' : 'Benötigte Anfragen berechnen')}
+            <Arrow dir="right" />
+          </a>
+        )}
       </div>
     </section>
 
