@@ -1,12 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const send = vi.hoisted(() => vi.fn());
-vi.mock("resend", () => ({ Resend: class { emails = { send }; } }));
+vi.mock("../../src/lib/mailer", () => ({ sendMail: send }));
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.resetModules(); });
 
-async function submit(key = "runtime-key", headers: Record<string, string> = {}, discovery = "unknown") {
-  vi.stubEnv("RESEND_API_KEY", key);
+async function submit(headers: Record<string, string> = {}, discovery = "unknown") {
   vi.stubEnv("TURNSTILE_SECRET_KEY", "");
   const { POST } = await import("../../src/pages/api/contact");
   const form = new FormData();
@@ -17,22 +16,16 @@ async function submit(key = "runtime-key", headers: Record<string, string> = {},
 
 describe("contact", () => {
   it("sends with runtime configuration and redirects directly to German thanks", async () => {
-    send.mockResolvedValue({ error: null });
-    const r = await submit("runtime-key", { "accept-language": "en" });
+    send.mockResolvedValue(undefined);
+    const r = await submit({ "accept-language": "en" });
     expect(r.status).toBe(303);
     expect(r.headers.get("location")).toBe("/danke");
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ replyTo: "test@example.test" }));
   });
-  it("reports missing configuration without logging personal data", async () => {
-    const log = vi.spyOn(console, "warn").mockImplementation(() => {});
-    expect((await submit("")).status).toBe(503);
-    expect(log.mock.calls).toEqual([["[contact] RESEND_API_KEY unset"]]);
-  });
-  it.each(["returned", "thrown"])("reports %s provider errors without exposing them", async (mode) => {
+  it("reports SMTP errors without exposing them", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const success = vi.spyOn(console, "info").mockImplementation(() => {});
-    if (mode === "returned") send.mockResolvedValue({ error: { message: "Private message" } });
-    else send.mockRejectedValue(new Error("Private message"));
+    send.mockRejectedValue(new Error("Private message"));
     expect((await submit()).status).toBe(503);
     expect(log.mock.calls).toEqual([["[contact] Versand fehlgeschlagen"]]);
     expect(success).not.toHaveBeenCalled();
@@ -42,9 +35,9 @@ describe("contact", () => {
     ["https://private.example?email=PRIVATE", "Keine Angabe", "unknown"],
     ["__proto__", "Keine Angabe", "unknown"],
   ])("retains only allowed self-reported channels: %s", async (input, label, channel) => {
-    send.mockResolvedValue({ error: null });
+    send.mockResolvedValue(undefined);
     const log = vi.spyOn(console, "info").mockImplementation(() => {});
-    expect((await submit("runtime-key", {}, input)).status).toBe(303);
+    expect((await submit({}, input)).status).toBe(303);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ text: expect.stringContaining(`Herkunft (Selbstauskunft): ${label}`) }));
     expect(log.mock.calls).toEqual([
       [`[seo] lead_received source=/kontakt service=unknown discovery=${channel}`],
@@ -52,9 +45,8 @@ describe("contact", () => {
   });
   it("retains language and service and answers English enquiries with the English thanks page", async () => {
     send.mockClear();
-    send.mockResolvedValue({ error: null });
+    send.mockResolvedValue(undefined);
     vi.spyOn(console, "info").mockImplementation(() => {});
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     const { POST } = await import("../../src/pages/api/contact");
     const body = new URLSearchParams({ name: "Test", email: "test@example.test", message: "Hello", lang: "en", service: "ai", source: "/en" });
@@ -68,9 +60,8 @@ describe("contact", () => {
   });
   it("retains maintenance service and /wartung source", async () => {
     send.mockClear();
-    send.mockResolvedValue({ error: null });
+    send.mockResolvedValue(undefined);
     vi.spyOn(console, "info").mockImplementation(() => {});
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     const { POST } = await import("../../src/pages/api/contact");
     const body = new URLSearchParams({
@@ -93,9 +84,8 @@ describe("contact", () => {
   });
   it("falls back to German and an unknown service for unexpected values", async () => {
     send.mockClear();
-    send.mockResolvedValue({ error: null });
+    send.mockResolvedValue(undefined);
     vi.spyOn(console, "info").mockImplementation(() => {});
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "");
     const { POST } = await import("../../src/pages/api/contact");
     const body = new URLSearchParams({ name: "Test", email: "test@example.test", message: "Hallo", lang: "fr", service: "__proto__" });
@@ -104,9 +94,8 @@ describe("contact", () => {
     expect(send.mock.calls[0]?.[0]?.text).toContain("Anliegen: Noch offen\nSprache: de");
   });
   it("uses the visitor IP for Turnstile", async () => {
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-runtime-key");
-    send.mockResolvedValue({ error: null });
+    send.mockResolvedValue(undefined);
     const fetchFn = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ success: true }));
     vi.stubGlobal("fetch", fetchFn);
     const { POST } = await import("../../src/pages/api/contact");
@@ -123,7 +112,6 @@ describe("contact", () => {
     ["a network error", async () => { throw new TypeError("fetch failed"); }],
   ])("rejects a Turnstile check after %s", async (_reason, fetchTurnstile) => {
     send.mockClear();
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-runtime-key");
     vi.stubGlobal("fetch", fetchTurnstile);
     const { POST } = await import("../../src/pages/api/contact");
@@ -141,7 +129,6 @@ describe("contact", () => {
     ["missing fields", { name: "Test", email: "", message: "", "cf-turnstile-response": "token" }, /Name, E-Mail und Nachricht/],
   ])("explains %s errors in German plain text for the inline form error", async (_case, fields, text) => {
     send.mockClear();
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-runtime-key");
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: true })));
     const { POST } = await import("../../src/pages/api/contact");
@@ -153,7 +140,6 @@ describe("contact", () => {
   });
   it("sends honeypot hits to the same thank-you page without mailing", async () => {
     send.mockClear();
-    vi.stubEnv("RESEND_API_KEY", "runtime-key");
     const { POST } = await import("../../src/pages/api/contact");
     const body = new URLSearchParams({ website: "spam", name: "Bot", email: "bot@example.test", message: "x" });
     const r = await POST({ request: new Request("https://lkmedia.net/api/contact", { method: "POST", body }), clientAddress: "10.0.0.1" } as Parameters<typeof POST>[0]);

@@ -24,7 +24,7 @@ export const products = [
     intro:
       "Erfahren Sie, wenn Ihre Website ausfällt oder das Kontaktformular von der Startseite verschwindet.",
     scope: [
-      "Eine öffentliche HTTPS-Seite regelmäßig auf Erreichbarkeit und Antwortzeit prüfen.",
+      "Ihre öffentliche HTTPS-Startseite alle fünf Minuten auf Erreichbarkeit und Antwortzeit prüfen.",
       "Auf Wunsch das Vorhandensein eines Formulars im HTML kontrollieren. Es wird keine Testnachricht verschickt.",
       "E-Mail-Hinweis bei bestätigter Störung. Reparaturen und Bereitschaftsdienst sind separat zu vereinbaren.",
     ],
@@ -43,7 +43,7 @@ export const products = [
       "Geben Sie Kunden nach dem Termin einen kurzen Weg zur ehrlichen Bewertung Ihres Betriebs.",
     scope: [
       "Ein Standort und Ihr bestehender Google-Bewertungslink.",
-      "Eine Bewertungsseite für Ihre Website, ein QR-Code und eine Druckdatei im Erscheinungsbild Ihres Betriebs.",
+      "Eine Bewertungsseite für Ihre Website, ein QR-Code und eine Druckdatei mit Firmenname und Akzentfarbe.",
       "Textvorlagen für die persönliche Bitte um Feedback. Druck, Hosting und Nachrichtenversand sind nicht enthalten.",
     ],
     demo: "Bewertungskarte gestalten",

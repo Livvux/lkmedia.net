@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Arrow from '../../components/Arrow.astro';
 import ContactForm from '../../components/ContactForm.astro';
+import Checkout from '../../components/product/Checkout.astro';
 import ProductDemo from '../../components/product/ProductDemo.astro';
 import SiteCheck from '../../components/tools/SiteCheck.astro';
 import { products,price } from '../../lib/products';
@@ -10,6 +11,7 @@ export function getStaticPaths(){ return products.map(product=>({params:{product
 interface Props { product:typeof products[number] }
 const {product:p}=Astro.props;
 const path='/produkte/'+p.slug;
+const automated=p.slug==='website-monitoring'||p.slug==='bewertungsassistent';
 ---
 <Base studio seo={{title:p.name+' für Unternehmen',description:p.intro,canonical:path,lang:'de'}}>
   <header class="section wrap">
@@ -21,7 +23,7 @@ const path='/produkte/'+p.slug;
         <p class="price">{price(p)}</p>
         <p class="business-note">inkl. USt. für den beschriebenen Umfang</p>
         <div class="business-actions">
-          <a class="btn btn-primary" href="#anfrage">Unverbindlich anfragen<Arrow dir="right"/></a>
+          <a class="btn btn-primary" href={automated?"#bestellen":"#anfrage"}>{automated?"Online bestellen":"Unverbindlich anfragen"}<Arrow dir="right"/></a>
           <a class="btn btn-ghost" href="#vorschau">Ausprobieren</a>
         </div>
       </div>
@@ -38,10 +40,11 @@ const path='/produkte/'+p.slug;
     <div><h2 class="section-title">Was Sie erhalten</h2><div class="business-actions"><a class="btn btn-ghost" href={p.link}>{p.related}<Arrow dir="right"/></a></div></div>
     <ul>{p.scope.map(line=><li>{line}</li>)}</ul>
   </section>
-  <section class="paper section" id="anfrage" data-no-reveal>
+  {automated&&<Checkout monitor={p.slug==='website-monitoring'}/>}
+  <section class:list={['section',{'paper':!automated}]} id="anfrage"  data-no-reveal>
     <div class="wrap business-grid">
-      <div><h2 class="section-title business-title">{p.name} anfragen</h2>
-        <p>{p.question}</p><p>Wir prüfen Ihre Anforderungen und bestätigen Umfang, Preis{p.monthly?' und Laufzeit':''} im Angebot. Die Anfrage ist kostenlos und löst keine Bestellung aus.</p></div>
+      <div><h2 class="section-title business-title">{automated?'Fragen zum Produkt':p.name+' anfragen'}</h2>
+        <p>{p.question}</p>{!automated&&<p>Wir prüfen Ihre Anforderungen und bestätigen Umfang, Preis{p.monthly?' und Laufzeit':''} im Angebot. Die Anfrage ist kostenlos und löst keine Bestellung aus.</p>}</div>
       <ContactForm lang="de" source={path} service={p.service} messageHelp={p.question}/>
     </div>
   </section>

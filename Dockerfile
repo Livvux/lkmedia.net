@@ -21,6 +21,9 @@ WORKDIR /app
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
+COPY --from=build /app/src/lib/automation ./src/lib/automation
+COPY --from=build /app/src/lib/mailer.ts ./src/lib/mailer.ts
+COPY --from=build /app/src/lib/tools/site-check.ts ./src/lib/tools/site-check.ts
 USER node
 EXPOSE 4321
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "--import", "./src/lib/automation/worker.ts", "./dist/server/entry.mjs"]

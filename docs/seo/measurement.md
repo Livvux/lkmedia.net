@@ -58,7 +58,7 @@ gsc inspect sc-domain:lkmedia.net https://lkmedia.net/handwerk
 | `contact_click` | Umami: Canonical-Seite, Ziel `form`, `appointment` oder `email` | Klick auf Kontaktweg, keine versendete Anfrage oder gebuchter Termin |
 | `checkout_click` | Umami: Canonical-Angebotsseite, Ziel `docweb`, `handwerkweb`, `fahrschulweb` | Klick auf Stripe-Link, keine Registrierung oder Zahlung |
 | `demo_click` | Umami: Canonical-Seite, festes Produktziel | Demo-Interesse, kein Lead |
-| `lead_received` | Serverlog nach Resend-Annahme; erlaubter Angebotspfad und Herkunftskategorie | Provider-Annahme, keine Zustell- oder Qualitätsgarantie |
+| `lead_received` | Serverlog nach SMTP-Annahme; erlaubter Angebotspfad und Herkunftskategorie | Provider-Annahme, keine Zustell- oder Qualitätsgarantie |
 | Qualifiziert / Auftrag / bezahlt | Bestehender interner Vertriebsprozess und Stripe/Buchhaltung | Passung, Abschluss, tatsächlicher Erlös separat prüfen |
 
 Umami sendet ausschließlich Objekt-Payloads mit festen Zielnamen; keine Formulardaten, Linklabels, Referrer, Querys, Fragmente oder personenbezogenen IDs. Gilt nur für freigegebene öffentliche HTTPS-Produktionsseiten, weiterhin mit DNT/GPC- und Privatpfad-Sperren. Trackingfehler blockieren keine Navigation. Kein Local-/SessionStorage und kein zusätzlicher Cross-Domain-Identifier in dieser Implementierung.

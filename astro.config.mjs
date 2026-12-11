@@ -19,6 +19,7 @@ const postDates = new Map(posts.map((p) => [p.path, p.date]));
 
 const noindexRoutes = [
   /^\/404$/,
+  /^\/bestellung$/,
   /^\/aenderung(?:\/|$)/,
   /\/(?:onboarding|danke|thanks)$/,
   /^\/blog\/real-debrid-review-multi-hoster-downloader$/,

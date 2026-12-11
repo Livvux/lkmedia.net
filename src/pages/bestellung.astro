@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import {portal} from '../lib/automation/catalog';
+---
+<Base studio analytics={false} seo={{lang:'de',title:'Ihre Bestellung',description:'Status und Auslieferung Ihrer Bestellung.',canonical:'/bestellung',noindex:true}}>
+  <section class="section wrap">
+    <h1 class="section-title">Ihre Bestellung</h1>
+    <p role="status" id="message" class="lede">Bestellung wird geprüft …</p>
+    <button class="btn btn-primary" hidden>Bewertungspaket herunterladen</button>
+    <a class="btn btn-ghost" href={portal} hidden>Abo verwalten</a>
+    <p><a class="underline" href="/kontakt">Hilfe zur Bestellung</a></p>
+    <noscript>Bitte aktivieren Sie JavaScript, um den Status abzurufen.</noscript>
+  </section>
+</Base>
+<style>
+  p {margin-block:24px}
+  [hidden] {display:none}
+</style>
+<script>
+  const key=location.hash.slice(1);
+  const message=document.querySelector('#message')!;
+  const download=document.querySelector<HTMLButtonElement>('main button')!;
+  const portal=document.querySelector<HTMLAnchorElement>('main .btn-ghost')!;
+  const request=(body:string)=>fetch('/api/produkte/status',{method:'POST',headers:{'Content-Type':'text/plain'},body,cache:'no-store'});
+  function ready(id:string){
+    message.textContent='Ihr persönlicher Download steht bereit. Bewahren Sie die ZIP-Datei nach dem Herunterladen auf.';
+    download.hidden=false;
+    download.onclick=async()=>{
+      download.disabled=true;
+      try{
+        const res=await request(id);
+        if(!res.ok)throw Error();
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(await res.blob());
+        a.download='lk-media-bewertung.zip';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+      }catch{message.textContent='Der Download ist nicht verfügbar. Prüfen Sie Ihren Link oder kontaktieren Sie uns.';}
+      finally{download.disabled=false;}
+    };
+  }
+  async function check(attempt=0){
+    if(/^[a-f0-9-]{36}$/.test(key))return ready(key);
+    if(!/^cs_live_[a-zA-Z0-9]+$/.test(key)){message.textContent='Bitte öffnen Sie den vollständigen Link aus Ihrer Bestellmail.';return;}
+    try{
+      const res=await request(key);
+      if(res.status===404&&attempt<40){
+        message.textContent='Wir warten auf die Zahlungsbestätigung. Bitte prüfen Sie auch Ihre E-Mails.';
+        setTimeout(()=>check(attempt+1),3000);
+        return;
+      }
+      if(!res.ok)throw Error();
+      const data=await res.json();
+      if(data.download)return ready(data.download);
+      if(data.state==='active'||data.state==='paused'){
+        portal.hidden=false;
+        message.textContent=data.state==='active'?'Ihr Monitoring ist aktiv. Die Bestätigung geht an Ihre Bestelladresse.':'Ihr Monitoring pausiert. Bitte prüfen Sie den Zahlungsstatus bei Stripe.';
+      }else if(data.state==='pending'){
+        message.textContent='Wir warten auf die Zahlungsbestätigung und bereiten die Auslieferung vor. Sie erhalten eine E-Mail. Bitte bestellen Sie nicht erneut.';
+        if(attempt<40)setTimeout(()=>check(attempt+1),3000);
+      }else message.textContent='Diese Bestellung ist abgeschlossen.';
+    }catch{message.textContent='Status derzeit nicht verfügbar. Bitte prüfen Sie Ihre E-Mails oder kontaktieren Sie uns.';}
+  }
+  check();
+</script>

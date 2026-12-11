@@ -49,7 +49,7 @@ Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, 
 
 ### API
 
-`src/pages/api/contact.ts` — Resend-backed contact form handler (requires `RESEND_API_KEY` env).
+`src/pages/api/contact.ts` — AWS SES via `src/lib/mailer.ts` (SMTP).
 
 `src/pages/api/docweb-onboarding.ts` / `handwerk-onboarding.ts` — Onboarding nach Stripe-Checkout (Payment-Link-Check in `src/lib/stripe.ts`).
 
@@ -88,4 +88,4 @@ Zustände sind an je einer Stelle definiert; neue Übergänge dort ergänzen, ni
 
 ### Produkte und Tools
 
-`src/lib/products.ts` steuert die deutschen Angebote unter `/produkte` mit unverbindlicher Anfrage. Die Stripe-Links der Branchenpakete bleiben getrennt. Nur Website- und WordPress-Check sowie die Monitoring-Probe senden eine Domain an `/api/website-check`. Neue Pfade in i18n und lead-source eintragen.
+Monitoring und Bewertungen nutzen eigene Stripe-Links, signierte Events und den Worker aus `src/lib/automation`. Dokploy muss `/var/lib/lkmedia-products` mit webhook und db dauerhaft einbinden. Neue Pfade in i18n und lead-source eintragen.

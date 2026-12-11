@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import { Resend } from "resend";
 import { clientIp } from "../../lib/client-ip";
 import { routeFor } from "../../lib/i18n";
 import {
@@ -9,13 +8,12 @@ import {
   SERVICES,
   serviceInterest,
 } from "../../lib/lead-source";
+import { sendMail } from "../../lib/mailer";
 
 export const prerender = false;
 
-const RESEND_KEY = process.env.RESEND_API_KEY;
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
 const TO = "lucas@lkmedia.net";
-const FROM = "lkmedia.net <no-reply@lkmedia.net>";
 const TEXT = {
   de: {
     invalid: "Das Absenden hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
@@ -85,24 +83,18 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const message = String(form.get("message") ?? "")
     .slice(0, 5000)
     .trim();
-  if (!name || !email || !message) {
+  if (!name || !/^[^\s,;<>@]+@[^\s,;<>@]+$/.test(email) || !message) {
     return new Response(text.required, { status: 400 });
   }
 
-  if (!RESEND_KEY) {
-    console.warn("[contact] RESEND_API_KEY unset");
-    return new Response(text.unavailable, { status: 503 });
-  }
   try {
-    const resend = new Resend(RESEND_KEY);
-    const { error } = await resend.emails.send({
-      from: FROM,
+    await sendMail({
+      attachments: [],
       to: TO,
       replyTo: email,
       subject: `Projektanfrage: ${name.replace(/[\r\n]+/g, " ")} (${budget})`,
       text: `Angebotsseite: ${source}\nAnliegen: ${SERVICES[service].de}\nSprache: ${lang}\nHerkunft (Selbstauskunft): ${DISCOVERY_CHANNELS[discovery]}\nName: ${name}\nEmail: ${email}\nFirma: ${company}\nBudget: ${budget}\n\n${message}`,
     });
-    if (error) throw new Error("Resend delivery failed");
   } catch {
     console.error("[contact] Versand fehlgeschlagen");
     return new Response(text.unavailable, { status: 503 });

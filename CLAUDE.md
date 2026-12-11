@@ -49,7 +49,7 @@ Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, 
 
 ### API
 
-`src/pages/api/contact.ts` — Resend-backed contact form handler (requires `RESEND_API_KEY` env).
+`src/pages/api/contact.ts` — AWS SES via `src/lib/mailer.ts` (SMTP).
 
 `src/pages/api/docweb-onboarding.ts` / `handwerk-onboarding.ts` — Onboarding nach Stripe-Checkout (Payment-Link-Check in `src/lib/stripe.ts`).
 

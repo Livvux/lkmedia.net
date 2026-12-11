@@ -44,7 +44,7 @@ test('calculator, workflow, QR and pricing respond to changes',async({page})=>{
  await page.locator('[data-tool] select').first().selectOption('quote');
  await expect(page.locator('#business-output')).toContainText('Preisliste');
  await page.goto('/produkte/bewertungsassistent');
- await page.locator('input[type=url]').fill('https://g.page/r/example/review');
+ await page.locator('[data-demo] input[type=url]').fill('https://g.page/r/example/review');
  await expect(page.locator('[data-card] a')).toHaveAttribute('href',/^data:image\/png/);
  await page.goto('/produkte/angebotsrechner');
  await page.locator('[data-demo] select').selectOption('3');
@@ -75,4 +75,31 @@ test('product navigation fits the tablet header on studio and package pages',asy
   await expect(page.locator('.nav-links a[href="/produkte"]')).toBeVisible();
   expect(await page.locator('.nav-links').evaluate(el=>el.clientHeight)).toBeLessThan(60);
  }
+});
+
+test('product checkout uses the draft reference and requires business confirmation',async({page})=>{
+ await page.route('https://buy.stripe.com/**',r=>r.fulfill({body:'Checkout',contentType:'text/html'}));
+ await page.route('**/api/produkte/checkout',async route=>{
+   const body=new URLSearchParams(route.request().postData()??'');
+   expect(body.get('business')).toBe('yes');
+   expect(body.get('host')).toBe('lkmedia.net');
+   expect(body.get('kind')).toBe('monitor');
+   await route.fulfill({json:{url:'https://buy.stripe.com/example?client_reference_id=unit'}});
+ });
+ await page.goto('/produkte/website-monitoring');
+ await page.locator('[data-check] input').fill('lkmedia.net');
+ await expect(page.locator('#order [name=host]')).toHaveValue('lkmedia.net');
+ await page.locator('#order button').click();
+ await expect(page.locator('#order [name=business]:invalid')).toHaveCount(1);
+ await page.locator('#order [name=business]').check();
+ await page.locator('#order button').click();
+ await expect(page).toHaveURL('https://buy.stripe.com/example?client_reference_id=unit');
+});
+
+test('delivery page keeps session data out of analytics and accepts only a paid download',async({page})=>{
+ await page.route('**/api/produkte/status',r=>r.fulfill({json:{state:'delivered',download:'unit'}}));
+ await page.goto('/bestellung#cs_live_localfixture');
+ await expect(page.locator('main button')).toBeVisible();
+ await expect(page.locator('script[data-domain],script[data-website-id]')).toHaveCount(0);
+ await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);
 });

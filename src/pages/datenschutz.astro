@@ -37,8 +37,7 @@ const seo = {
       Optional können Sie angeben, wie Sie auf uns aufmerksam geworden sind. Diese Selbstauskunft
       und die unmittelbar vorherige bekannte Angebotsseite helfen uns, Anfragen unseren Angeboten
       zuzuordnen. Dafür setzen wir keine zusätzlichen Cookies oder Browserkennungen ein. Der Versand erfolgt
-      transaktional über den Dienstleister Resend (auf EU-Basis, Auftragsverarbeitung nach
-      Art. 28 DSGVO). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche
+      über Amazon Simple Email Service (AWS SES). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (vorvertragliche
       Maßnahmen) bzw. Art. 6 Abs. 1 lit. f DSGVO.
     </p>
 
@@ -91,6 +90,8 @@ const seo = {
       (berechtigtes Interesse am Schutz vor Missbrauch).
     </p>
 
+    <h3>Website-Monitoring und Bewertungsassistent</h3>
+    <p>Für die Zahlung und Aboverwaltung nutzen wir Stripe. Wir speichern die Bestellkennung, die Produktkonfiguration und die für die Auslieferung erforderlichen Kontaktdaten auf unserem Server. Beim Monitoring rufen wir regelmäßig die angegebene Startseite ab und halten den letzten Prüfstatus für Benachrichtigungen vor. Den HTML-Inhalt archivieren wir nicht. Die Bestelldaten im Monitoring-Dienst werden nach Aboende gelöscht. Die Konfiguration für das Bewertungspaket steht für den persönlichen Download 90 Tage bereit. Die Mails werden über AWS SES verschickt.</p>
     <h2>7. Bestellung von docweb (Stripe) und Onboarding</h2>
     <p>
       Wenn Sie das Website-Paket docweb bestellen, erfolgt die Zahlung über Stripe Payments Europe,
@@ -102,7 +103,7 @@ const seo = {
     <p>
       Die Angaben aus dem anschließenden Onboarding-Formular (Praxisdaten, Team, Leistungen) verwenden
       wir ausschließlich zur Erstellung Ihrer Website. Wir prüfen dazu bei Stripe, ob die Bestellung
-      bezahlt ist; der Versand an uns erfolgt über Resend (siehe Abschnitt 3). Rechtsgrundlage ist
+      bezahlt ist; der Versand an uns erfolgt über AWS SES (siehe Abschnitt 3). Rechtsgrundlage ist
       Art. 6 Abs. 1 lit. b DSGVO. Die Daten werden gelöscht, sobald sie für die Vertragserfüllung und
       gesetzliche Aufbewahrungspflichten nicht mehr erforderlich sind.
     </p>

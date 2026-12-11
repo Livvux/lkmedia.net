@@ -1,0 +1,106 @@
+---
+import { portal } from '../../lib/automation/catalog';
+interface Props {monitor:boolean}
+const {monitor}=Astro.props;
+---
+<section class="section paper" id="bestellen" aria-labelledby="order-heading" data-no-reveal>
+  <div class="wrap business-grid">
+    <div>
+      <h2 class="section-title business-title" id="order-heading">{monitor?'Monitoring starten':'Bewertungspaket bestellen'}</h2>
+      <p class="lede">{monitor?'29 € monatlich inkl. USt.':'149 € einmalig inkl. USt.'}</p>
+      {monitor ? <>
+        <p>Wir prüfen Ihre HTTPS-Startseite alle fünf Minuten. Nach zwei Fehlversuchen in Folge erhalten Sie eine Warnung per E-Mail. Sobald die Prüfung wieder gelingt, geben wir Entwarnung.</p>
+        <p>Beginn nach Zahlung. Abrechnung monatlich im Voraus, automatische Verlängerung um jeweils einen Monat. Jederzeit zum Ende des laufenden Abrechnungsmonats kündbar.</p>
+        <a href={portal} class="underline">Abo verwalten oder kündigen</a>
+      </> : <>
+        <p>Nach der Zahlung erhalten Sie Ihre ZIP-Datei als persönlichen Download auf dieser Seite und per E-Mail. Der Link bleibt 90 Tage gültig.</p>
+        <p>Enthalten sind die HTML-Seite für Ihren Webspace, ein QR-Code als PNG, eine druckbare A5-Karte mit Ihrer Akzentfarbe und drei Textvorlagen. Hosting und Druck übernehmen Sie selbst.</p>
+      </>}
+      <p>Nur für Unternehmen. Geben Sie bei Stripe die E-Mail-Adresse an, an die wir {monitor?'Warnungen':'den Downloadlink'} senden sollen.</p>
+    </div>
+    <form class="business-fields" method="post" action="/api/produkte/checkout" id="order">
+      <input type="hidden" name="kind" value={monitor?'monitor':'review'}/>
+      {monitor ? <>
+        <label>Domain ohne Unterseite<input required name="host" maxlength="253" placeholder="ihre-firma.de" inputmode="url"/></label>
+        <label class="choice"><input type="checkbox" name="form" value="yes"/>Auch prüfen, ob ein Formular im HTML vorhanden ist. Kein Testversand.</label>
+      </>:<>
+        <label>Firmenname auf der Karte<input name="company" required maxlength="80" autocomplete="organization"/></label>
+        <label>Google-Bewertungslink für Ihren Standort<input name="link" required type="url" maxlength="500" placeholder="https://g.page/r/…/review"/></label>
+        <label>Akzentfarbe<input type="color" name="color" value="#244039"/></label>
+        <a class="underline" id="verify-target" target="_blank" rel="noopener noreferrer" hidden>Bewertungslink testen</a>
+      </>}
+      <label class="choice"><input type="checkbox" name="business" value="yes" required />Ich bestelle für mein Unternehmen und bestätige, dass {monitor?'ich die angegebene Website überwachen darf.':'ich den Bewertungslink und den Firmennamen geprüft habe.'}</label>
+      <button class="btn btn-primary" type="submit" disabled>Weiter zu Stripe</button>
+      <div role="status"></div>
+      <noscript>Bitte aktivieren Sie JavaScript oder nutzen Sie das Anfrageformular.</noscript>
+    </form>
+  </div>
+</section>
+<style>
+  .business-fields label.choice {display:flex;align-items:flex-start;gap:12px;line-height:1.55}
+  .choice input {width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--fg)}
+  input[type=color] {height:52px;padding:4px;cursor:pointer}
+  [role=status] {overflow-wrap:anywhere}
+</style>
+<script>
+  const order=document.querySelector<HTMLFormElement>('#order')!;
+  const button=order.querySelector('button')!;
+  const status=order.querySelector('[role=status]')!;
+  const link=order.querySelector<HTMLInputElement>('[name=link]');
+  const verify=order.querySelector<HTMLAnchorElement>('#verify-target');
+  function preview(){
+    if(!verify||!link)return;
+    verify.hidden=true;
+    try{
+      const url=new URL(link.value);
+      if(url.protocol==='https:' && !url.username&&!url.password&& /(^|\.)(google\.(com|de)|g\.page|maps\.app\.goo\.gl)$/.test(url.hostname)){
+        verify.href=url.href;
+        verify.hidden=false;
+      }
+    }catch{}
+  }
+  link?.addEventListener('input',preview);
+  const fields=order.querySelectorAll<HTMLInputElement>('input:not([type=hidden],[type=checkbox],[type=color])');
+  document.querySelectorAll<HTMLInputElement>('[data-demo] input,[data-check] input').forEach((input,i)=>{
+    const dest=fields[i];
+    if(!dest)return;
+    input.addEventListener('input',()=>{
+      if(!dest.value||dest.value===dest.dataset.synced){
+        dest.value=input.value;
+        dest.dataset.synced=input.value;
+        preview();
+      }
+    });
+  });
+  const token=location.hash.match(/^#setup-([a-f0-9-]{36})$/)?.[1];
+  if(token){
+    button.textContent='Bezahlte Bestellung einrichten';
+    order.scrollIntoView();
+  }
+  const reset=()=>{button.disabled=false;status.textContent='';preview();};
+  reset();
+  window.addEventListener('pageshow',reset);
+  order.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(button.disabled)return;
+    button.disabled=true;
+    status.textContent='Angaben werden geprüft …';
+    const body=new URLSearchParams();
+    if(token)body.set('token',token);
+    for(const [key,value] of new FormData(order))body.append(key,String(value));
+    try{
+      const response=await fetch(order.action,{method:'POST',body});
+      const data=await response.json();
+      if(data.configured){
+        status.textContent='Ihre Angaben sind gespeichert. Sie erhalten eine E-Mail.';
+        return;
+      }
+      if(response.ok && new URL(data.url).origin==='https://buy.stripe.com'){
+        location.assign(data.url);
+        return;
+      }
+      status.textContent=data.error||'Checkout nicht verfügbar.';
+    }catch{status.textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.';}
+    button.disabled=false;
+  });
+</script>
