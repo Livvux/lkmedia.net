@@ -20,7 +20,13 @@ Astro 7, TypeScript and Tailwind CSS v4, static pages with a Node adapter for AP
 
 ## Brand Commitments
 
-Premium technology studio, not a generic agency or AI site builder. Dark base with light paper bands, Geist typography, one green signal accent, hairline grids, mono labels. Motion is short and purposeful. The AI demo is always labelled as a simulation.
+The studio pairs graphite surfaces with cool, light paper for case studies and editorial sections. Project photography and captures carry the colour.
+
+- Set main headings in Geist at 38–76 px and section titles at 30–54 px. Keep secondary copy quieter and use Geist Mono for metadata.
+- Align the headline and introduction on a common top edge. On phones, stack the content in reading order. Place the enquiry and project link together.
+- Give project screenshots a narrow diagonal mat (`.studio-mount`) and clip the image inside `.capture`. Use the same treatment in featured work, the gallery and service pages.
+- Use one filled primary action per group. Secondary actions have a hairline border. Studio buttons use a 9 px radius. Selected project types sit on a raised graphite surface.
+- Keep motion tied to the media or the action. With reduced motion, show the resting state. Label the AI demo as a simulation.
 
 ## Evidence on Hand
 

@@ -36,18 +36,20 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
       <nav aria-label={t.crumbs} class="crumbs">
         <a href={home.url}>{home.name}</a><span aria-hidden="true">/</span><span aria-current="page">{p.hero.label}</span>
       </nav>
-      <h1 class="display">{p.hero.title[0]} <span class="quiet">{p.hero.title[1]}</span></h1>
-      <div class="intro">
-        <p class="lede">{p.hero.lede}</p>
-        <div class="actions">
-          <a class="btn btn-primary btn-lg" href={p.route === 'wordpress' ? `${routeFor('contact', lang)}?service=wordpress#anfrage` : '#anfrage'}>{p.hero.primary}</a>
-          <a class="btn btn-ghost btn-lg" href={p.hero.secondary.href}>{p.hero.secondary.label}</a>
+      <div class="summary">
+        <h1 class="display">{p.hero.title[0]} <span class="quiet">{p.hero.title[1]}</span></h1>
+        <div class="intro">
+          <p class="lede">{p.hero.lede}</p>
+          <div class="actions">
+            <a class="btn btn-primary btn-lg" href={p.route === 'wordpress' ? `${routeFor('contact', lang)}?service=wordpress#anfrage` : '#anfrage'}>{p.hero.primary}</a>
+            <a class="btn btn-ghost btn-lg" href={p.hero.secondary.href}>{p.hero.secondary.label}</a>
+          </div>
         </div>
       </div>
       <div class:list={['stage', { diagram: p.route === 'ai' }]}>
         {p.route === 'ai' ? <div class="workflow"><WorkflowDiagram lang={lang} /></div> : (
           <a class="sample" href={sample.href} hreflang="de">
-            <span class="print"><img src={sample.src} width="1200" height="750" alt="" fetchpriority="high" /></span>
+            <span class="studio-mount"><span class="capture"><img src={sample.src} width="1200" height="750" alt="" fetchpriority="high" /></span></span>
             <span class="sample-link">{sample.name} · {lang === 'en' ? 'Case study (DE)' : 'Projekt ansehen'}<Arrow /></span>
           </a>
         )}
@@ -121,7 +123,7 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
         <ul class="proof">
           {p.proof.items.map((x) => (
             <li>
-              {shots.has(x.href) && <span class="print"><img src={shots.get(x.href)} width="1440" height="900" alt="" loading="lazy" decoding="async" /></span>}
+              {shots.has(x.href) && <span class="studio-mount"><span class="capture"><img src={shots.get(x.href)} width="1440" height="900" alt="" loading="lazy" decoding="async" /></span></span>}
               <h3>{x.client}</h3>
               <p>{x.body}</p>
               <a class="text-link" href={x.href} hreflang={x.hrefLang}>{x.linkLabel ?? t.case}<span class="sr-only">: {x.client}</span>{x.hrefLang && x.hrefLang !== lang && t.german ? ` (${t.german})` : ''}<Arrow /></a>
@@ -172,16 +174,15 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
   .crumbs a { color: var(--fg-muted); } .crumbs a:hover { color: var(--fg); }
 
   .sd-hero { padding-block: 28px clamp(72px, 9vw, 136px); }
-  .sd-hero .display { max-width: 16ch; margin-top: clamp(40px, 7vw, 104px); }
+  .summary { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; gap: 28px clamp(36px, 6vw, 88px); margin-top: clamp(36px, 5vw, 76px); }
   .sd-hero .display .quiet { display: block; }
-  .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 64px; margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; border-top: 1px solid var(--border-strong); }
-  .intro .lede { max-width: 52ch; }
+  .intro { display: grid; gap: 24px; }
+  .intro .lede { max-width: 46ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }
   .stage { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 80px); margin-top: clamp(56px, 7vw, 104px); }
   .stage.diagram { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
   .sample { display: grid; gap: 14px; }
-  .print { display: block; overflow: clip; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }
-  .print img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: transform 600ms var(--ease-out); }
+  .capture img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; transition: transform 600ms var(--ease-out); }
   .sample-link, .text-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; justify-self: start; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; text-decoration-color: var(--fg-dim); transition: text-decoration-color 180ms; }
   .sample:hover .sample-link, .text-link:hover { text-decoration-color: currentColor; }
   .sample:hover :global(.arrow-icon), .text-link:hover :global(.arrow-icon) { transform: translate(2px, -2px); }
@@ -212,8 +213,8 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
   .price-box li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding-block: 14px; border-bottom: 1px solid var(--border); }
   .proof { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 48px clamp(24px, 3vw, 48px); margin-top: clamp(48px, 6vw, 88px); }
   .proof li { display: grid; gap: 10px; align-content: start; }
-  .proof .print { margin-bottom: 14px; box-shadow: 0 18px 40px -24px #0c0d0e40; }
-  .proof li:not(:has(.print)) { padding-top: 18px; border-top: 1px solid var(--border-strong); }
+  .proof .studio-mount { margin-bottom: 14px; }
+  .proof li:not(:has(.studio-mount)) { padding-top: 18px; border-top: 1px solid var(--border-strong); }
   .faq { border-top: 1px solid var(--border-strong); }
   .faq details { border-bottom: 1px solid var(--border); }
   .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; padding-block: 18px; font-size: clamp(18px, 1.5vw, 21px); font-weight: 500; letter-spacing: -.02em; list-style: none; }
@@ -236,7 +237,7 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
   @media (max-width: 900px) {
     .split, .head, .cta-grid, .price-box { grid-template-columns: 1fr; }
     .aside { position: static; }
-    .intro { flex-direction: column; align-items: start; }
+    .summary { grid-template-columns: 1fr; }
     .steps, .grid.cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 600px) {

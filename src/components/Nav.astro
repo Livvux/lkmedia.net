@@ -85,8 +85,6 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
 </nav>
 
 <style>
-  .nav.studio-nav { background:#090a0bee; }
-  .studio-nav .nav-cta { background:#e7e8e9; color:#090a0b; }
   .nav {
     position: sticky;
     top: 0;
@@ -96,8 +94,12 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
-  .studio-nav .nav-inner { min-height:64px; }
-  .studio-nav .nav-link { font-size:14px; font-weight:510; }
+  :global(.studio-page) .nav-inner { min-height: 64px; }
+  :global(.studio-page) .nav-links { margin-left: auto; }
+  :global(.studio-page) .nav-brand-caption { display: inline-block; margin: 0 0 0 14px; padding-left: 14px; border-left: 1px solid var(--border-strong); vertical-align: middle; }
+  @media (max-width: 1000px) {
+    :global(.studio-page) .nav-brand-caption { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  }
   .nav-logo { width: 26px; height: 28px; }
   .nav-brand-caption { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: .04em; color: var(--fg-dim); text-transform: uppercase; }
   .nav-lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--fg-muted); transition: color 180ms; }
@@ -189,7 +191,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     background: var(--bg-elev);
     animation: menu-enter 220ms var(--ease-out);
   }
-  .studio-nav + .mobile-menu { top:65px; }
+  :global(.studio-page) .mobile-menu { top: 65px; }
   .mobile-menu[hidden] {
     display: none;
   }
@@ -244,7 +246,6 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     .studio-nav .nav-inner { gap:4px; }
     .studio-nav .nav-right { gap:0; }
     .studio-nav .nav-cta { display:inline-flex; margin:0; padding:8px 11px; font-size:12px; }
-    .studio-nav .nav-brand-caption { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   }
   @media (max-width:360px) {
     .studio-nav .nav-inner { padding-inline:10px; }

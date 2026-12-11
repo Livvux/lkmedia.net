@@ -29,9 +29,9 @@ const hreflang = proof.langNote ? 'de' : undefined;
       {featured.map((shot, i) => (
         <li class="cell big" data-reveal style={`--d:${(i % 3) * 60}ms`}>
           <a class="tile" href={`${routeFor('cases', 'de')}/${shot.slug}`} hreflang={hreflang}>
-            <span class="frame">
+            <span class="frame studio-mount"><span class="capture">
               <img src={src(shot)} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            </span>
+            </span></span>
             <span class="meta">
               <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
               <span class="arrow"><Arrow /></span>
@@ -53,9 +53,9 @@ const hreflang = proof.langNote ? 'de' : undefined;
       {more.map((shot, i) => (
         <li data-reveal style={`--d:${(i % 3) * 60}ms`}>
           <a class="tile" href={`/cases/${shot.slug}`} hreflang={hreflang}>
-            <span class="frame">
+            <span class="frame studio-mount"><span class="capture">
               <img src={src(shot)} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            </span>
+            </span></span>
             <span class="meta">
               <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
               <span class="arrow"><Arrow /></span>
@@ -80,15 +80,9 @@ const hreflang = proof.langNote ? 'de' : undefined;
   .big:nth-child(2) { margin-top: clamp(0px, 9vw, 152px); }
   .tile { display: grid; gap: 8px; }
   .frame {
-    display: block;
-    overflow: hidden;
     aspect-ratio: 16 / 10;
     margin-bottom: 14px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--bg-elev);
-    box-shadow: 0 1px 2px #0c0d0e0f, 0 18px 40px -24px #0c0d0e40;
-    transition: box-shadow 300ms var(--ease-out);
+    transition: border-color 180ms;
   }
   .frame img {
     display: block;
@@ -125,7 +119,7 @@ const hreflang = proof.langNote ? 'de' : undefined;
   .tile:hover .arrow, .tile:focus-visible .arrow { color: var(--fg); }
   .tile:hover .arrow :global(.arrow-icon) { transform: translate(3px, -3px); }
   @media (hover: hover) {
-    .tile:hover .frame { box-shadow: 0 1px 2px #0c0d0e14, 0 28px 56px -28px #0c0d0e66; }
+    .tile:hover .frame { border-color: var(--fg-dim); }
     .tile:hover img { transform: scale(1.025); }
   }
   .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 48px); margin-top: clamp(72px, 9vw, 128px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--border-strong); }

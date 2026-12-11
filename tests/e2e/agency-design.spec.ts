@@ -97,3 +97,14 @@ for (const { path, first } of [
     await expect(page.locator('#choice-wp .flow a')).toHaveAttribute('href', path === '/' ? '/wordpress' : '/en/wordpress');
   });
 }
+
+for (const path of ['/', '/en']) {
+  test(`${path} shows the enquiry and studio visual in the first mobile screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.masthead .btn-primary')).toBeInViewport();
+    await expect(page.locator('.studio video')).toBeInViewport({ ratio: 0.4 });
+  });
+}
