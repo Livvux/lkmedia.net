@@ -9,6 +9,8 @@ const body = `# lkmedia
 - Publication and update dates describe the article, not the date a cited source was checked.
 
 ## Key Pages
+- [Digitale Produkte](https://lkmedia.net/produkte): Monitoring, Bewertungsassistent, Angebotsrechner, KI-Anfrageassistent, Bewerbungsseite, WordPress-Vorlagen, SEO-Bericht und Speisekarte.
+- [Website-Check](https://lkmedia.net/tools/website-check): Öffentliche Startseite auf Darstellung und Kontaktwege prüfen.
 - [Home](https://lkmedia.net/)
 - [Leistungen und Paketpreise](https://lkmedia.net/leistungen): Aktuelle Angebote, Leistungen und Preise vergleichen.
 - [WordPress](https://lkmedia.net/wordpress): Eigene Themes, WooCommerce, Plugins, Wartung, Migrationen und Schnittstellen.

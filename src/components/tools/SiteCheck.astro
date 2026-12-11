@@ -1,0 +1,65 @@
+---
+interface Props { mode: 'website-check' | 'wordpress-check' | 'website-monitoring' }
+const {mode}=Astro.props;
+---
+<div class="business-grid" data-check={mode}>
+  <form class="business-fields">
+    <label>Ihre Domain<input type="text" inputmode="url" autocomplete="off" placeholder="lkmedia.net" required maxlength="300" /></label>
+    <p>Nur eigene öffentliche Startseiten prüfen. Wir senden die Domain an unseren Server und rufen die Startseite über HTTPS ab. Bitte keine Unterseiten oder Zugangsdaten eingeben.</p>
+    <button class="btn btn-primary">Startseite prüfen</button>
+  </form>
+  <div aria-live="polite">
+    <h3 data-head>Was wird geprüft?</h3>
+    <p data-result>Wir lesen das ausgelieferte HTML ohne JavaScript. {mode === 'wordpress-check' ? 'Öffentliche WordPress-Hinweise lassen keinen Rückschluss auf den Wartungszustand zu.' : 'Wir prüfen keine Formularzustellung und messen keine vollständige Browser-Ladezeit.'}</p>
+    <button class="btn btn-ghost" type="button" hidden data-use>Ergebnis in Anfrage übernehmen</button>
+  </div>
+</div>
+<script>
+  import type { checkHomepage } from '../../lib/tools/site-check';
+  const root=document.querySelector<HTMLElement>('[data-check]')!;
+  const form=root.querySelector('form')!;
+  const button=form.querySelector('button')!;
+  const heading=root.querySelector('[data-head]')!;
+  const result=root.querySelector('[data-result]')!;
+  const use=root.querySelector<HTMLButtonElement>('[data-use]')!;
+  use.onclick=()=>{
+    const message=document.querySelector<HTMLTextAreaElement>('textarea[name=message]')!;
+    const text=heading.textContent+'\n'+result.textContent;
+    if(!message.value.includes(text))message.value=[message.value,text].filter(Boolean).join('\n\n');
+    message.focus();
+  };
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(button.disabled) return;
+    button.disabled=true;
+    use.hidden=true;
+    heading.textContent='Startseite wird geprüft …';
+    result.textContent='';
+    try {
+      const response=await fetch('/api/website-check',{method:'POST',headers:{'Content-Type':'text/plain'},body:form.querySelector('input')!.value.trim()});
+      if(!response.ok){
+        heading.textContent='Prüfung nicht möglich';
+        result.textContent=response.status===429?'Bitte in einer Minute erneut versuchen.':response.status===400?'Bitte nur eine Domain wie lkmedia.net eingeben.':'Die öffentliche HTTPS-Startseite war nicht als HTML abrufbar. Mögliche Gründe sind eine Weiterleitung auf eine Unterseite, Zugriffsbeschränkungen, ein Timeout oder mehr als 1 MB HTML.';
+        return;
+      }
+      const r:Awaited<ReturnType<typeof checkHomepage>>=await response.json();
+      heading.textContent=r.host;
+      const lines=[`HTTPS erreichbar · ${r.ms} ms für den HTML-Abruf · ${Math.ceil(r.bytes/1024)} KB`];
+      if(root.dataset.check==='wordpress-check') lines.unshift(r.wordpress?'WordPress-Hinweise im HTML gefunden. Version, Updates und Backups bitte im Backend prüfen.':'Keine eindeutigen WordPress-Hinweise. WordPress kann trotzdem im Einsatz sein.');
+      if(root.dataset.check!=='website-monitoring') lines.push(
+        r.title?'Seitentitel vorhanden.':'Ergänzen Sie einen präzisen Seitentitel.',
+        r.description?'Meta-Beschreibung vorhanden.':'Ergänzen Sie eine kurze Beschreibung für die Suchvorschau.',
+        r.viewport?'Mobile Breite definiert.':'Prüfen Sie den Viewport für Smartphones.',
+        r.language?'Seitensprache angegeben.':'Geben Sie die Sprache im HTML an.',
+        r.headings===1?'Eine H1 gefunden.':`${r.headings} H1-Überschriften. Prüfen Sie die Gliederung.`,
+        r.canonical?'Canonical-Link vorhanden.':'Prüfen Sie, ob eine bevorzugte URL angegeben werden sollte.',
+        `${r.images} Bilder, davon ${r.missing} ohne alt-Attribut.`+(r.missing?' Beschreiben Sie informative Bilder.':''),
+        r.contact?'Kontaktlink gefunden.':'Prüfen Sie, ob ein Kontaktlink direkt erreichbar ist.'
+      );
+      lines.push(r.form?'Formular im HTML erkannt. Zustellung separat testen.':'Kein Formular im HTML erkannt. Dynamisch geladene Formulare bleiben unsichtbar.');
+      result.textContent=lines.join('\n');
+      use.hidden=false;
+    }catch{heading.textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.';}
+    finally{button.disabled=false;}
+  });
+</script>

@@ -13,6 +13,7 @@ const items = lang === 'en'
     ]
   : [
       { href: routeFor('services', lang), label: t('nav.services') },
+      { href: routeFor('produkte', lang), label: 'Produkte' },
       { href: routeFor('cases', lang), label: t('nav.cases') },
       { href: routeFor('blog', lang), label: t('nav.blog') },
       { href: routeFor('about', lang), label: t('nav.about') },
@@ -108,11 +109,6 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     :global(.studio-page) .nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
     :global(.studio-page) .nav-brand { justify-self: start; }
     :global(.studio-page) .nav-right { justify-self: end; }
-  }
-  @media (min-width: 768px) and (max-width: 940px) {
-    :global(.studio-page) .nav-inner { gap: 6px; }
-    :global(.studio-page) .nav-links { gap: 0; }
-    :global(.studio-page) .nav-link { padding-inline: 8px; }
   }
   @media (max-width: 767px) {
     :global(.studio-page) .nav-inner { min-height: 64px; }
@@ -260,6 +256,12 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     .nav-toggle,
     :global(.js) .nav-toggle,
     .mobile-menu { display: none; }
+  }
+  @media (min-width: 768px) and (max-width: 940px) {
+    :global(.studio-page) .nav-links { gap: 0; }
+    .nav-inner { gap:6px; }
+    .nav-link { padding-inline:8px; }
+    .nav-cta { white-space:nowrap; }
   }
   @media (max-width:767px) {
     .studio-nav .nav-inner { gap:4px; }

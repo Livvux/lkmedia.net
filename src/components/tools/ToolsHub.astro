@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Arrow from '../Arrow.astro';
 import { routeFor, type Lang } from '../../lib/i18n';
 import { breadcrumbs } from '../../lib/schema';
+import { businessTools } from '../../lib/tools/business';
 import { TOOLS } from '../../lib/tools';
 import { AI_BOTS } from '../../lib/tools/ai-bots';
 
@@ -25,13 +26,13 @@ const c = lang === 'en'
     }
   : {
       title: 'Kostenlose Tools für Websites, Automatisierung und SEO',
-      description: `Website- und Automatisierungsrechner, robots.txt-Tester und -Generator, Liste mit ${AI_BOTS.length} KI-Crawlern, llms.txt-Generator und -Validator, Weiterleitungen.`,
+      description: `Website- und WordPress-Check, Bewertungsrechner, KI-Potenzialanalyse, Website-Briefing und Werkzeuge für SEO, Automatisierung und Relaunch.`,
       h1: ['Gratis-Tools für Websites,', 'Automatisierung und SEO.'],
-      lede: 'Berechnen Sie, wann sich ein Projekt lohnt, oder prüfen Sie den Zugriff von KI-Crawlern. Alle Tools laufen im Browser, brauchen keine Anmeldung und übertragen keine Eingaben.',
+      lede: 'Berechnen Sie, wann sich ein Projekt lohnt, oder prüfen Sie den Zugriff von KI-Crawlern. Alle Tools sind ohne Anmeldung nutzbar.',
       home: 'Startseite', crumbs: 'Brotkrumen',
       why: 'So sind sie gebaut.',
       points: [
-        { title: 'Im Browser', body: 'Die gesamte Logik läuft in Ihrem Tab. Was Sie einfügen, wird nicht übertragen und nicht gespeichert.' },
+        { title: 'Datenverarbeitung', body: 'Die Website- und WordPress-Checks senden die Domain an unseren Server. Die übrigen Werkzeuge rechnen lokal im Browser.' },
         { title: 'Mit Quellen', body: 'Die Crawler-Liste und jede Syntax stammen aus der Dokumentation der Anbieter, mit dem Datum der Prüfung.' },
         { title: 'Streng statt schlau', body: 'Ist ein Fall nicht eindeutig, sagen die Tools das, statt zu raten. Die Ausgabe landet schließlich auf einer Live-Website.' },
       ],
@@ -50,7 +51,10 @@ const home = { name: c.home, url: routeFor('home', lang) };
       <p class="lede">{c.lede}</p>
     </header>
     <section class="wrap" aria-label="Tools">
-      <ul class="hub-list">
+      <ul class="hub-list" data-no-reveal>
+        {lang === 'de' && businessTools.map(tool => (
+          <li><a href={'/tools/'+tool.slug}><h2>{tool.name}</h2><p>{tool.intro}</p><Arrow dir="right" /></a></li>
+        ))}
         {TOOLS.map((tool) => (
           <li><a href={routeFor(tool.route, lang)}><h2>{tool.name[lang]}</h2><p>{tool.summary[lang]}</p><Arrow dir="right" /></a></li>
         ))}
@@ -83,7 +87,7 @@ const home = { name: c.home, url: routeFor('home', lang) };
   .hub-hero .lede, .hub-cta .lede { margin-top: 28px; }
   .hub-list { margin-bottom: var(--section-space); border-top: 1px solid var(--border-strong); }
   .hub-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; align-items: center; gap: 16px clamp(24px, 5vw, 80px); padding-block: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--border); transition: color 180ms; }
-  .hub-list h2 { font-size: clamp(24px, 2.6vw, 38px); font-weight: 510; letter-spacing: -.03em; line-height: 1.1; }
+  .hub-list h2 { overflow-wrap: anywhere; hyphens: auto; font-size: clamp(24px, 2.6vw, 38px); font-weight: 510; letter-spacing: -.03em; line-height: 1.1; }
   .hub-list p, .hub-points p { color: var(--fg-muted); font-size: 16px; line-height: 1.6; }
   .hub-list a:hover :global(.arrow-icon) { transform: translateX(4px); }
   .hub-list a:hover p { color: var(--fg); }

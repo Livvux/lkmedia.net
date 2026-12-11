@@ -85,3 +85,7 @@ Zustände sind an je einer Stelle definiert; neue Übergänge dort ergänzen, ni
 - Biome (`biome.json`) for lint + format, 2-space indent, 100 line width, targets `src/**/*.{ts,tsx,js,mjs}`.
 - Lighthouse CI config: `lighthouserc.json`.
 - Analytics: Plausible (`analytics.rpcrate.com`, eingebunden in `src/layouts/Base.astro`) und Umami für Conversion-Events (`src/lib/umami.ts`, `src/components/Umami.astro`).
+
+### Produkte und Tools
+
+`src/lib/products.ts` steuert die deutschen Angebote unter `/produkte` mit unverbindlicher Anfrage. Die Stripe-Links der Branchenpakete bleiben getrennt. Nur Website- und WordPress-Check sowie die Monitoring-Probe senden eine Domain an `/api/website-check`. Neue Pfade in i18n und lead-source eintragen.

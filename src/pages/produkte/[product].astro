@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import ProductDemo from '../../components/product/ProductDemo.astro';
+import SiteCheck from '../../components/tools/SiteCheck.astro';
+import { products,price } from '../../lib/products';
+import '../../styles/business.css';
+export function getStaticPaths(){ return products.map(product=>({params:{product:product.slug},props:{product}})); }
+interface Props { product:typeof products[number] }
+const {product:p}=Astro.props;
+const path='/produkte/'+p.slug;
+---
+<Base studio seo={{title:p.name+' für Unternehmen',description:p.intro,canonical:path,lang:'de'}}>
+  <header class="section wrap">
+    <a href="/produkte" class="underline">Alle Produkte</a>
+    <div class="studio-intro">
+      <h1 class="display business-title">{p.name}</h1>
+      <div>
+        <p class="lede">{p.intro}</p>
+        <p class="price">{price(p)}</p>
+        <p class="business-note">inkl. USt. für den beschriebenen Umfang</p>
+        <div class="business-actions">
+          <a class="btn btn-primary" href="#anfrage">Unverbindlich anfragen<Arrow dir="right"/></a>
+          <a class="btn btn-ghost" href="#vorschau">Ausprobieren</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <section class="section paper" id="vorschau" aria-labelledby="demo-heading">
+    <div class="wrap">
+      <h2 class="section-title" id="demo-heading">{p.demo}</h2>
+      {p.slug==='website-monitoring'?<SiteCheck mode={p.slug}/>:<ProductDemo slug={p.slug}/>}
+      <noscript>Bitte aktivieren Sie JavaScript für die Vorschau.</noscript>
+    </div>
+  </section>
+  <section class="wrap section business-grid">
+    <div><h2 class="section-title">Was Sie erhalten</h2><div class="business-actions"><a class="btn btn-ghost" href={p.link}>{p.related}<Arrow dir="right"/></a></div></div>
+    <ul>{p.scope.map(line=><li>{line}</li>)}</ul>
+  </section>
+  <section class="paper section" id="anfrage" data-no-reveal>
+    <div class="wrap business-grid">
+      <div><h2 class="section-title business-title">{p.name} anfragen</h2>
+        <p>{p.question}</p><p>Wir prüfen Ihre Anforderungen und bestätigen Umfang, Preis{p.monthly?' und Laufzeit':''} im Angebot. Die Anfrage ist kostenlos und löst keine Bestellung aus.</p></div>
+      <ContactForm lang="de" source={path} service={p.service} messageHelp={p.question}/>
+    </div>
+  </section>
+</Base>
+<style>
+  .studio-intro { margin-top:42px; align-items:start; }
+  .price { margin-top:28px; font-size:clamp(21px,2vw,29px); font-weight:520; }
+  #demo-heading { margin-bottom:40px; }
+</style>

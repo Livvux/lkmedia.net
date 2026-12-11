@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteCheck from '../../components/tools/SiteCheck.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { businessTools } from '../../lib/tools/business';
+import { products } from '../../lib/products';
+import '../../styles/business.css';
+export function getStaticPaths(){return businessTools.map(tool=>({params:{tool:tool.slug},props:{tool}}));}
+interface Props {tool:typeof businessTools[number]}
+const {tool}=Astro.props;
+const {slug,name,intro}=tool;
+const path='/tools/'+slug;
+const product=products.find(p=>p.slug===tool.product)!;
+const briefing=slug==='website-briefing';
+const rating=slug==='google-bewertungsrechner';
+---
+<Base seo={{title:name,description:intro,canonical:path,lang:'de'}}>
+  <header class="wrap section">
+    <a class="underline" href="/tools">Alle Gratis-Tools</a>
+    <div class="studio-intro" style="align-items:center"><h1 class="section-title business-title">{name}</h1><p class="lede">{intro}</p></div>
+  </header>
+  <section class="section paper" aria-label={name}>
+    <div class="wrap">
+      {slug==='website-check'||slug==='wordpress-check'? <SiteCheck mode={slug}/> :
+        <div class="business-grid" data-tool={slug}>
+          <div class="business-fields">
+            {rating ? <>
+              <label>Anzahl der Bewertungen<input type="number" min="1" max="10000000" required value="80"/></label>
+              <label>Bisheriger Durchschnitt<input type="number" min="1" max="5" step="0.01" required value="4.2"/></label>
+              <label>Gewünschter Durchschnitt<input type="number" min="1" max="5" step="0.01" required value="4.5"/></label>
+            </> : briefing ? <>
+              {['Unternehmen und Zielgruppe','Was sollen Besucher tun?','Gewünschte Seiten und Funktionen','Vorhandene Inhalte und Systeme','Zeitplan und Budgetrahmen'].map((label,i)=><label>{label}<textarea maxlength="650" required={i<2}></textarea></label>)}
+            </> : <>
+              <label>Welche Aufgabe kostet Zeit?<select><option value="inbox">Anfragen sortieren</option><option value="quote">Angebote vorbereiten</option><option value="faq">Standardfragen beantworten</option></select></label>
+              <label>Wie häufig?<select><option value="daily">Täglich</option><option value="low">Nur gelegentlich</option></select></label>
+              <label>Welche Daten kommen vor?<select><option value="sensitive">Persönliche oder vertrauliche Daten</option><option value="public">Nur öffentliche Informationen</option></select></label>
+              <label>Welche Folgen hätten Fehler?<select><option value="high">Verbindliche Zusagen oder hohe Kosten</option><option value="low">Leicht korrigierbare Entwürfe</option></select></label>
+            </>}
+            <p>Die Auswertung erfolgt in Ihrem Browser. Erst das Absenden einer Anfrage übermittelt den Formularinhalt.</p>
+          </div>
+          <div>
+            <div aria-live="polite"><h3>{rating?'Zusätzliche Fünf-Sterne-Bewertungen':briefing?'Ihr Briefing':'Ihr erster Test'}</h3><p id="business-output"></p></div>
+            {rating&&<p>Die Rechnung nutzt den eingegebenen Durchschnitt. Gerundete Anzeigen können das Ergebnis verändern. Bitten Sie alle Kunden um ehrliches Feedback.</p>}
+            <div class="business-actions">
+              <button class="btn btn-primary" id="transfer">In Anfrage übernehmen</button>
+              <button class="btn btn-ghost" data-copy="business-output" data-done="Kopiert">Kopieren</button>
+            </div>
+          </div>
+        </div>}
+      <noscript>Bitte aktivieren Sie JavaScript, um dieses Tool zu nutzen.</noscript>
+    </div>
+  </section>
+  <section class="section wrap business-grid" id="anfrage" data-no-reveal>
+    <div><h2 class="section-title">Umsetzung anfragen</h2><p>{product.intro}</p>
+      <a class="underline" href={'/produkte/'+product.slug}>{product.name} ansehen</a>
+      {slug==='wordpress-check'&&<p><a class="underline" href="/wartung">WordPress-Wartung und Übernahme</a></p>}
+      {briefing&&<p><a class="underline" href="/leistungen">Website-Pakete vergleichen</a></p>}
+      {slug==='website-check'&&<p><a class="underline" href="/produkte/seo-bericht">Monatlichen SEO-Bericht ansehen</a></p>}
+    </div>
+    <ContactForm lang="de" source={path} service={tool.service}/>
+  </section>
+</Base>
+<script>
+  import '../../scripts/tool-copy';
+  import { ratingsNeeded,workflow } from '../../lib/tools/business';
+  const root=document.querySelector<HTMLElement>('[data-tool]');
+  if(root){
+    const fields=Array.from(root.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,textarea,select'));
+    const output=document.querySelector<HTMLElement>('#business-output')!;
+    const transfer=document.querySelector<HTMLButtonElement>('#transfer')!;
+    const copy=root.querySelector<HTMLButtonElement>('[data-copy]')!;
+    function update(){
+      const values=fields.map(f=>f.value.trim());
+      const valid=fields.every(f=>f.validity.valid && (!f.required || f.value.trim()));
+      copy.disabled=transfer.disabled=!valid;
+      if(root?.dataset.tool==='google-bewertungsrechner'){
+        const [count,current,target]=values.map(Number);
+        const needed=ratingsNeeded(count,current,target);
+        output.textContent=!valid?'Bitte Anzahl und Sterne zwischen 1 und 5 prüfen.':needed===null?'Mit einem Schnitt unter 5 ist exakt 5 rechnerisch nicht erreichbar.':needed===0?'Ziel bereits erreicht.':`${needed.toLocaleString('de-DE')} weitere Bewertungen mit fünf Sternen für einen Schnitt von ${target.toLocaleString('de-DE')} statt ${current.toLocaleString('de-DE')} bei bisher ${count} Bewertungen.`;
+      }else if(root?.dataset.tool==='website-briefing'){
+        output.textContent=fields.map((f,i)=>f.labels?.[0].textContent+'\n'+(values[i]||'Noch offen')).join('\n\n');
+      }else output.textContent=workflow(values[0],values[1],values[2],values[3]);
+    }
+    root.addEventListener('input',update);
+    window.addEventListener('pageshow',update);
+    update();
+    let previous='';
+    transfer.onclick=()=>{
+      const message=document.querySelector<HTMLTextAreaElement>('textarea[name=message]')!;
+      const text=output.textContent??'';
+      if(previous && message.value.endsWith(previous))message.value=message.value.slice(0,-previous.length).trimEnd();
+      message.value=[message.value,text].filter(Boolean).join('\n\n');
+      previous=text;
+      message.focus();
+    };
+  }
+</script>

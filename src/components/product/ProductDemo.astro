@@ -1,0 +1,125 @@
+---
+import type { products } from '../../lib/products';
+interface Props { slug:typeof products[number]['slug'] }
+const {slug}=Astro.props;
+---
+<div class="business-grid" data-demo={slug}>
+  <div class="business-fields">
+    {slug==='angebotsrechner'&&<>
+      <label>Wandfläche in m²<input type="number" min="1" max="100000" required value="65" step="0.1"/></label>
+      <label>Preis pro m² in Euro<input type="number" min="0.01" max="100000" required value="12" step="0.01"/></label>
+      <label>Anfahrt in Euro<input type="number" min="0" max="100000" required value="45" step="0.01"/></label>
+      <label>Zusatzleistung<select><option value="0">Ohne</option><option value="3">Abdecken (+3 €/m²)</option><option value="7">Abdecken und Grundieren (+7 €/m²)</option></select></label>
+    </>}
+    {slug==='bewertungsassistent'&&<>
+      <label>Betrieb<input maxlength="80" required value="Werkstatt am Markt"/></label>
+      <label>Bewertungslink aus Ihrem Google-Unternehmensprofil<input type="url" required maxlength="500" placeholder="https://g.page/…"/></label>
+      <p>Der QR-Code entsteht direkt im Browser. Testen Sie den Link vor dem Druck mit Ihrem Smartphone.</p>
+    </>}
+    {slug==='ki-anfrageassistent'&&<>
+      <label>Beispieleingang<select>
+        <option value="0">„Was kostet ein Anstrich für zwei Zimmer?“</option>
+        <option value="1">„Kann ich meinen Termin verschieben?“</option>
+        <option value="2">„Meine Lieferung ist unvollständig.“</option>
+      </select></label>
+      <p>Vorgefertigte Beispiele zeigen den Ablauf. Die Simulation nutzt keine KI und verschickt keine Nachrichten.</p>
+    </>}
+    {slug==='bewerbungsseite'&&<>
+      <label>Stellenbezeichnung<input required maxlength="100" value="Elektroniker (m/w/d)"/></label>
+      <label>Arbeitsort<input required maxlength="90" value="Rastatt"/></label>
+      <label>Arbeitszeit<select><option>Vollzeit</option><option>Teilzeit</option><option>Voll- oder Teilzeit</option></select></label>
+      <label>Was bieten Sie?<textarea required maxlength="450">Freie Wochenenden, feste Einsatzgebiete und bezahlte Fortbildungen.</textarea></label>
+    </>}
+    {slug==='wordpress-vorlagen'&&<>
+      <label>Branche<select><option>Handwerk</option><option>Praxis</option><option>Beratung</option></select></label>
+      <label>Ort<input value="Rastatt" maxlength="60" required/></label>
+      <p>Den Beispielblock im Code-Editor einer leeren WordPress-Seite einfügen und zur visuellen Ansicht wechseln.</p>
+    </>}
+    {slug==='seo-bericht'&&<>
+      <label>Klicks im Vormonat<input required type="number" min="0" max="1000000000" value="120"/></label>
+      <label>Impressionen im Vormonat<input required type="number" min="1" max="1000000000" value="4000"/></label>
+      <label>Klicks aktuell<input required type="number" min="0" max="1000000000" value="165"/></label>
+      <label>Impressionen aktuell<input required type="number" min="1" max="1000000000" value="5000"/></label>
+      <p>Beispiel mit eigenen Zahlen. Kein Zugriff auf Ihr Google-Konto.</p>
+    </>}
+    {slug==='digitale-speisekarte'&&<>
+      <label>Titel<input required maxlength="80" value="Mittagstisch"/></label>
+      <label>Je Zeile ein Gericht mit Preis und Hinweisen<textarea required rows="6" maxlength="1800">Kürbissuppe · 6,50 €
+Pilzrisotto mit Parmesan · 14,90 €
+Apfelkompott mit Zimt · 4,50 €</textarea></label>
+      <p>Die Vorschau bleibt in diesem Tab. Im fertigen Produkt veröffentlichen Sie Änderungen unter derselben Adresse.</p>
+    </>}
+  </div>
+  <div data-print-area>
+    <div aria-live="polite">
+      <h3 data-title></h3><p data-result></p>
+    </div>
+    {slug==='bewertungsassistent'&&<div data-card hidden>
+      <img alt="QR-Code zum eingegebenen Bewertungslink" width="210" height="210"/>
+      <a class="btn btn-ghost" download="bewertung.png">QR-Code herunterladen</a>
+    </div>}
+    {slug==='wordpress-vorlagen'&&<pre id="block-code" hidden></pre>}
+    {slug!=='bewertungsassistent'&&<button class="btn btn-ghost" data-copy={slug==='wordpress-vorlagen'?'block-code':'demo-copy'} data-done="Kopiert">{slug==='wordpress-vorlagen'?'Block kopieren':'Ergebnis kopieren'}</button>}
+    {['bewertungsassistent','bewerbungsseite','digitale-speisekarte','angebotsrechner','seo-bericht'].includes(slug)&&<button type="button" class="btn btn-ghost" data-print>Als PDF drucken</button>}
+    <span id="demo-copy" hidden></span>
+  </div>
+</div>
+<script>
+  import '../../scripts/tool-copy';
+  import { preview } from '../../lib/product-preview';
+  const root=document.querySelector<HTMLElement>('[data-demo]')!;
+  const fields=Array.from(root.querySelectorAll<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>('input,select,textarea'));
+  const title=root.querySelector('[data-title]')!;
+  const result=root.querySelector('[data-result]')!;
+  const card=root.querySelector<HTMLElement>('[data-card]');
+  const copy=root.querySelector<HTMLButtonElement>('[data-copy]');
+  const print=root.querySelector<HTMLButtonElement>('[data-print]');
+  if(print) print.onclick=()=>window.print();
+  let version=0;
+  async function render(){
+    const current=++version;
+    const values=fields.map(f=>f.value.trim());
+    if(card)card.hidden=true;
+    const valid=fields.every(f=>f.validity.valid && f.value.trim());
+    const demo=valid?preview(root.dataset.demo!,values):null;
+    if(copy)copy.disabled=!demo;
+    if(print) print.disabled=!demo||!!card;
+    title.textContent=demo?.title??(card?'Bewertungslink einfügen':'Bitte Angaben prüfen');
+    result.textContent=demo?.body??(card?'Verwenden Sie einen HTTPS-Link von Google.':'Füllen Sie alle Felder mit gültigen Werten aus.');
+    if(!demo)return;
+    root.querySelector('#demo-copy')!.textContent=demo.title+'\n'+demo.body;
+    if(demo.block)root.querySelector('#block-code')!.textContent=demo.block;
+    if(card){
+      try{
+        const qr=await import('qrcode');
+        const url=await qr.toDataURL(values[1],{width:800,margin:4});
+        if(current!==version)return;
+        card.querySelector('img')!.src=url;
+        card.querySelector('a')!.href=url;
+        card.hidden=false;
+        if(print)print.disabled=false;
+      }catch{if(current===version)result.textContent='QR-Code konnte nicht erstellt werden. Bitte erneut versuchen.';}
+    }
+  }
+  root.addEventListener('input',render);
+  window.addEventListener('pageshow',render);
+  render();
+</script>
+<style>
+  button { margin:6px 6px 0 0; }
+  [data-card] img { margin-bottom:18px; }
+  [data-demo="digitale-speisekarte"] [data-result] { font-family:Georgia,serif; font-size:21px; }
+</style>
+<style is:global>
+  @media print {
+    body:has([data-print]) > :not(main), main:has([data-print]) > :not(#vorschau),
+    #vorschau:has([data-print]) :is(.business-fields, button, a, #demo-heading, noscript) { display:none !important; }
+    body:has([data-print]), #vorschau:has([data-print]) { background:white !important; color:black; padding:0; }
+    #vorschau:has([data-print]) .business-grid { display:block; }
+    [data-print-area] { text-align:center; padding:18mm 8mm; border:1px solid #bbb; }
+    [data-print-area] [aria-live] { border:none; }
+    [data-print-area] h3 { font-size:26pt; }
+    [data-print-area] p { color:black; font-size:15pt; }
+    [data-print-area] img { margin:10mm auto; }
+  }
+</style>
