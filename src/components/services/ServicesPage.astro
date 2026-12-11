@@ -51,8 +51,10 @@ const steps = [
 ---
 <div class="services-page">
   <section class="services-hero wrap" aria-labelledby="services-heading">
-    <h1 id="services-heading" class="display">Websites, WordPress und KI-Systeme. <span class="quiet">Geplant und gebaut in Rastatt.</span></h1>
-    <p class="lede">Ein Ansprechpartner vom ersten Gespräch bis zum Launch. Individuelle Projekte erhalten ein Festpreisangebot, für Praxen, Fahrschulen und Handwerk gibt es fertige Website-Pakete.</p>
+    <header class="studio-intro">
+      <h1 id="services-heading" class="display">Websites, WordPress und KI-Systeme. <span class="quiet">Geplant und gebaut in Rastatt.</span></h1>
+      <p class="lede">Ein Ansprechpartner vom ersten Gespräch bis zum Launch. Individuelle Projekte erhalten ein Festpreisangebot, für Praxen, Fahrschulen und Handwerk gibt es fertige Website-Pakete.</p>
+    </header>
     <ol class="service-rows">
       {services.map((item) => (
         <li>
@@ -147,9 +149,6 @@ const steps = [
 
 <style>
   .services-hero { padding-block: clamp(56px, 8vw, 112px) clamp(64px, 8vw, 104px); }
-  .services-hero .display { max-width: 16ch; }
-  .services-hero .display .quiet { display: block; }
-  .services-hero .lede { margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; padding-inline-end: max(0px, calc(100% - 56ch)); border-top: 1px solid var(--border-strong); max-width: none; }
   .service-rows { margin-top: clamp(48px, 6vw, 72px); border-top: 1px solid var(--border-strong); }
   .service-rows a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 24px; gap: 24px clamp(24px, 3vw, 48px); align-items: baseline; padding-block: clamp(26px, 3vw, 40px); border-bottom: 1px solid var(--border-strong); }
   .row-title { font-size: clamp(28px, 3.2vw, 44px); font-weight: 500; letter-spacing: -.035em; line-height: 1; transition: transform 300ms var(--ease-out); }
@@ -209,6 +208,7 @@ const steps = [
   @media (max-width: 1000px) { .offers { gap: 16px; } .offer-content { padding: 20px; } }
   @media (max-width: 820px) { .offers, .order-process ol, .decision-options, .planning-guides ul { grid-template-columns: 1fr; } .offer { max-width: 560px; width: 100%; } .custom { flex-direction: column; align-items: flex-start; } }
   @media (max-width: 700px) {
+    .row-arrow { grid-area: 1 / 2; }
     .service-rows a { grid-template-columns: minmax(0, 1fr) 24px; gap: 10px 12px; }
     .row-body { grid-column: 1; grid-row: 2; }
   }

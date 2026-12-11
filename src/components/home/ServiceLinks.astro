@@ -1,0 +1,56 @@
+---
+import { getTranslations, routeFor, type Lang } from '../../lib/i18n';
+import Arrow from '../Arrow.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getTranslations(lang);
+const services = ['wordpress', 'ai', 'development'] as const;
+---
+<nav class="shortcuts" aria-label={t('nav.services')}>
+  <div class="wrap">
+    {services.map(service => (
+      <a href={routeFor(service, lang)}>
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          {service === 'wordpress' && <>
+            <rect x="3" y="6" width="30" height="24" rx="4" />
+            <path d="M3 13h30M13 13v17M8 9.5h.2M12 9.5h.2M18 19h10M18 23h6" />
+          </>}
+          {service === 'ai' && <>
+            <path d="M12 8h9a7 7 0 0 1 7 7v3m-4-4 4 4 4-4M24 28h-9a7 7 0 0 1-7-7v-3m-4 4 4-4 4 4" />
+            <circle cx="8" cy="8" r="4" /><circle cx="28" cy="28" r="4" />
+          </>}
+          {service === 'development' && <path d="m11 10-8 8 8 8m14-16 8 8-8 8M21 5l-6 26" />}
+        </svg>
+        {t(`nav.${service}`)}<Arrow />
+      </a>
+    ))}
+  </div>
+</nav>
+<style>
+  .shortcuts { border-block: 1px solid var(--border-strong); }
+  .wrap { display: grid; grid-template-columns: repeat(3, 1fr); padding-block: clamp(22px, 2.5vw, 40px); }
+  a {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.4vw, 22px);
+    min-height: 56px;
+    font-size: clamp(18px, 1.65vw, 26px);
+    font-weight: 480;
+    letter-spacing: -.03em;
+    transition: color 200ms;
+  }
+  a + a { border-left: 1px solid var(--border-strong); padding-left: 3vw; }
+  a:not(:last-child) { padding-right: 3vw; }
+  svg { color: var(--signal); }
+  a :global(.arrow-icon) { margin-left: auto; width: 21px; height: 21px; color: var(--fg-dim); }
+  a:hover, a:hover :global(.arrow-icon) { color: var(--signal); }
+  a:hover :global(.arrow-icon) { transform: translate(2px,-2px); }
+  @media (max-width: 910px) {
+    .wrap { padding-block: 6px; grid-template-columns: 1fr; }
+    a { gap: 16px; min-height: 62px; }
+    a + a { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
+    a:not(:last-child) { padding-right: 0; }
+    svg { width: 26px; height: 26px; }
+  }
+</style>

@@ -23,7 +23,7 @@ const { id, title, quiet, sub, link } = Astro.props;
     align-items: end;
     gap: 20px 48px;
   }
-  h2 { max-width: 18ch; }
+  h2 { max-width: 24ch; }
   .sub {
     grid-column: 1;
     max-width: 56ch;
@@ -36,6 +36,9 @@ const { id, title, quiet, sub, link } = Astro.props;
     grid-row: 1;
     min-height: 44px;
     white-space: nowrap;
+    font: 500 15px var(--font-sans);
+    color: var(--fg);
+    border-bottom: 1px solid var(--border-strong);
   }
   .more:hover :global(.arrow-icon) { transform: translateX(3px); }
   @media (max-width: 760px) {

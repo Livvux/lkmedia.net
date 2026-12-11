@@ -206,7 +206,7 @@ const de: HomeContent = {
   hero: {
     title: "WordPress und KI",
     quiet: "für Ihr Unternehmen.",
-    lede: "In meinem Studio in Rastatt entwickle ich Websites, die Kunden zum richtigen Angebot führen, und KI-Abläufe, die Ihrem Team Arbeit abnehmen.",
+    lede: "In meinem Studio in Rastatt baue ich Websites, die Anfragen erleichtern, und KI-Tools, die Ihrem Team Routinearbeit abnehmen.",
     primary: { label: "Projekt anfragen", href: `${routeFor("contact", "de")}#anfrage` },
     secondary: { label: "Projekt ansehen", href: "#arbeit" },
   },
@@ -276,18 +276,18 @@ const de: HomeContent = {
     },
   },
   showcase: {
-    title: "Aus dem Briefing wird ein Entwurf.",
-    quiet: "Veröffentlicht wird erst nach Ihrer Freigabe.",
+    title: "Vom Briefing",
+    quiet: "zum Entwurf.",
     body: [
-      "Probieren Sie es aus: Aus ein paar Stichpunkten entsteht ein gegliederter WordPress-Entwurf mit Titel, Meta-Beschreibung und Fragen zur Prüfung.",
-      "So setzen wir KI ein: als Vorarbeit in festen Schritten, mit einem Menschen am Ende.",
+      "Probieren Sie aus, wie aus Ihren Stichpunkten ein WordPress-Entwurf mit Titel und Meta-Beschreibung entsteht.",
+      "Sie prüfen den Text und entscheiden, was veröffentlicht wird.",
     ],
     evidence:
       "Im eigenen Betrieb: Änderungswünsche aus dem Kundenformular werden zu Tickets. Den Stand sehen Kunden auf einer eigenen Statusseite.",
   },
   proof: {
-    title: "Ausgewählte Projekte",
-    quiet: "und was dabei herauskam.",
+    title: "Ausgewählte",
+    quiet: "Projekte.",
     all: { label: "Alle Projekte", href: routeFor("cases", "de") },
     steps: ["Ausgangslage", "Lösung", "Ergebnis"],
     shots: shotsDe,
@@ -350,8 +350,8 @@ const de: HomeContent = {
     ],
   },
   journal: {
-    title: "Neu im Blog.",
-    quiet: "Webdesign, SEO und Marketing aus der Praxis.",
+    title: "Neu im",
+    quiet: "Blog.",
     all: { label: "Alle Artikel", href: routeFor("blog", "de") },
   },
   about: {
@@ -368,9 +368,9 @@ const de: HomeContent = {
       "Lucas Kleipoedszus lächelt am Schreibtisch, im Hintergrund ein zweiter Bildschirm mit Code",
   },
   cta: {
-    title: "Erzählen Sie von Ihrem Projekt.",
-    quiet: "Sie bekommen eine ehrliche Einschätzung.",
-    sub: "Ein paar Sätze genügen: was Sie vorhaben, bis wann und was es schon gibt.",
+    title: "Was haben Sie vor?",
+    quiet: "Erzählen Sie mir davon.",
+    sub: "Schreiben Sie mir kurz, was Sie schon haben und was Sie erreichen möchten.",
     promises: [
       "Antwort innerhalb eines Werktags",
       "Kostenloses 15-Minuten-Gespräch",
@@ -387,7 +387,7 @@ const en: HomeContent = {
   hero: {
     title: "WordPress and AI",
     quiet: "for your business.",
-    lede: "From my studio in Rastatt, I build websites that guide customers to the right offer and AI workflows that take repetitive work off your team’s hands.",
+    lede: "From my studio in Rastatt, Germany, I build websites that make it easy to get in touch and AI tools that handle routine tasks for your team.",
     primary: { label: "Discuss my project", href: `${routeFor("contact", "en")}#anfrage` },
     secondary: { label: "See the project", href: "#arbeit" },
   },
@@ -423,8 +423,8 @@ const en: HomeContent = {
     ],
   },
   showcase: {
-    title: "A brief becomes a draft.",
-    quiet: "Nothing goes live until you approve it.",
+    title: "From brief",
+    quiet: "to first draft.",
     body: [
       "Try it: a few bullet points turn into a structured WordPress draft with a title, a meta description and questions for review.",
       "That is how we use AI: as groundwork in fixed steps, with a person at the end.",
@@ -433,8 +433,8 @@ const en: HomeContent = {
       "In our own business: change requests from the client form become tickets, and clients follow their status on a dedicated page.",
   },
   proof: {
-    title: "Selected projects",
-    quiet: "and what they delivered.",
+    title: "Selected",
+    quiet: "projects.",
     all: { label: "All projects (in German)", href: routeFor("cases", "en") },
     langNote: "(in German)",
     steps: ["Problem", "Solution", "Delivered"],
@@ -510,9 +510,9 @@ const en: HomeContent = {
     photoAlt: "Lucas Kleipoedszus smiling at his desk, a second screen with code behind him",
   },
   cta: {
-    title: "Tell us about your project.",
-    quiet: "You get an honest assessment.",
-    sub: "A few sentences are enough: what you have in mind, by when, and what already exists.",
+    title: "What’s your project?",
+    quiet: "Let’s talk.",
+    sub: "A few lines about where you are and what you want to achieve are enough.",
     promises: [
       "Reply within one business day",
       "Free 15-minute call",

@@ -108,3 +108,46 @@ for (const path of ['/', '/en']) {
     await expect(page.locator('.studio video')).toBeInViewport({ ratio: 0.4 });
   });
 }
+
+for (const { path, contact, links, label, play, pause } of [
+  { path: '/', contact: '/kontakt', links: ['/wordpress', '/ki-automatisierung', '/webentwicklung'], label: 'Web-Apps', play: 'Video abspielen', pause: 'Video pausieren' },
+  { path: '/en', contact: '/en/contact', links: ['/en/wordpress', '/en/ai-automation', '/en/web-development'], label: 'Web apps', play: 'Play video', pause: 'Pause video' },
+]) {
+  test(`${path} gives direct service links and keeps web app enquiries selected`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    expect(await page.locator('.shortcuts a').evaluateAll(nodes => nodes.map(el => el.getAttribute('href')))).toEqual(links);
+    const video = page.locator('.studio video');
+    await expect(video).toHaveJSProperty('paused', true);
+    await page.getByRole('button', { name: play }).click();
+    await expect(video).toHaveJSProperty('paused', false);
+    await page.getByRole('button', { name: pause }).click();
+    await expect(video).toHaveJSProperty('paused', true);
+    const choice = page.getByRole('button', { name: label, exact: true });
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#choice-wp')).toBeHidden();
+    await page.locator('#choice-dev .btn').click();
+    await expect(page).toHaveURL(`${contact}?service=development#anfrage`);
+    await expect(page.locator('select[name=service]')).toHaveValue('development');
+    const company = page.locator('input[name=company]');
+    await expect(company).toBeHidden();
+    await page.locator('.extras summary').press('Enter');
+    await expect(company).toBeVisible();
+  });
+}
+
+test('narrow screens keep the menu button and brand in one row above the open menu', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 361, 375, 390]) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.locator('[data-menu-toggle]').click();
+    const header = await page.locator('[data-site-header]').boundingBox();
+    const menu = page.locator('[data-menu-panel]');
+    await expect(menu).toBeVisible();
+    await expect.poll(async () => (await menu.boundingBox())?.y, { message: `menu at ${width}px` }).toBe(header?.height);
+    await page.keyboard.press('Escape');
+  }
+});

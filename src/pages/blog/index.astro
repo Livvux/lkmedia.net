@@ -21,12 +21,9 @@ const seo = {
 ---
 <Base seo={seo}>
   <div class="wrap blog-index">
-    <header>
+    <header class="studio-intro">
       <h1 class="display">SEO, Webdesign <span class="quiet">& Marketing.</span></h1>
-      <p class="lede blog-intro">
-        Wissen, nach Themen geordnet: Entscheidungen rund um Websites, SEO und Marketing. Konkrete Fragen, reale
-        Projektkontexte und transparente Grenzen statt austauschbarer SEO-Texte.
-      </p>
+      <p class="lede">Wie viel kostet eine Website? Wie finden Kunden Ihr Unternehmen bei Google? Hier finden Sie Anleitungen und Beispiele aus der Praxis.</p>
     </header>
 
     <nav aria-label="Themen im Blog" class="mt-12 flex flex-wrap gap-2">
@@ -112,8 +109,5 @@ const seo = {
 
 <style>
   .blog-index { padding-block: clamp(56px, 9vw, 136px) var(--section-space); }
-  .display { max-width: 16ch; }
-  .display .quiet { display: block; }
-  .blog-intro { margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; padding-inline-end: max(0px, calc(100% - 56ch)); border-top: 1px solid var(--border-strong); max-width: none; }
   .topic-title { font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
 </style>

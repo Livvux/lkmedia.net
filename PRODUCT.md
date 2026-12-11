@@ -20,12 +20,13 @@ Astro 7, TypeScript and Tailwind CSS v4, static pages with a Node adapter for AP
 
 ## Brand Commitments
 
-The studio pairs graphite surfaces with cool, light paper for case studies and editorial sections. Project photography and captures carry the colour.
+The studio pairs warm graphite with ivory paper and a sand accent. Use the same tokens from the first screen through the enquiry.
 
-- Set main headings in Geist at 38–76 px and section titles at 30–54 px. Keep secondary copy quieter and use Geist Mono for metadata.
-- Align the headline and introduction on a common top edge. On phones, stack the content in reading order. Place the enquiry and project link together.
-- Give project screenshots a narrow diagonal mat (`.studio-mount`) and clip the image inside `.capture`. Use the same treatment in featured work, the gallery and service pages.
-- Use one filled primary action per group. Secondary actions have a hairline border. Studio buttons use a 9 px radius. Selected project types sit on a raised graphite surface.
+- Set headings in Geist with a short italic serif phrase for emphasis. Use Geist Mono for metadata.
+- Pair the homepage pitch with the studio film. On phones, move the picture below the actions. Keep the testimonial legible throughout the loop and the playback control clear of the subject.
+- Use `.studio-intro` for the index pages and contact. At desktop widths the introduction sits alongside the heading. On phones, stack in reading order.
+- Use real screenshots inside `.studio-mount > .capture`. Featured projects have room around the image on a surface drawn from the project palette. Use a fine hatch for the smaller gallery images.
+- Use rounded actions with a single filled primary action per group. Mark the selected project type with a sand underline. Keep optional details in the contact form expandable without JavaScript.
 - Keep motion tied to the media or the action. With reduced motion, show the resting state. Label the AI demo as a simulation.
 
 ## Evidence on Hand

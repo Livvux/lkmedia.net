@@ -22,8 +22,10 @@ const seo = {
 ---
 <Base seo={seo}>
   <section class="case-index wrap">
-    <h1 class="display">Webdesign-Referenzen <span class="quiet">& SEO-Ergebnisse.</span></h1>
-    <p class="lede case-intro">Websites, Plattformen und SEO-Projekte. Ein Einblick in die Aufgaben, die Umsetzung und die Menschen dahinter.</p>
+    <header class="studio-intro">
+      <h1 class="display">Webdesign-Referenzen <span class="quiet">& SEO-Ergebnisse.</span></h1>
+      <p class="lede">Websites, Plattformen und SEO-Projekte. Ein Einblick in die Aufgaben, die Umsetzung und die Menschen dahinter.</p>
+    </header>
     <ul class="case-grid">
       {cases.map((c) => (
         <li><a href={`/cases/${c.id}`} class="case">
@@ -41,14 +43,11 @@ const seo = {
 
 <style>
   .case-index { padding-block: clamp(56px, 9vw, 136px) var(--section-space); }
-  .display { max-width: 16ch; }
-  .display .quiet { display: block; }
-  .case-intro { margin-top: clamp(40px, 5vw, 72px); padding-top: 24px; padding-inline-end: max(0px, calc(100% - 56ch)); border-top: 1px solid var(--border-strong); max-width: none; }
   .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 6vw, 96px) clamp(24px, 4vw, 64px); margin-top: clamp(56px, 7vw, 104px); }
   /* Das neueste Projekt führt über die volle Breite. */
   .case-grid li:first-child { grid-column: 1 / -1; }
   .case { display: grid; gap: 8px; }
-  .frame { display: block; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 4px; background: var(--bg-elev); }
+  .frame { display: block; overflow: hidden; aspect-ratio: 16 / 9; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-elev); }
   .case-grid li:first-child .frame { aspect-ratio: 21 / 9; }
   .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 600ms var(--ease-out); }
   .niche { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }

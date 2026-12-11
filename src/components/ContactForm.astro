@@ -39,37 +39,42 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
     <input required type="email" name="email" autocomplete="email" />
   </label>
   <label class="wide">
-    <span>{c.message}</span>
-    <textarea required name="message" rows="5" aria-describedby="message-help"></textarea>
-  </label>
-  <p id="message-help" class="wide help">{messageHelp ?? c.help}</p>
-  <label class="wide">
     <span>{c.service}</span>
     <select name="service">
       {Object.entries(SERVICES).map(([value, label]) => <option value={value} selected={value === preselected}>{label[lang]}</option>)}
     </select>
   </label>
-  <label>
-    <span>{c.company}</span>
-    <input name="company" autocomplete="organization" />
-  </label>
-  <label>
-    <span id="budget-label">{c.budget}</span>
-    <select name="budget" aria-labelledby="budget-label">
-      <option value="" disabled selected>{c.budgetPick}</option>
-      <option value="< 5k">&lt; 5k</option>
-      <option value="5–15k">5–15k</option>
-      <option value="15–30k">15–30k</option>
-      <option value="30k+">30k+</option>
-      <option value="unklar">{c.unclear}</option>
-    </select>
-  </label>
   <label class="wide">
-    <span>{c.discovery}</span>
-    <select name="discovery">
-      {Object.entries(DISCOVERY_CHANNELS).map(([value, label]) => <option value={value}>{lang === 'en' ? discoveryEn[value as keyof typeof DISCOVERY_CHANNELS] : label}</option>)}
-    </select>
+    <span>{c.message}</span>
+    <textarea required name="message" rows="4" aria-describedby="message-help"></textarea>
   </label>
+  <p id="message-help" class="wide help">{messageHelp ?? c.help}</p>
+  <details class="wide extras">
+    <summary>{lang === 'en' ? 'Additional details (optional)' : 'Weitere Angaben (optional)'}</summary>
+    <div class="extra-fields">
+      <label>
+        <span>{c.company}</span>
+        <input name="company" autocomplete="organization" />
+      </label>
+      <label>
+        <span id="budget-label">{c.budget}</span>
+        <select name="budget" aria-labelledby="budget-label">
+          <option value="" disabled selected>{c.budgetPick}</option>
+          <option value="< 5k">&lt; 5k</option>
+          <option value="5–15k">5–15k</option>
+          <option value="15–30k">15–30k</option>
+          <option value="30k+">30k+</option>
+          <option value="unklar">{c.unclear}</option>
+        </select>
+      </label>
+      <label class="wide">
+        <span>{c.discovery}</span>
+        <select name="discovery">
+          {Object.entries(DISCOVERY_CHANNELS).map(([value, label]) => <option value={value}>{lang === 'en' ? discoveryEn[value as keyof typeof DISCOVERY_CHANNELS] : label}</option>)}
+        </select>
+      </label>
+    </div>
+  </details>
   {turnstileKey && <div class="cf-turnstile wide" data-sitekey={turnstileKey}></div>}
   <p id="contact-error" role="alert" tabindex="-1" class="wide error" hidden></p>
   <button id="contact-submit" class="btn btn-primary btn-lg wide">{c.submit}</button>
@@ -100,7 +105,13 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
   </script>
 )}
 <style>
-  .contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; max-width: 640px; }
+  .contact-fields, .extra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; max-width: 640px; }
+  .extras { border-block: 1px solid var(--border-strong); }
+  summary { display: flex; justify-content: space-between; align-items: center; min-height: 50px; font-size: 15px; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--signal); font-size: 22px; font-weight: 400; }
+  .extras[open] summary::after { content: '−'; }
+  .extra-fields { margin-block: 10px 24px; }
   .wide { grid-column: 1 / -1; }
   label { display: block; min-width: 0; }
   label > span { display: block; margin-bottom: 6px; font-size: 14px; color: var(--fg-muted); }
@@ -113,7 +124,7 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
   .error[hidden] { display: none; }
   button { justify-self: start; }
   button:disabled { opacity: .55; }
-  @media (max-width: 560px) { .contact-fields { grid-template-columns: 1fr; } button { justify-self: stretch; } }
+  @media (max-width: 560px) { .contact-fields, .extra-fields { grid-template-columns: 1fr; } button { justify-self: stretch; } }
 </style>
 <script>
   import { leadSource, SERVICES } from '../lib/lead-source';

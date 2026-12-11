@@ -13,7 +13,7 @@ const calLink = import.meta.env.PUBLIC_CAL_LINK ?? 'lucas-lkmedia/15min';
 ---
 <Base seo={seo}>
   <header class="contact-cover paper">
-    <div class="wrap">
+    <div class="wrap studio-intro">
       <h1 class="display">Was haben Sie <em>vor?</em></h1>
       <p class="contact-intro">Erzählen Sie mir von Ihrer Website oder einem Ablauf, den Sie automatisieren möchten. Für den Anfang reichen ein paar Sätze.</p>
     </div>
@@ -22,8 +22,11 @@ const calLink = import.meta.env.PUBLIC_CAL_LINK ?? 'lucas-lkmedia/15min';
     <div class="contact-options">
       <div class="contact-form" id="anfrage">
         <h2 class="text-2xl font-medium">Projektanfrage</h2>
-        <p class="contact-direct">Lieber direkt? Schreiben Sie an <a href="mailto:lucas@lkmedia.net">lucas@lkmedia.net</a> oder <a href="/kontakt#termin">buchen Sie einen kostenlosen 15‑Minuten‑Call</a>.</p>
-        <div class="mt-6"><ContactForm lang="de" /></div>
+        <div class="contact-direct">
+          <a href="mailto:lucas@lkmedia.net">lucas@lkmedia.net</a>
+          <a href="/kontakt#termin">15-Minuten-Call buchen</a>
+        </div>
+        <ContactForm lang="de" />
       </div>
       <aside id="termin" class="contact-calendar">
         <h2 class="text-2xl font-medium">15-Minuten-Call</h2>

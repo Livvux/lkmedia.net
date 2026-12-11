@@ -175,7 +175,12 @@ shots.set(routeFor('doctors', 'de'), '/images/docweb-demo.webp');
 
   .sd-hero { padding-block: 28px clamp(72px, 9vw, 136px); }
   .summary { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; gap: 28px clamp(36px, 6vw, 88px); margin-top: clamp(36px, 5vw, 76px); }
-  .sd-hero .display .quiet { display: block; }
+  .sd-hero .display { font-size: clamp(36px, 4.65vw, 66px); line-height: 1.03; }
+  .sd-hero .display .quiet { display: block; margin-top: .12em; font-size: .9em; }
+  .sd-hero .lede { font-size: clamp(17px, 1.32vw, 19px); }
+  .sd-hero .actions .btn { padding-inline: 16px; }
+  .sd-hero .sample .studio-mount { padding: clamp(14px, 3vw, 44px); background: var(--bg-card); }
+  .sd-hero .sample .capture { box-shadow: 0 16px 30px -12px #0009; }
   .intro { display: grid; gap: 24px; }
   .intro .lede { max-width: 46ch; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; }

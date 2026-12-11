@@ -222,47 +222,49 @@ img {
   padding-inline: var(--studio-gutter);
 }
 
-/* The studio pages share the same neutral palette from entry to enquiry. */
+/* The studio pages share the same warm palette from entry to enquiry. */
 .studio-page {
   --section-space: clamp(72px, 8vw, 120px);
   --studio-display: clamp(38px, 5.3vw, 76px);
   --studio-heading: clamp(30px, 3.8vw, 54px);
-  --studio-control-radius: 9px;
+  --studio-control-radius: 999px;
+  --studio-serif: Georgia, "Times New Roman", serif;
+  --studio-sand: #f0dbb9;
   --studio-gutter: clamp(20px, 4vw, 48px);
   --studio-width: 1376px;
-  --bg: #0c0d0e;
-  --bg-elev: #141618;
-  --bg-card: #191a1c;
-  --fg: #f5f6f7;
-  --fg-muted: #b2b5b8;
-  --fg-dim: #a1a4a8;
-  --fg-faint: #979a9e;
+  --bg: #100f0e;
+  --bg-elev: #191816;
+  --bg-card: #23211e;
+  --fg: #faf9f6;
+  --fg-muted: #c0bdb7;
+  --fg-dim: #a7a39c;
+  --fg-faint: #a19e97;
   --border: #ffffff14;
   --border-strong: #ffffff29;
-  --accent: #e7e8e9;
+  --accent: #f7f5ef;
   --accent-dim: #ffffff12;
-  --signal: #e7e8e9;
+  --signal: var(--studio-sand);
   --signal-ink: #090a0b;
   --signal-dim: #ffffff12;
   color-scheme: dark;
 }
 
-/* Studio-Seiten: Papier ist hell. Neutrales Papier zum neutralen Schwarz, Tinte statt Grün. */
+/* Warme Papierflächen für Projekte und Redaktion. */
 .studio-page .paper {
-  --bg: #eceeef;
-  --bg-elev: #e1e4e6;
-  --bg-card: #f8f9fa;
-  --fg: #0c0d0e;
-  --fg-muted: #45474a;
-  --fg-dim: #56585c;
-  --fg-faint: #5f6165;
-  --border: #0c0d0e1a;
-  --border-strong: #0c0d0e3a;
-  --accent: #0c0d0e;
-  --accent-dim: #0c0d0e0d;
-  --signal: #0c0d0e;
+  --bg: #f4f2ec;
+  --bg-elev: #eae7df;
+  --bg-card: #fffefb;
+  --fg: #100f0e;
+  --fg-muted: #504d48;
+  --fg-dim: #605d57;
+  --fg-faint: #69655d;
+  --border: #100f0e1a;
+  --border-strong: #100f0e3a;
+  --accent: #100f0e;
+  --accent-dim: #100f0e0d;
+  --signal: #100f0e;
   --signal-ink: #f5f4f1;
-  --signal-dim: #0c0d0e14;
+  --signal-dim: #100f0e14;
   color-scheme: light;
   background: var(--bg);
   color: var(--fg);
@@ -275,13 +277,44 @@ img {
 .studio-page .display {
   font-size: var(--studio-display);
   line-height: 0.98;
-  letter-spacing: -0.038em;
+  letter-spacing: -0.052em;
 }
 
 .studio-page .section-title {
   font-size: var(--studio-heading);
   line-height: 1.02;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.043em;
+}
+
+.studio-intro {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 24px clamp(36px, 6vw, 88px);
+}
+
+.studio-intro .quiet {
+  display: block;
+}
+
+@media (max-width: 900px) {
+  .studio-intro {
+    grid-template-columns: 1fr;
+  }
+}
+
+.studio-page :is(.display, .section-title) .quiet,
+.studio-page .contact-cover em {
+  font-family: var(--studio-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  color: var(--studio-sand);
+}
+
+.studio-page .paper :is(.display, .section-title) .quiet,
+.studio-page .paper .display em {
+  color: var(--fg-muted);
 }
 
 /* The narrow hatched mat belongs to project captures on both studio surfaces. */
@@ -306,8 +339,8 @@ img {
 }
 
 .studio-page .btn-lg {
-  min-height: 46px;
-  padding: 11px 18px;
+  min-height: 50px;
+  padding: 12px 22px;
   font-size: 15px;
 }
 

@@ -34,7 +34,7 @@ const n = title.length + quiet.length;
 
 <style>
   .close {
-    padding-block: clamp(96px, 13vw, 200px);
+    padding-block: var(--section-space);
   }
   .close-inner {
     display: grid;
@@ -54,6 +54,7 @@ const n = title.length + quiet.length;
     }
   }
   @keyframes lit { from { opacity: .14; } }
+  .quiet { display: block; }
   .close-sub { margin-top: 28px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
   .email { margin-top: 24px; min-height: 44px; font-size: 14px; }
