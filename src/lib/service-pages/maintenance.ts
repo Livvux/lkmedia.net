@@ -2,15 +2,16 @@ import { routeFor } from "../i18n";
 import type { ServicePage } from "./types";
 
 const stack = "WordPress, WooCommerce, PHP, Caching & Backups";
+// Net from-price set by Lucas on 2026-12-12; the only stated price for WordPress work.
+const from = "90 €";
 
 export const maintenance: Record<"de", ServicePage> = {
   de: {
     route: "maintenance",
     service: "maintenance",
     seo: {
-      title: "WordPress-Wartung & Betreuung aus Rastatt",
-      description:
-        "WordPress-Wartung, geprüfte Updates, Backups, Ladezeiten und Übernahme bestehender Websites. Fester Monatsumfang nach Technik-Check, Rastatt und remote.",
+      title: `WordPress-Wartung & Wartungsvertrag ab ${from}/Monat`,
+      description: `WordPress-Wartungsvertrag ab ${from} netto im Monat: geprüfte Updates, externe Backups, Ladezeiten und Betreuung bestehender Websites. Rastatt und remote.`,
     },
     hero: {
       label: "WordPress-Wartung",
@@ -28,7 +29,7 @@ export const maintenance: Record<"de", ServicePage> = {
         { label: "Kontakt", value: "Lucas Kleipoedszus" },
         { label: "Systeme", value: stack },
         { label: "Übernahme", value: "Auch Websites anderer Anbieter" },
-        { label: "Abrechnung", value: "Monatlicher Festpreis nach Umfang" },
+        { label: "Abrechnung", value: `Monatlicher Festpreis ab ${from} zzgl. USt.` },
       ],
     },
     problem: {
@@ -148,12 +149,12 @@ export const maintenance: Record<"de", ServicePage> = {
       ],
     },
     pricing: {
-      title: "Monatlicher Festpreis passend zur Installation",
-      body: "Eine schlanke Unternehmenswebsite braucht anderen Aufwand als ein WooCommerce-Shop mit zwanzig Erweiterungen. Deshalb lege ich den Monatsumfang nach dem kurzen Technik-Check schriftlich fest. Die auf der Kontaktseite genannte Untergrenze von 25.000 € gilt ausschließlich für umfangreiche individuelle Website-Neubauten — nicht für Wartung, Optimierung oder laufende Betreuung.",
+      title: `WordPress-Wartungsvertrag ab ${from} im Monat`,
+      body: `Der Wartungsvertrag für eine schlanke Unternehmenswebsite beginnt bei ${from} im Monat zzgl. USt. Ein WooCommerce-Shop mit zwanzig Erweiterungen braucht mehr Aufwand. Deshalb lege ich Monatsumfang und Preis nach dem kurzen Technik-Check schriftlich fest. Die auf der Kontaktseite genannte Untergrenze von 25.000 € gilt ausschließlich für umfangreiche individuelle Website-Neubauten — nicht für Wartung, Optimierung oder laufende Betreuung.`,
       points: [
         "Kostenloses 15-Minuten-Erstgespräch vorab",
         "Klar dokumentierter Leistungsumfang vor Vertragsbeginn",
-        "Monatlicher Festpreis ohne überraschende Stundenabrechnungen",
+        `Monatlicher Festpreis ab ${from} zzgl. USt., ohne überraschende Stundenabrechnungen`,
         "Keine 25.000-€-Grenze — eigener Rahmen für Wartung und laufende Pflege",
       ],
     },
@@ -185,6 +186,10 @@ export const maintenance: Record<"de", ServicePage> = {
     faq: {
       title: "Häufige Fragen zur WordPress-Wartung",
       items: [
+        {
+          q: "Was kostet ein WordPress-Wartungsvertrag?",
+          a: `Für eine schlanke Unternehmenswebsite ab ${from} im Monat zzgl. USt. Shops und Installationen mit vielen Erweiterungen brauchen mehr Aufwand. Den genauen Monatsumfang und Preis erhalten Sie nach dem Technik-Check schriftlich, bevor Sie etwas beauftragen.`,
+        },
         {
           q: "Übernehmen Sie auch WordPress-Websites, die eine andere Agentur gebaut hat?",
           a: "Ja. Genau das ist der häufigste Einstieg. Vor Beginn der laufenden Betreuung prüfe ich Theme, Plugins, Hosting, PHP-Version und Backups und dokumentiere den Stand, damit es keine bösen Überraschungen gibt.",

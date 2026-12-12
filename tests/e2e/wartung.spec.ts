@@ -14,6 +14,8 @@ test('/wartung renders studio layout, structured data and preselected enquiry fo
   const h1 = page.locator('h1');
   await expect(h1).toHaveCount(1);
   await expect(h1).toContainText('WordPress-Wartung');
+  await expect(page).toHaveTitle('WordPress-Wartung & Wartungsvertrag ab 90 €/Monat · lkmedia');
+  await expect(page.locator('main')).toContainText('ab 90 € im Monat zzgl. USt.');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://lkmedia.net/wartung');
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
 
