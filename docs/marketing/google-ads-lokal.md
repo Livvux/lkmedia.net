@@ -54,7 +54,7 @@ Suchbegriffe (Wortgruppe): `"webdesign rastatt"`, `"webdesigner rastatt"`, `"web
 
 Anzeigentitel (max. 30 Zeichen):
 - Webdesign aus Rastatt
-- Website-Pakete ab 1.490 €
+- Einrichtung ab 1.490 €
 - Praxis, Handwerk, Fahrschule
 - Ein fester Ansprechpartner
 - Preise stehen online
