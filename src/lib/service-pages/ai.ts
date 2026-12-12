@@ -6,53 +6,53 @@ export const ai: Record<Lang, ServicePage> = {
     route: "ai",
     service: "ai",
     seo: {
-      title: "KI-Automatisierung für Unternehmen: Agenten & Workflows",
+      title: "KI-Agenten & KI-Integration für Unternehmen",
       description:
         "KI-Assistenten, KI-Agenten mit Freigabe und Workflow-Automatisierung für Ihre bestehenden Systeme. Mit Festpreis-Angebot und Datenschutz von Anfang an.",
     },
     hero: {
       label: "KI & Automation",
-      title: ["KI-Automatisierung", "für Abläufe, die heute Zeit kosten"],
-      lede: "Wir setzen KI dort ein, wo sie Arbeit spart: Anfragen sortieren, Entwürfe vorbereiten, Fragen aus Ihren eigenen Inhalten beantworten. Bevor etwas nach außen geht, prüft ein Mensch.",
-      primary: "Pilot besprechen",
+      title: ["KI-Agenten", "für Ihre Systeme."],
+      lede: "Ich verbinde Ihr Postfach, Ihr CRM und Ihre Website. Der Agent recherchiert, bereitet Antworten vor und legt sie Ihrem Team zur Freigabe vor.",
+      primary: "Projekt besprechen",
       secondary: { label: "Demo ansehen", href: "#demo" },
       facts: [
         { label: "Einstieg", value: "Kleiner Pilot mit festem Umfang" },
         { label: "Freigabe", value: "Ein Mensch prüft, bevor etwas rausgeht" },
         { label: "Kosten", value: "Festpreis für den Bau, Modellkosten nach Nutzung" },
-        { label: "Kontakt", value: "Lucas Kleipoedszus, vom Erstgespräch bis zum Launch" },
+        { label: "Kontakt", value: "Direkt mit mir, vom Erstgespräch bis zum Start" },
       ],
     },
     problem: {
-      title: "Wo im Alltag Zeit verloren geht",
+      title: "„Wo bleibt meine Bestellung?“",
       intro:
-        "Die Abläufe, die sich für Automatisierung eignen, sind meist unspektakulär. Sie kosten trotzdem jede Woche Stunden.",
+        "Eine kurze Mail, drei offene Systeme. So würde ich einen KI-Agenten für Ihren Support bauen.",
       points: [
         {
-          title: "Wiederkehrende Handarbeit",
-          body: "Dieselben Schritte jeden Tag: Daten kopieren, Dateien umbenennen, Statusmails schreiben. Fehler entstehen beim Abtippen.",
+          title: "Die Anfrage verstehen",
+          body: "Der Agent erkennt eine Lieferanfrage und liest die Bestellnummer aus der Mail. Fehlt sie, entwirft er eine Rückfrage.",
         },
         {
-          title: "Anfragen, die zweimal getippt werden",
-          body: "Eine Anfrage kommt per Formular oder Mail und wird von Hand ins CRM, in eine Tabelle oder ins Ticketsystem übertragen.",
+          title: "Den Auftrag prüfen",
+          body: "Eine feste Regel prüft, ob die Absenderadresse zur Bestellung passt. Bei einer Abweichung übernimmt Ihr Team.",
         },
         {
-          title: "Liegengebliebene Inhalte",
-          body: "Produkttexte, Beiträge und Beschreibungen stehen auf der Liste. Für den ersten Entwurf fehlt die Zeit.",
+          title: "Den Versandstatus abrufen",
+          body: "Über eine Schnittstelle liest der Agent die letzte Meldung des Paketdienstes. Ohne bestätigten Liefertermin bleibt das Datum offen.",
         },
         {
-          title: "Immer dieselben Fragen",
-          body: "Support und Vertrieb beantworten Fragen, deren Antwort längst auf der Website, im Handbuch oder in den FAQ steht.",
+          title: "Die Antwort vorlegen",
+          body: "Im Postfach stehen Entwurf und Quelle nebeneinander. Ihr Team prüft und sendet. Der Agent selbst hat kein Senderecht.",
         },
       ],
     },
     solution: {
-      title: "Erst der Ablauf, dann das Werkzeug",
+      title: "Was ein Agent darf, legen wir fest.",
       intro:
-        "Wir sehen uns zuerst an, welche Schritte heute Zeit kosten. Danach entscheiden wir, ob feste Regeln reichen oder ein Sprachmodell nötig ist; viele Automatisierungen kommen ohne KI aus. Wo KI Texte erzeugt oder Entscheidungen vorschlägt, gibt Ihr Team frei. Ungeeignet ist KI dort, wo jede Antwort exakt stimmen muss und niemand sie prüft, etwa bei Rechtsauskünften oder verbindlichen Preisen.",
+        "Ich trenne Lesen, Schreiben und Veröffentlichen. Ein Redaktionsagent darf zum Beispiel in WordPress einen Entwurf anlegen. Das Recht zur Veröffentlichung bleibt bei der Redaktion.",
     },
     deliverables: {
-      title: "Was wir bauen",
+      title: "KI-Integration und Automatisierung",
       items: [
         {
           title: "KI in bestehenden Websites",
@@ -91,7 +91,7 @@ export const ai: Record<Lang, ServicePage> = {
       items: [
         {
           title: "Anfrage-Eingang",
-          body: "Kontaktformular → Anliegen, Budget und Frist als Felder → Eintrag im CRM und Antwortentwurf im Postfach.",
+          body: "Der Agent übernimmt Anliegen, Budget und Frist ins CRM und legt eine Antwort im Postfach bereit.",
         },
         {
           title: "Support-Assistent",
@@ -128,11 +128,11 @@ export const ai: Record<Lang, ServicePage> = {
         },
         {
           title: "Bauen",
-          body: "Umsetzung als Pilot mit echten Beispielen aus Ihrem Alltag. Sie testen, bevor das System produktiv geht.",
+          body: "Ich teste mit anonymisierten Fällen aus Ihrem Alltag. Was passiert bei einer falschen Bestellnummer, einer leeren Antwort der Schnittstelle oder zwei widersprüchlichen Quellen?",
         },
         {
-          title: "Launch & Weiterentwickeln",
-          body: "Livegang mit Protokoll und Kostenübersicht. Danach bauen wir aus, was sich bewährt hat.",
+          title: "Auswerten",
+          body: "Vor dem Start vergleichen wir Bearbeitungszeit, Korrekturen und Kosten pro Vorgang mit Ihrem bisherigen Ablauf.",
         },
       ],
     },
@@ -147,9 +147,9 @@ export const ai: Record<Lang, ServicePage> = {
       ],
     },
     proof: {
-      title: "Was belegt ist",
+      title: "Wie ich Systeme verbinde",
       intro:
-        "KI-Projekte für Kundschaft, auf die wir verweisen könnten, gibt es bisher nicht. Belegt sind Automatisierung im Produktivbetrieb sowie Plattformen und WordPress-Websites. Deshalb beginnen wir mit einem kleinen Pilot mit festem Umfang.",
+        "Bei lk media verbinde ich Bestellungen, Formulare und Projektverwaltung. Dafür reichen feste Regeln. Pfotenweb und FiveRP zeigen meine Arbeit an Plattformen und mit WordPress.",
       items: [
         {
           client: "Eigene Kundenpipeline",
@@ -209,7 +209,7 @@ export const ai: Record<Lang, ServicePage> = {
       body: "Beschreiben Sie kurz, was heute von Hand passiert. Sie bekommen eine ehrliche Einschätzung, ob sich KI, einfache Automatisierung oder keins von beidem lohnt.",
       formTitle: "Ablauf beschreiben",
       next: [
-        "Antwort von Lucas persönlich per E-Mail",
+        "Ich antworte Ihnen persönlich per E-Mail",
         "Kostenloses 15-Minuten-Gespräch zu Ihrem Ablauf",
         "Festpreis-Angebot mit Schätzung der Modellkosten",
         "Start nach Ihrer schriftlichen Freigabe",
@@ -220,49 +220,50 @@ export const ai: Record<Lang, ServicePage> = {
     route: "ai",
     service: "ai",
     seo: {
-      title: "AI automation & AI agents for business workflows",
+      title: "AI agents, integration and workflow automation",
       description:
         "AI assistants, AI agents with human approval and workflow automation for the systems you already use. Fixed-price quotes, data protection built in.",
     },
     hero: {
       label: "AI & Automation",
-      title: ["AI automation", "for the work your team repeats every day"],
-      lede: "We use AI where it saves real work: sorting inquiries, preparing drafts, answering questions from your own content. A person reviews anything before it reaches a customer.",
-      primary: "Discuss a pilot",
-      secondary: { label: "Grok Bot for WordPress", href: routeFor("grokBot", "en") },
+      title: ["AI agents", "for your systems."],
+      lede: "I connect your inbox, CRM and website. An agent looks up the facts and drafts a reply for your team to review before it goes out.",
+      primary: "Discuss a project",
+      secondary: { label: "Try the demo", href: "#demo" },
       facts: [
         { label: "Start", value: "A small pilot with a fixed scope" },
         { label: "Review", value: "A person approves before anything goes out" },
         { label: "Cost", value: "Fixed price to build, model usage billed as used" },
-        { label: "Contact", value: "Lucas Kleipoedszus, from first call to launch" },
+        { label: "Contact", value: "Work directly with me from first call to launch" },
       ],
     },
     problem: {
-      title: "Where the hours go",
-      intro: "The processes worth automating are rarely exciting. They still eat hours every week.",
+      title: "“Where’s my order?”",
+      intro:
+        "One short email sends a support rep into three different systems. Here’s how I’d build an agent to help.",
       points: [
         {
-          title: "Repetitive manual work",
-          body: "The same steps every day: copying data, renaming files, writing status emails. Mistakes creep in while retyping.",
+          title: "Read the request",
+          body: "The agent recognises a delivery question and extracts the order number. If it’s missing, it drafts a follow-up.",
         },
         {
-          title: "Inquiries typed in twice",
-          body: "A request arrives by form or email and someone copies it by hand into the CRM, a spreadsheet or the ticket system.",
+          title: "Check the order",
+          body: "A fixed rule checks that the sender’s address matches the order. If it doesn’t, your team takes over.",
         },
         {
-          title: "A growing content backlog",
-          body: "Product copy, articles and descriptions sit on the list. Nobody has time for the first draft.",
+          title: "Look up the shipment",
+          body: "The agent retrieves the latest carrier update via an API. If there’s no confirmed delivery date, it leaves the date out.",
         },
         {
-          title: "The same questions, again",
-          body: "Support and sales answer questions that are already covered on the website, in the manual or in the FAQ.",
+          title: "Prepare a reply",
+          body: "Your team sees the draft and its source together in the inbox. Only a team member has permission to send it.",
         },
       ],
     },
     solution: {
-      title: "Start with the process, then pick the tool",
+      title: "You decide what the agent can do.",
       intro:
-        "First we look at which steps cost you time today. Then we decide whether fixed rules are enough or a language model is needed; plenty of automation works without AI. Where AI writes text or suggests decisions, your team approves it. AI is the wrong tool where every answer has to be exactly right and nobody checks it, such as legal advice or binding prices.",
+        "I set separate permissions for reading, writing and publishing. An editorial agent can save a draft in WordPress while only your editors can publish it.",
     },
     deliverables: {
       title: "What we build",
@@ -304,7 +305,7 @@ export const ai: Record<Lang, ServicePage> = {
       items: [
         {
           title: "Inquiry intake",
-          body: "Contact form → request, budget and deadline as fields → CRM entry plus a reply draft in your inbox.",
+          body: "The agent extracts the request, budget and deadline for your CRM and drafts a reply in your inbox.",
         },
         {
           title: "Support assistant",
@@ -341,11 +342,11 @@ export const ai: Record<Lang, ServicePage> = {
         },
         {
           title: "Build",
-          body: "We build a pilot using real examples from your day-to-day work. You test it before it goes live.",
+          body: "I test anonymised cases from your day-to-day work. What happens when an order number is wrong, an API returns nothing or two sources disagree?",
         },
         {
-          title: "Launch & Improve",
-          body: "Go-live with logging and a cost overview. Then we extend what has proven useful.",
+          title: "Evaluate",
+          body: "Before launch we compare handling time, corrections and cost per request with your current process.",
         },
       ],
     },
@@ -360,9 +361,9 @@ export const ai: Record<Lang, ServicePage> = {
       ],
     },
     proof: {
-      title: "What we can show",
+      title: "Systems I’ve connected",
       intro:
-        "We have no client AI projects to point to yet. What we can show is automation running in production, plus platforms and WordPress sites we built. That is why we start with a small, fixed-scope pilot.",
+        "The order workflow at lk media runs on fixed rules. Pfotenweb and FiveRP show the platforms I build on. These projects illustrate integration work without AI.",
       items: [
         {
           client: "Our own customer pipeline",
@@ -422,7 +423,7 @@ export const ai: Record<Lang, ServicePage> = {
       body: "Tell us briefly what happens by hand today. You get an honest view on whether AI, simple automation or neither is worth it.",
       formTitle: "Describe the process",
       next: [
-        "A personal reply from Lucas by email",
+        "I’ll reply personally by email",
         "A free 15-minute call about your process",
         "A fixed-price quote with estimated model costs",
         "Work starts after your written approval",

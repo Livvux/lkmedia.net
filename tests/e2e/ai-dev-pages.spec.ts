@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 
 const SITE = 'https://lkmedia.net';
 const pages = [
-  { path: '/ki-automatisierung', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'KI-Automatisierung' },
-  { path: '/en/ai-automation', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'AI automation' },
+  { path: '/ki-automatisierung', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'KI-Agenten' },
+  { path: '/en/ai-automation', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'AI agents' },
   { path: '/webentwicklung', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Webentwicklung' },
   { path: '/en/web-development', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Custom web development' },
 ] as const;
@@ -54,6 +54,7 @@ test('the AI pages anchor the brief-to-draft demo from the hero', async ({ page 
   await expect(page.locator('a[href="#demo"]')).toBeVisible();
   await expect(page.locator('#demo h2')).toBeVisible();
   await page.goto('/en/ai-automation');
+  await expect(page.locator('header a[href="#demo"]')).toBeVisible();
   await expect(page.locator('#demo h2')).toBeVisible();
   await expect(page.locator('a[href="/en/grok-bot-wordpress"]').first()).toBeVisible();
 });
