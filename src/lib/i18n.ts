@@ -86,6 +86,7 @@ export const routes = {
   lawFirms: { de: "/anwaelte" },
   realEstate: { de: "/luxus-immobilien" },
   clinics: { de: "/privatkliniken" },
+  wineries: { de: "/weingueter" },
   drivingSchools: { de: "/fahrschule-webdesign" },
   doctors: { de: "/docweb" },
   craftsmen: { de: "/handwerk" },

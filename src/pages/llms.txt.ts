@@ -21,6 +21,7 @@ const body = `# lkmedia
 - [Anwälte](https://lkmedia.net/anwaelte)
 - [Luxus-Immobilien](https://lkmedia.net/luxus-immobilien)
 - [Privatkliniken](https://lkmedia.net/privatkliniken)
+- [Websites für Weingüter und Winzer](https://lkmedia.net/weingueter)
 - [Website für Arztpraxen (docweb)](https://lkmedia.net/docweb)
 - [Fahrschule Webdesign](https://lkmedia.net/fahrschule-webdesign)
 - [Websites für Handwerker (handwerkweb)](https://lkmedia.net/handwerk)

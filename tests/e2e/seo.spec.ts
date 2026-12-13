@@ -5,6 +5,7 @@ const pages = [
   ['/en', 'WordPress and AI'],
   ['/anwaelte', 'Webdesign für Anwaltskanzleien'],
   ['/privatkliniken', 'Webdesign für Privatkliniken'],
+  ['/weingueter', 'Websites für Weingüter'],
   ['/luxus-immobilien', 'Webdesign für Luxus-Immobilien'],
   ['/docweb', 'Website für Ihre Arztpraxis erstellen lassen'],
   ['/handwerk', 'Website für Handwerker erstellen lassen'],

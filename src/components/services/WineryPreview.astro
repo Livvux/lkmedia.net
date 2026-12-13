@@ -1,0 +1,205 @@
+---
+import Arrow from '../Arrow.astro';
+
+const wines = [
+  { name: 'Riesling 2024', notes: 'Weißer Pfirsich, Zitrone und eine lebendige Säure. Passt zu gebratener Forelle mit Mandelbutter.' },
+  { name: 'Grauburgunder 2025', notes: 'Reife Birne und ein Hauch von Haselnuss. Dazu mögen wir Flammkuchen mit Waldpilzen.' },
+];
+---
+<div class="comparison" data-no-reveal>
+  <div class="toolbar">
+    <p>Vergleichen Sie beide Entwürfe für das fiktive Weingut Kalkrain. Probieren Sie auch die Weinauswahl und die Anfrage für eine Weinprobe aus.</p>
+    <fieldset class="switch">
+      <legend class="sr-only">Website vergleichen</legend>
+      <label><input class="sr-only" type="radio" name="version" value="basic" />Basis-Website</label>
+      <label><input class="sr-only" type="radio" name="version" value="studio" checked />lk media</label>
+    </fieldset>
+  </div>
+
+  <div class="studio-mount">
+    <div class="capture">
+      <div class="masthead">
+        <span class="wordmark">Kalkrain</span>
+        <fieldset class="pages">
+          <legend class="sr-only">Seite im Beispiel ansehen</legend>
+          <label><input class="sr-only" type="radio" name="preview" value="estate" checked />Weingut</label>
+          <label><input class="sr-only" type="radio" name="preview" value="wines" />Weine</label>
+          <label><input class="sr-only" type="radio" name="preview" value="tasting" />Weinprobe</label>
+        </fieldset>
+      </div>
+      <div class="scene estate">
+        <img src="/images/weingueter/weingut.webp" width="1600" height="800" loading="lazy"
+          srcset="/images/weingueter/weingut-klein.webp 840w, /images/weingueter/weingut.webp 1600w"
+          sizes="(max-width: 760px) 115vw, (max-width: 1376px) 90vw, 1250px"
+          alt="Das fiktive Weingut Kalkrain zwischen den Reben in Baden." />
+        <div class="basic">
+          <h3>Willkommen auf dem Weingut Kalkrain</h3>
+          <p>Unser Familienbetrieb in Baden baut Riesling und Grauburgunder an. Besuchen Sie uns zur Weinprobe nach Vereinbarung.</p>
+        </div>
+        <div class="studio cover">
+          <h3>Zwischen Reben<br /> und <em>Rhein.</em></h3>
+          <button type="button" class="advance" data-next="wines" hidden>Weine entdecken<Arrow dir="right" /></button>
+        </div>
+      </div>
+      <div class="scene wines">
+        <div class="basic">
+          <h3>Unsere Weinliste</h3>
+          {wines.map(wine => <p>{wine.name} · trocken · 0,75 l</p>)}
+          <p>Die aktuelle Verfügbarkeit erfragen Sie bitte per E-Mail.</p>
+        </div>
+        <img class="studio" src="/images/weingueter/weine.webp" alt="Die beiden Kalkrain-Weine mit gezeichneter Weinbergslage auf dem Etikett." width="980" height="980" loading="lazy" />
+        <div class="studio details">
+          <h3>Unsere <em>Weine.</em></h3>
+          <label>Wein auswählen
+            <select id="demo-wine">
+              {wines.map(wine => <option>{wine.name}</option>)}
+            </select>
+          </label>
+          <p class="facts">Trocken · 0,75 l · Ab Hof erhältlich</p>
+          <p aria-live="polite">
+            {wines.map(wine => <span class="notes">{wine.notes}</span>)}
+          </p>
+          <button type="button" class="advance" data-next="tasting" hidden>Diesen Wein probieren<Arrow dir="right" /></button>
+        </div>
+      </div>
+      <div class="scene tasting">
+        <div class="basic">
+          <h3>Weinproben</h3>
+          <p>Gerne zeigen wir Ihnen unseren Betrieb und verkosten mit Ihnen vier Weine. Bitte vereinbaren Sie Ihren Termin per E-Mail.</p>
+        </div>
+        <img class="studio" src="/images/weingueter/weinprobe.webp" alt="" width="900" height="1125" loading="lazy" />
+        <div class="studio details">
+          <h3>Zu Gast <em>bei uns.</em></h3>
+          <p>Vier Weine, dazu Bauernbrot und Käse. Planen Sie rund 90 Minuten für die Probe ein.</p>
+          <div class="preferences">
+            <label>Wunschtermin
+              <select id="demo-day">
+                <option>Freitag, 17 Uhr</option>
+                <option>Samstag, 15 Uhr</option>
+              </select>
+            </label>
+            <label>Gäste
+              <select id="demo-party">
+                {[2, 3, 4, 5, 6, 7, 8].map(n => <option>{n} Personen</option>)}
+              </select>
+            </label>
+          </div>
+          <output for="demo-wine demo-day demo-party"></output>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="notice">Interaktives Beispiel · Es wird keine Anfrage verschickt.</p>
+</div>
+
+<script>
+  const preview = document.querySelector<HTMLElement>('.comparison');
+  if (preview) {
+    for (const button of preview.querySelectorAll<HTMLButtonElement>('[data-next]')) {
+      const next = preview.querySelector<HTMLInputElement>(`[name="preview"][value="${button.dataset.next}"]`);
+      if (!next) continue;
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        next.checked = true;
+        next.focus({ preventScroll: true });
+        preview.querySelector('.capture')?.scrollIntoView({ block: 'center' });
+      });
+    }
+    const summary = preview.querySelector('output');
+    const wine = preview.querySelector<HTMLSelectElement>('#demo-wine');
+    const day = preview.querySelector<HTMLSelectElement>('#demo-day');
+    const party = preview.querySelector<HTMLSelectElement>('#demo-party');
+    if (summary && wine && day && party) {
+      const update = () => {
+        summary.value = `Ihre Anfrage für ${party.value} am ${day.value}. Sie möchten den ${wine.value} probieren.`;
+      };
+      preview.addEventListener('change', update);
+      update();
+    }
+  }
+</script>
+
+<style>
+  .toolbar { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-block: 22px 32px; }
+  .toolbar p { max-width: 58ch; font-size: clamp(16px, 1.4vw, 19px); color: var(--fg-muted); }
+  .switch, .pages { display: flex; flex: none; align-items: center; }
+  .switch { background: var(--bg-elev); border: 1px solid var(--border); padding: 4px; border-radius: 100px; }
+  .switch label, .pages label { position: relative; display: grid; align-items: center; cursor: pointer; min-height: 44px; font-size: 15px; font-weight: 500; }
+  .switch label { padding: 0 24px; border-radius: 100px; text-align: center; color: var(--fg-muted); transition: color .25s, background-color .25s; }
+  .switch label:has(:checked) { background: var(--fg); color: var(--bg-card); }
+  .switch label:has(:focus-visible), .pages label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
+  .studio-mount { background: #dcd7ca; box-shadow: 0 18px 36px -28px #281f0f59; }
+  .capture { --cream: #fffcf2; --olive: #22291b; position: relative; color: var(--olive); }
+  .masthead { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 16px 5%; border-bottom: 1px solid #252b202a; }
+  .wordmark { font: 400 clamp(22px, 2.4vw, 36px)/1 var(--studio-serif); letter-spacing: .13em; text-transform: uppercase; }
+  .pages { gap: clamp(22px, 3vw, 52px); }
+  .pages label::after { content: ''; position: absolute; bottom: 4px; height: 1px; width: 100%; background: currentColor; transform: scaleX(0); transition: transform 300ms var(--ease-out); }
+  .pages label:has(:checked)::after { transform: scaleX(1); }
+  @media (hover: hover) { .pages label:hover::after { transform: scaleX(1); } }
+  .scene { display: grid; grid-template-columns: 44% 1fr; min-height: clamp(440px, 35vw, 510px); align-items: center; }
+  .scene img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+  .scene > img.studio { height: 0; min-height: 100%; }
+  .capture:has([value="estate"]:checked) .scene:not(.estate),
+  .capture:has([value="wines"]:checked) .scene:not(.wines),
+  .capture:has([value="tasting"]:checked) .scene:not(.tasting),
+  .comparison:has([value="basic"]:checked) .studio,
+  .comparison:has([value="studio"]:checked) .basic { display: none; }
+  .comparison:has([value="studio"]:checked) .capture:has([value="estate"]:checked) {
+    background: var(--olive);
+    color: var(--cream);
+    & .masthead { position: absolute; inset: 0 0 auto; z-index: 1; border-color: #fffcf249; }
+    & .estate { display: flex; min-height: clamp(460px, 42vw, 580px); align-items: flex-end; }
+    & img { position: absolute; inset: 0; object-position: 76% center; }
+  }
+  .cover {
+    position: relative; width: 100%; min-height: inherit; padding: 146px 6% 6%;
+    display: flex; flex-direction: column; justify-content: end; align-items: flex-start;
+    background: linear-gradient(180deg,#121308c2, #12130885 85px, transparent 45%), linear-gradient(60deg,#0d1009c7, transparent 74%);
+  }
+  .studio h3 { font: 400 clamp(42px, 4vw, 64px)/1.02 var(--studio-serif); letter-spacing: -.042em; }
+  .cover h3 { font-size: clamp(60px, 6.7vw, 100px); }
+  .advance { margin-top: 24px; border-bottom: 1px solid currentColor; line-height: 44px; font-size: 15px; font-weight: 500; }
+  .advance :global(svg) { margin-left: 12px; }
+  .advance:hover :global(svg) { transform: translateX(4px); }
+  .details { padding: clamp(28px, 4vw, 64px) 10%; }
+  .details p { margin-top: 16px; max-width: 44ch; }
+  .details label { display: block; margin-top: 20px; font-size: 14px; }
+  select { display: block; min-height: 46px; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #22291b66; background: transparent; border-radius: 4px; font-size: 16px; }
+  .facts { font-size: 14px; font-weight: 550; }
+  .details:has(option:first-child:checked) .notes:last-child,
+  .details:has(option:last-child:checked) .notes:first-child { display: none; }
+  .preferences { display: flex; flex-wrap: wrap; column-gap: 16px; }
+  .preferences label { flex: 1 1 auto; }
+  output:not(:empty) { display: block; margin-top: 24px; background: #ebeade; padding: 16px; }
+  .comparison:has([value="basic"]:checked) .capture {
+    color: #242927; background: white;
+    & .wordmark { font: 650 22px/1.1 var(--font-sans); letter-spacing: -.025em; text-transform: none; color: #635542; }
+    & .scene { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 32px 8%; }
+    & img { height: clamp(120px, 14vw, 210px); object-position: 75% 55%; margin-bottom: 22px; }
+  }
+  .basic h3 { font-size: clamp(22px, 2vw, 34px); font-weight: 600; line-height: 1.2; text-wrap: pretty; }
+  .basic p { max-width: 65ch; margin-top: 12px; }
+  .notice { margin-top: 18px; font-size: 13px; color: var(--fg-muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    .scene, .basic, .studio { animation: enter .48s var(--ease-out); }
+    @keyframes enter { from { opacity: .4; } }
+  }
+  @media (max-width: 760px) {
+    .toolbar { flex-direction: column; gap: 20px; align-items: start; margin-bottom: 18px; }
+    .switch { width: 100%; }
+    .switch label { flex: 1; padding-inline: 8px; font-size: 14px; }
+    .masthead { flex-direction: column; padding: 22px 8px 8px; }
+    .pages { gap: 22px; }
+    .pages label { font-size: 14px; }
+    .scene { grid-template-columns: minmax(0, 1fr); min-height: 365px; }
+    .cover { padding: 156px 7% 36px; }
+    .cover h3 { font-size: clamp(36px, 10vw, 58px); }
+    .scene > img.studio { height: 142px; min-height: 0; object-position: 50% 55%; }
+    .tasting > img.studio { object-position: 50% 40%; }
+    .details { padding: 24px 6% 30px; }
+    .details h3 { font-size: clamp(31px, 8vw, 44px); }
+    .details p, .basic p, output { font-size: 15px; }
+    .preferences { column-gap: 8px; }
+    .preferences label { margin-top: 12px; }
+  }
+</style>

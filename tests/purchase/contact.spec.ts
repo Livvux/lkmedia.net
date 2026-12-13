@@ -57,3 +57,19 @@ test('English service page preselects its service and lands on /en/thanks', asyn
   expect(state.mail).toContainEqual(mail);
   expect(errors).toEqual([]);
 });
+
+test('Anfrage zum Weingut-Entwurf enthält Angebotsseite und Entwurfsnamen', async ({ request, baseURL }) => {
+  const response = await request.post('/api/contact', {
+    headers: { Origin: new URL(baseURL!).origin },
+    form: {
+      name: 'Weingut Test', email: 'weingut@example.test', message: 'Anpassung für unser Weingut',
+      source: '/weingueter', service: 'winery', 'cf-turnstile-response': 'local_captcha_token',
+    },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(303);
+  const state = await (await request.get('http://localhost:4328/state')).json();
+  expect(state.mail).toContainEqual(expect.objectContaining({
+    text: expect.stringContaining('Angebotsseite: /weingueter\nAnliegen: Weingut – Entwurf „Kalkrain“ anpassen'),
+  }));
+});

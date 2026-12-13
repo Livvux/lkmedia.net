@@ -2,6 +2,7 @@ const SOURCES = new Set([
   "/",
   "/anwaelte",
   "/privatkliniken",
+  "/weingueter",
   "/luxus-immobilien",
   "/docweb",
   "/handwerk",
@@ -63,6 +64,7 @@ export const SERVICES = {
   maintenance: { de: "WordPress-Wartung & Betreuung", en: "WordPress care & maintenance" },
   ai: { de: "KI & Automation", en: "AI & automation" },
   development: { de: "Website oder Web-Anwendung", en: "Website or web application" },
+  winery: { de: "Weingut – Entwurf „Kalkrain“ anpassen", en: "Winery – adapt the Kalkrain design" },
   package: { de: "Website-Paket (Praxis, Handwerk, Fahrschule)", en: "Website package (Germany)" },
   seo: { de: "SEO & Optimierung", en: "SEO & optimization" },
 } as const;
