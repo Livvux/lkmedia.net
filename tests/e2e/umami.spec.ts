@@ -142,6 +142,10 @@ test('loading a calendar records a contact click without button text or booking 
 });
 
 for (const [href, name, target] of [
+  ['#pakete', 'package_click', 'overview'],
+  ['/leistungen#branchen', 'package_click', 'comparison'],
+  ['/docweb', 'package_click', 'docweb'],
+  ['/handwerk?private=PRIVATE#preis', 'pricing_click', 'handwerkweb'],
   ['/kontakt', 'contact_click', 'form'], ['/kontakt#termin', 'contact_click', 'appointment'],
   ['mailto:lucas@lkmedia.net?body=PRIVATE', 'contact_click', 'email'],
   ['https://cal.com/lucas-lkmedia/15min?private=PRIVATE', 'contact_click', 'appointment'],

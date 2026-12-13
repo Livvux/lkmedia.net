@@ -1,6 +1,3 @@
-import { DOCWEB } from "./docweb";
-import { FAHRSCHULWEB } from "./fahrschulweb";
-import { HANDWERKWEB } from "./handwerkweb";
 import { type Lang, routeFor } from "./i18n";
 
 interface Link {
@@ -33,11 +30,6 @@ export interface HomeContent {
   services: Head & {
     sub: string;
     items: { title: string; outcome: string; keywords: [string, string, string]; href: string }[];
-    packages?: Head & {
-      label: string;
-      all: Link;
-      items: { name: string; audience: string; price: string; href: string }[];
-    };
   };
   showcase: Head & { body: [string, string]; evidence: string };
   proof: Head & {
@@ -204,11 +196,11 @@ const contactEn = routeFor("contact", "en");
 
 const de: HomeContent = {
   hero: {
-    title: "WordPress und KI",
-    quiet: "für Ihr Unternehmen.",
-    lede: "In meinem Studio in Rastatt baue ich Websites, die Anfragen erleichtern, und KI-Tools, die Ihrem Team Routinearbeit abnehmen.",
-    primary: { label: "Projekt anfragen", href: `${routeFor("contact", "de")}#anfrage` },
-    secondary: { label: "Projekt ansehen", href: "#arbeit" },
+    title: "Websites, WordPress",
+    quiet: "und KI aus Rastatt.",
+    lede: "Für Praxen, Fahrschulen und Handwerksbetriebe erstelle ich Websites zum Festpreis. Shops, Webanwendungen und KI-Tools entwickle ich nach Maß.",
+    primary: { label: "Pakete & Preise", href: "#pakete" },
+    secondary: { label: "Projekt anfragen", href: `${contactDe}#anfrage` },
   },
   services: {
     title: "Fünf Leistungen,",
@@ -248,32 +240,6 @@ const de: HomeContent = {
         href: routeFor("seo", "de"),
       },
     ],
-    packages: {
-      label: "Website-Pakete zum Festpreis",
-      title: "Für Praxen, Handwerk und Fahrschulen:",
-      quiet: "feste Leistung, fester Monatspreis.",
-      all: { label: "Pakete vergleichen", href: routeFor("services", "de") },
-      items: [
-        {
-          name: "docweb",
-          audience: "Arztpraxen",
-          price: `${DOCWEB.setupPrice} + ${DOCWEB.monthlyPrice}/Monat`,
-          href: routeFor("doctors", "de"),
-        },
-        {
-          name: "handwerkweb",
-          audience: "Handwerk",
-          price: `${HANDWERKWEB.setupPrice} + ${HANDWERKWEB.monthlyPrice}/Monat`,
-          href: routeFor("craftsmen", "de"),
-        },
-        {
-          name: "fahrschulweb",
-          audience: "Fahrschulen",
-          price: `${FAHRSCHULWEB.setupPrice} + ${FAHRSCHULWEB.monthlyPrice}/Monat`,
-          href: routeFor("drivingSchools", "de"),
-        },
-      ],
-    },
   },
   showcase: {
     title: "Vom Briefing",

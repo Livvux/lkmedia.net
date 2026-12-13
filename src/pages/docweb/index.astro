@@ -1,11 +1,11 @@
 ---
+import PackageOrder from '../../components/product/PackageOrder.astro';
 import Base from '../../layouts/Base.astro';
 import ProductShell from '../../components/product/ProductShell.astro';
 import ProductFaq from '../../components/product/ProductFaq.astro';
 import Process from '../../components/product/Process.astro';
 import PraxisStatus from '../../components/product/PraxisStatus';
 import PrepChecklist from '../../components/product/PrepChecklist';
-import BeamFrame from '../../components/product/BeamFrame';
 import { buttonVariants } from '../../components/ui/button';
 import { Stethoscope, Brain, Smile, Check, X, ArrowRight, ArrowUpRight, CalendarCheck, FileText, Phone } from 'lucide-react';
 import { DOCWEB } from '../../lib/docweb';
@@ -92,10 +92,10 @@ const serviceSchema = {
 };
 ---
 <Base seo={seo} jsonLd={[serviceSchema]}>
-  <ProductShell tone={TONE} priceText={`${DOCWEB.setupPrice} + ${DOCWEB.monthlyPrice}/Monat`}>
+  <ProductShell tone={TONE}>
 
     <!-- Hero -->
-    <section data-hero class="relative isolate pb-20 pt-14 md:pb-32 md:pt-24">
+    <section class="relative isolate pb-20 pt-14 md:pb-32 md:pt-24">
       <div class="dot-grid absolute inset-0 -z-10" aria-hidden="true"></div>
       <div class="absolute -left-48 top-20 -z-10 size-[560px] rounded-full bg-tone/12 blur-[130px]" aria-hidden="true"></div>
 
@@ -249,51 +249,12 @@ const serviceSchema = {
     </section>
 
     <!-- Preis -->
-    <section id="preis" class="scroll-mt-20 border-t border-border py-24 md:py-32">
-      <div class="wrap grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)] lg:gap-20">
-        <div class="lg:sticky lg:top-28">
-          <h2 class="section-title">Ein Paket. Ein Preis.</h2>
-          <p class="section-sub mt-5 max-w-[46ch]">
-            Sie bestellen das Praxis-Paket online. Wir bereiten Ihre Inhalte auf, erstellen die Website und übernehmen den laufenden Betrieb.
-          </p>
-          <div class="mt-8 rounded-2xl border border-border bg-card p-5 md:p-6">
-            <p class="font-medium">Nicht enthalten</p>
-            <ul class="mt-3 space-y-2 text-[15px] text-muted-foreground">
-              {['Domainkosten', 'Gebühren Ihres Kalender-Dienstes (zum Beispiel Doctolib oder samedi)', 'Fotografie', 'Weitergehende Texterstellung', 'Rechtsberatung'].map((t) => <li class="flex gap-2.5"><X className="mt-1 size-4 shrink-0 text-white/40" aria-hidden="true" />{t}</li>)}
-            </ul>
-            <p class="mt-4 text-sm text-muted-foreground">Erweiterungen und zusätzlichen Aufwand vereinbaren wir vorab.</p>
-          </div>
-          <a href="#vorbereitung" class="mt-6 inline-flex min-h-11 items-center gap-2 text-[15px] underline decoration-border underline-offset-4 hover:decoration-tone">Checkliste für Ihre Bestellung ansehen →</a>
-        </div>
-
-        <div class="relative rounded-3xl border border-border bg-card p-7 md:p-10">
-          <BeamFrame client:visible />
-          <p class="font-mono text-xs text-muted-foreground">docweb Komplettpaket</p>
-          <div class="mt-5 flex flex-wrap items-baseline gap-x-3">
-            <span class="text-6xl font-semibold tracking-tight">{DOCWEB.setupPrice}</span>
-            <span class="text-muted-foreground">einmalig</span>
-          </div>
-          <p class="mt-1 text-2xl"><span class="font-semibold">+ {DOCWEB.monthlyPrice}</span> <span class="text-muted-foreground">/ Monat</span></p>
-          <p class="mt-2 text-sm text-muted-foreground">inkl. USt. · {DOCWEB.minimumTermMonths} Monate Mindestlaufzeit ab Bestellung</p>
-
-          <div class="mt-6 rounded-2xl bg-secondary p-5 text-sm leading-relaxed">
-            <p><strong>Bei Bestellung: {DOCWEB.initialPrice}</strong> für Einrichtung und ersten Monat.</p>
-            <p class="mt-2 text-muted-foreground">Danach {DOCWEB.monthlyPrice} monatlich im Voraus. Einrichtung + {DOCWEB.minimumTermMonths} Monatsbeiträge: <strong class="text-foreground">{DOCWEB.minimumTotalPrice} inkl. USt.</strong>, zuzüglich Domainkosten.</p>
-            <p class="mt-2 text-muted-foreground">Nach der Mindestlaufzeit monatliche Verlängerung; Kündigungsfrist: ein Monat zum Monatsende.</p>
-          </div>
-
-          <ul class="mt-8 space-y-3.5 border-t border-border pt-8">
-            {included.map((i) => (
-              <li class="flex gap-3 text-[15px] leading-snug"><Check className="mt-0.5 size-4 shrink-0 text-tone" aria-hidden="true" /><span>{i}</span></li>
-            ))}
-          </ul>
-          <a href={DOCWEB.paymentLink} class={`${primary} mt-10 h-14 w-full text-base`}>Jetzt starten <ArrowRight className="size-4" aria-hidden="true" /></a>
-          <p class="mt-4 text-center text-sm text-muted-foreground">
-            Sichere Zahlung über Stripe · Es gelten die <a href="/docweb/agb" class="underline underline-offset-2">AGB für docweb</a>
-          </p>
-        </div>
-      </div>
-    </section>
+    <PackageOrder
+      name="docweb"
+      title="Ihre Praxiswebsite"
+      included={included}
+      exclusions="Zusätzlich zahlen Sie die Gebühren Ihres Kalenderdienstes. Fotografie, weitergehende Texterstellung und Rechtsberatung sind nicht enthalten."
+    />
 
   <section class="wrap py-16" aria-labelledby="guide-title">
     <h2 id="guide-title" class="text-3xl font-semibold tracking-tight">Arztpraxis-Website planen</h2>

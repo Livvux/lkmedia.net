@@ -2,6 +2,7 @@
 import type { HomeContent } from '../../lib/home-content';
 import type { Lang } from '../../lib/i18n';
 import ServiceLinks from './ServiceLinks.astro';
+import WebsitePackages from '../services/WebsitePackages.astro';
 import Arrow from '../Arrow.astro';
 
 interface Props { hero: HomeContent['hero']; lang: Lang }
@@ -20,8 +21,8 @@ const en = lang === 'en';
         <h1 class="display">{hero.title} <span class="quiet">{hero.quiet}</span></h1>
         <p class="intro">{hero.lede}</p>
         <div class="actions">
-          <a class="btn btn-primary btn-lg" href={hero.primary.href}>{hero.primary.label}<Arrow /></a>
-          <a class="btn btn-ghost btn-lg" href={hero.secondary.href}>{hero.secondary.label}<Arrow dir="right" /></a>
+          <a class="btn btn-primary btn-lg" href={hero.primary.href}>{hero.primary.label}<Arrow dir={en ? 'out' : 'right'} /></a>
+          <a class="btn btn-ghost btn-lg" href={hero.secondary.href}>{hero.secondary.label}<Arrow dir={en ? 'right' : 'out'} /></a>
         </div>
       </div>
       <div class="foot">
@@ -40,17 +41,20 @@ const en = lang === 'en';
     </div>
   </div>
   <ServiceLinks lang={lang} />
-  <section id="arbeit" class="project wrap" aria-labelledby="featured-project">
-    <div class="caption">
-      <h2 id="featured-project">StreamerLoft</h2>
-      <p>{en ? 'A WordPress kit for creators. Visitors can explore the design and schedule before downloading it.' : 'Ein WordPress-Kit für Creator. Design und Sendeplan lassen sich schon vor dem Download in der Vorschau erkunden.'}</p>
-      <a class="btn btn-ghost" href="/cases/streamerloft" hreflang="de">{en ? 'View case study (in German)' : 'Zur Fallstudie'}<Arrow /></a>
-    </div>
-    <div class="print studio-mount"><div class="capture" data-lightbox-content>
-      <img src="/cases/streamerloft.webp" width="1200" height="750" alt={en ? 'StreamerLoft homepage with a preview of the creator website' : 'StreamerLoft mit Vorschau einer Creator-Website'} decoding="async" />
-    </div></div>
-  </section>
 </header>
+
+{!en && <WebsitePackages compact />}
+
+<section id="arbeit" class="project wrap" aria-labelledby="featured-project">
+  <div class="caption">
+    <h2 id="featured-project">StreamerLoft</h2>
+    <p>{en ? 'A WordPress kit for creators. Visitors can explore the design and schedule before downloading it.' : 'Ein WordPress-Kit für Creator. Design und Sendeplan lassen sich schon vor dem Download in der Vorschau erkunden.'}</p>
+    <a class="btn btn-ghost" href="/cases/streamerloft" hreflang="de">{en ? 'View case study (in German)' : 'Zur Fallstudie'}<Arrow /></a>
+  </div>
+  <div class="print studio-mount"><div class="capture" data-lightbox-content>
+    <img src="/cases/streamerloft.webp" width="1200" height="750" alt={en ? 'StreamerLoft homepage with a preview of the creator website' : 'StreamerLoft mit Vorschau einer Creator-Website'} decoding="async" />
+  </div></div>
+</section>
 
 <script>
   // Spielt nur im Bild und ohne reduzierte Bewegung; preload="none" lädt bis dahin nur das Poster.
@@ -126,7 +130,7 @@ const en = lang === 'en';
   .actions .btn { gap: 14px; }
   .actions :global(.arrow-icon) { width: 18px; height: 18px; }
   .actions .btn-ghost { border-color: #ffffff52; }
-  .actions .btn-ghost :global(.arrow-icon) { rotate: 90deg; }
+  .actions :global(.arrow-icon.right) { rotate: 90deg; }
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 28px 32px; }
   .quote { padding-left: 18px; border-left: 2px solid var(--studio-sand); }
   blockquote { font-size: 16px; letter-spacing: -.01em; line-height: 1.45; }
@@ -191,6 +195,7 @@ const en = lang === 'en';
     }
     .pitch { padding-block: clamp(46px, 9vw, 68px) 0; }
     .pitch h1 { font-size: clamp(32px, 10.6vw, 64px); line-height: 1.06; }
+    :global(html[lang="de"]) .pitch h1 { font-size: min(9.6vw, 64px); }
     h1 span { font-size: .91em; }
     .intro { max-width: 43ch; margin-top: 18px; font-size: 16px; }
     .actions { gap: 8px; margin-top: 24px; }
@@ -209,6 +214,6 @@ const en = lang === 'en';
   }
   @media (max-width: 340px) {
     .actions .btn { padding-inline: 9px; }
-    .actions .btn-ghost :global(.arrow-icon) { display: none; }
+    .actions :global(.arrow-icon.right) { display: none; }
   }
 </style>

@@ -21,7 +21,7 @@ for (const offer of offers) {
   test(`services leads to the ${offer.title} checkout`, async ({ page }) => {
     await page.goto('/leistungen');
     const card = page.locator('article').filter({ has: page.getByRole('heading', { name: offer.title, exact: true }) });
-    await card.getByRole('link', { name: 'Paket ansehen & bestellen' }).click();
+    await card.getByRole('link', { name: 'Paket ansehen' }).click();
     await expect(page).toHaveURL(new RegExp(`${offer.href}/?$`));
     const checkout = page.locator('a[href^="https://buy.stripe.com/"]').first();
     await expect(checkout).toBeVisible();
@@ -113,5 +113,23 @@ for (const width of [320, 768, 1280]) {
     expect(errors).toEqual([]);
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: `test-results/services-${width}.png`, fullPage: true });
+  });
+}
+
+for (const offer of offers) {
+  test(`mobile comparison leads straight to ${offer.title} with costs and checkout in view`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/leistungen#branchen');
+    await page.locator('#branchen nav').getByRole('link', { name: offer.title }).click();
+    const card = page.getByRole('article', { name: offer.title });
+    await expect(card).toBeInViewport();
+    await expect(card).toContainText(offer.initial);
+    await card.getByRole('link', { name: /Zur Bestellung/ }).click();
+    await expect(page).toHaveURL(`${offer.href}#preis`);
+    const bill = page.locator('#preis .bill');
+    await expect(bill.getByText(offer.initial, { exact: true })).toBeInViewport();
+    await expect(bill.getByText(offer.total, { exact: true })).toBeInViewport();
+    await expect(bill.locator('a[href^="https://buy.stripe.com/"]')).toBeInViewport({ ratio: 1 });
   });
 }

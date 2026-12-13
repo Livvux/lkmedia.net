@@ -1,44 +1,55 @@
 ---
 import { alternatesFor, routeFor, getTranslations, type Lang } from '../lib/i18n';
+import { packageComparison, websitePackages } from '../lib/website-packages';
 import Arrow from './Arrow.astro';
+
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = getTranslations(lang);
-// Englisch zeigt nur, was es auf Englisch gibt; Arbeiten, Insights und Über sind deutsch.
-const items = lang === 'en'
-  ? [
-      { href: routeFor('wordpress', lang), label: t('nav.wordpress') },
-      { href: routeFor('ai', lang), label: t('nav.ai') },
-      { href: routeFor('development', lang), label: t('nav.development') },
-    ]
-  : [
-      { href: routeFor('services', lang), label: t('nav.services') },
-      { href: routeFor('produkte', lang), label: 'Produkte' },
-      { href: routeFor('cases', lang), label: t('nav.cases') },
-      { href: routeFor('blog', lang), label: t('nav.blog') },
-      { href: routeFor('about', lang), label: t('nav.about') },
-    ];
-const contactHref = routeFor('contact', lang);
-const copy = lang === 'en'
-  ? { skip: 'Skip to content', main: 'Main navigation', mobile: 'Mobile navigation', menu: 'Menu', close: 'Close menu', caption: 'Web · WordPress · AI', note: 'Websites, WordPress and AI systems from Rastatt, Germany.', switchLabel: 'Deutsche Version', switchText: 'DE' }
-  : { skip: 'Zum Inhalt springen', main: 'Hauptnavigation', mobile: 'Mobile Navigation', menu: 'Menü', close: 'Menü schließen', caption: 'Web · WordPress · KI', note: 'Websites, WordPress und KI-Systeme aus Rastatt.', switchLabel: 'English version', switchText: 'EN' };
-const menuLabel = copy.menu;
-const closeLabel = copy.close;
-const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
-// In der Navigation dasselbe Anliegen vorwählen wie im jeweiligen Hero.
-const service = currentPath === routeFor('wordpress', lang) ? 'wordpress'
-  : currentPath === routeFor('wineries', lang) ? 'development' : null;
-const serviceEnquiry = service && `${contactHref}?service=${service}#anfrage`;
-const other: Lang = lang === 'en' ? 'de' : 'en';
-// Sprachwechsel nur, wo es diese Seite in der anderen Sprache wirklich gibt.
-const switchHref = alternatesFor(currentPath)[other];
+const en = lang === 'en';
 const homeHref = routeFor('home', lang);
-const isCurrent = (href: string) => currentPath === href || (href !== homeHref && currentPath.startsWith(`${href}/`));
+const contactHref = routeFor('contact', lang);
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const other: Lang = en ? 'de' : 'en';
+const switchHref = alternatesFor(currentPath)[other];
+const current = (href: string) => currentPath === href ? 'page' : undefined;
+const section = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+const onPackage = websitePackages.some(({ href }) => current(href));
+const service = onPackage ? 'package' : current(routeFor('wordpress', lang)) ? 'wordpress'
+  : current(routeFor('wineries', lang)) ? 'development' : null;
+const serviceEnquiry = service && `${contactHref}?service=${service}#anfrage`;
+const services = [
+  { href: routeFor('wordpress', lang), label: t('nav.wordpress') },
+  { href: routeFor('ai', lang), label: t('nav.ai') },
+  { href: routeFor('development', lang), label: t('nav.development') },
+  ...(en ? [] : [
+    { href: routeFor('maintenance', lang), label: t('nav.maintenance') },
+    { href: routeFor('seo', lang), label: 'SEO & Optimierung' },
+  ]),
+];
+const industries = [
+  { href: routeFor('lawFirms', lang), label: 'Kanzleien' },
+  { href: routeFor('clinics', lang), label: 'Privatkliniken' },
+  { href: routeFor('realEstate', lang), label: 'Luxus-Immobilien' },
+  { href: routeFor('wineries', lang), label: 'Weingüter' },
+];
+const studio = [
+  { href: routeFor('about', lang), label: 'Über mich' },
+  { href: routeFor('blog', lang), label: 'Blog' },
+  { href: routeFor('guides', lang), label: 'Anleitungen' },
+  { href: routeFor('tools', lang), label: 'Kostenlose Tools' },
+];
+const products = routeFor('produkte', lang);
+const work = routeFor('cases', lang);
+const servicesHref = routeFor('services', lang);
+const copy = en
+  ? { skip: 'Skip to content', main: 'Main navigation', mobile: 'Mobile navigation', menu: 'Menu', close: 'Close menu', caption: 'Web · WordPress · AI', switchLabel: 'Deutsche Version', switchText: 'DE' }
+  : { skip: 'Zum Inhalt springen', main: 'Hauptnavigation', mobile: 'Mobile Navigation', menu: 'Menü', close: 'Menü schließen', caption: 'Web · WordPress · KI', switchLabel: 'English version', switchText: 'EN' };
 ---
 <a class="skip-link" href="#main-content">{copy.skip}</a>
-<header class:list={['nav', { 'studio-nav': currentPath === homeHref }]} data-site-header>
+<header class="nav" data-site-header>
   <nav class="nav-inner wrap" aria-label={copy.main}>
-    <a href={routeFor('home', lang)} class="nav-brand">
+    <a href={homeHref} class="nav-brand">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836.36 873.35" fill="currentColor" class="nav-logo" aria-hidden="true">
         <path d="M712.53,695.46l122.93,170.26c.99,1.38,1.2,4.24.44,5.12s-3.14,2.24-4.67,2.24l-179.68.26c-21.41.03-39.95-8.79-52.65-26.03l-187.57-257.86h-3.74s-.07,277.39-.07,277.39c0,3.08-2.27,5.48-5.17,5.48l-146.83-.08c-3.32,0-5.1-2-5.1-5.47V4.47c0-2.42,4.19-4.42,6.05-4.42l94.76.1c29.85,2.3,53.4,24.25,56.17,54.03l.3,454.32,154.92-197.1,77-99.1c10.11-14.56,25.73-25.63,44.15-25.66l144.2-.24c1.21,0,3.55.95,4.04,1.81.59,1.03.09,3.29-.68,5.06l-216.59,267.94-37.9,46.25,135.69,188Z"/>
         <path d="M113.77,871.76c-57.29-3.66-112.89-53.22-112.97-109.88L.19,337.09,0,6.34C0,2.75,1.93-.02,5.56,0l117.36.72c31.22,1.37,55.48,27.65,55.48,58.51l.02,807.52c0,3.63-2.91,5.57-5.96,5.54l-58.68-.53Z"/>
@@ -47,7 +58,48 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     </a>
 
     <ul class="nav-links">
-      {items.map((i) => <li><a href={i.href} class="nav-link" aria-current={isCurrent(i.href) ? 'page' : undefined}>{i.label}</a></li>)}
+      {en ? services.map(i => <li><a href={i.href} class="nav-link" aria-current={current(i.href)}>{i.label}</a></li>) : <>
+        <li>
+          <details name="main-nav">
+            <summary class:list={['nav-link', { active: current(servicesHref) || [...services, ...industries].some(i => current(i.href)) }]}>Leistungen</summary>
+            <div class="dropdown service-menu">
+              <div>
+                {services.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}<Arrow /></a>)}
+              </div>
+              <div class="industries">
+                <p>Individuelle Websites</p>
+                {industries.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}<Arrow /></a>)}
+              </div>
+              <a class="all" href={servicesHref} aria-current={current(servicesHref)}>Alle Leistungen <Arrow dir="right" /></a>
+            </div>
+          </details>
+        </li>
+        <li>
+          <details name="main-nav">
+            <summary class:list={['nav-link', { active: websitePackages.some(i => section(i.href)) }]}><span><span class="long">Website-</span>Pakete</span></summary>
+            <div class="dropdown package-menu">
+              {websitePackages.map(item => (
+                <a class="package-link" href={item.href} aria-current={current(item.href)}>
+                  <img src={item.image} alt="" width="80" height="50" loading="lazy" />
+                  <span>{item.title}<small>{item.benefit}</small></span><Arrow />
+                </a>
+              ))}
+              <a class="all" href={packageComparison}>Alle Pakete und Preise vergleichen <Arrow dir="right" /></a>
+            </div>
+          </details>
+        </li>
+        <li><a href={products} class:list={['nav-link', { active: section(products) }]} aria-current={current(products)}>Produkte</a></li>
+        <li><a href={work} class:list={['nav-link', { active: section(work) }]} aria-current={current(work)}>Referenzen</a></li>
+        <li>
+          <details name="main-nav">
+            <summary class:list={['nav-link', { active: studio.some(i => section(i.href)) }]}>Studio</summary>
+            <div class="dropdown end">
+              {studio.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}<Arrow /></a>)}
+              <a class="all" href={`${contactHref}#termin`}>Erstgespräch buchen <Arrow /></a>
+            </div>
+          </details>
+        </li>
+      </>}
     </ul>
 
     <div class="nav-right">
@@ -55,16 +107,18 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
           <circle cx="10" cy="10" r="8" /><ellipse cx="10" cy="10" rx="3.5" ry="8" /><path d="M2 10h16" />
         </svg>{copy.switchText}</a>}
-      <a href={serviceEnquiry || `${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={isCurrent(contactHref) ? 'page' : undefined}>{currentPath === homeHref ? <>{lang === 'en' ? 'Project enquiry' : 'Projekt anfragen'}<Arrow /></> : t('cta.start')}</a>
+      <a href={onPackage ? '#preis' : serviceEnquiry || `${contactHref}#anfrage`} class="btn btn-primary nav-cta" aria-current={current(contactHref)}>
+        {onPackage ? 'Zum Preis' : <><span class="long">{en ? 'Project enquiry' : 'Projekt anfragen'}</span><span class="short">{t('nav.contact')}</span></>}<Arrow dir={onPackage ? 'right' : 'out'} />
+      </a>
       <button
         type="button"
         class="nav-toggle"
-        aria-label={menuLabel}
+        aria-label={copy.menu}
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-menu-toggle
-        data-open-label={menuLabel}
-        data-close-label={closeLabel}
+        data-open-label={copy.menu}
+        data-close-label={copy.close}
       >
         <span class="block relative w-5 h-3.5" aria-hidden="true">
           <span class="absolute left-0 right-0 top-0 h-px bg-current transition-transform duration-300 ease-out origin-center" data-bar="top"></span>
@@ -74,19 +128,49 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     </div>
   </nav>
 </header>
+<script is:inline>
+  window.addEventListener('load', () => {
+    if (!document.querySelector('[data-site-header][data-ready]')) document.documentElement.classList.remove('js');
+  }, { once: true });
+</script>
 
 <nav id="mobile-menu" class="mobile-menu" data-menu-panel aria-label={copy.mobile} aria-hidden="true" inert hidden>
   <div class="mobile-menu-inner wrap">
-    <ul>
-      {[...items, { href: serviceEnquiry || contactHref, label: t('nav.contact') }].map((i) => (
-        <li class="mobile-item">
-          <a href={i.href} aria-current={isCurrent(i.href) ? 'page' : undefined}>
-            <span>{i.label}</span><span class="mobile-arrow"><Arrow /></span>
+    {!en && (
+      <section>
+        <a class="group-link" href={packageComparison}>Website-Pakete <span>Preise vergleichen <Arrow dir="right" /></span></a>
+        {websitePackages.map(item => (
+          <a class="package-link" href={item.href} aria-current={current(item.href)}>
+            <img src={item.image} alt="" width="80" height="50" loading="lazy" />
+            <span>{item.title}<small>{item.benefit}</small></span><Arrow />
           </a>
-        </li>
-      ))}
-    </ul>
-    <p class="mobile-note">{copy.note}</p>
+        ))}
+      </section>
+    )}
+    <section>
+      {!en && <a class="group-link" href={servicesHref} aria-current={current(servicesHref)}>Leistungen <Arrow dir="right" /></a>}
+      <div class="mobile-grid">
+        {services.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}</a>)}
+        {!en && <a href={products} aria-current={current(products)}>Produkte</a>}
+      </div>
+      {!en && <details class="industries">
+        <summary>Individuelle Websites</summary>
+        <div class="mobile-grid">
+          {industries.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}</a>)}
+        </div>
+      </details>}
+    </section>
+    <div class="mobile-grid more">
+      {en ? <>
+        <a href={routeFor('guides', lang)}>Guides</a>
+        <a href={routeFor('tools', lang)}>Free tools</a>
+      </> : <>
+        <a href={work} aria-current={current(work)}>Referenzen</a>
+        {studio.map(i => <a href={i.href} aria-current={current(i.href)}>{i.label}</a>)}
+      </>}
+      <a href={`${contactHref}#termin`}>{en ? 'Book a call' : 'Termin buchen'}</a>
+    </div>
+    <a class="btn btn-primary" href={serviceEnquiry || contactHref}>{t('nav.contact')}<Arrow /></a>
   </div>
 </nav>
 
@@ -96,189 +180,155 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
     top: 0;
     z-index: 50;
     border-bottom: 1px solid var(--border);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: color-mix(in srgb, var(--bg) 93%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
-  :global(.studio-page) .nav-inner { min-height: 72px; }
-  :global(.studio-page) .nav-brand-caption { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  :global(.studio-page) .nav-brand-name { font-size: 23px; letter-spacing: -.055em; }
-  :global(.studio-page) .nav-cta { --signal: var(--fg); }
-  :global(.studio-page) .nav-links { gap: clamp(0px, 1vw, 18px); }
-  :global(.studio-page) .nav-link { font-size: 14px; color: var(--fg); }
-  :global(.studio-page) .nav-link[aria-current="page"] { color: var(--signal); }
-  @media (min-width: 1000px) {
-    :global(.studio-page) .nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
-    :global(.studio-page) .nav-brand { justify-self: start; }
-    :global(.studio-page) .nav-right { justify-self: end; }
-  }
-  @media (max-width: 767px) {
-    :global(.studio-page) .nav-inner { min-height: 64px; }
-    .nav-lang svg { display: none; }
-    :global(.studio-page) .nav-brand-name { font-size: 19px; }
-  }
-  .nav-logo { width: 26px; height: 28px; }
-  .nav-brand-caption { display: block; margin-top: 5px; font-family: var(--font-mono); font-size: 10px; font-weight: 400; letter-spacing: .04em; color: var(--fg-dim); text-transform: uppercase; }
-  .nav-lang { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--fg-muted); transition: color 180ms; }
-  .nav-lang:hover { color: var(--fg); }
-  .nav-inner {
+  .nav-inner, .nav-brand, .nav-links, .nav-link, .nav-right, .nav-lang, .group-link, .group-link span {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    min-height: 72px;
-    padding-block: 8px;
   }
-  .nav-brand {
-    display: inline-flex;
-    align-items: center;
+  .nav-inner { justify-content: space-between; min-height: 72px; gap: 8px; padding-block: 8px; }
+  .nav-brand { gap: 10px; min-height: 44px; }
+  .nav-cta[href='#preis'] :global(.arrow-icon) { rotate: 90deg; }
+  .nav-logo { width: 26px; height: 28px; }
+  .nav-brand-name { font-size: 23px; letter-spacing: -.055em; font-weight: 550; line-height: 1; }
+  .nav-brand-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav-links { gap: clamp(2px, .75vw, 14px); }
+  .nav-links li { position: relative; }
+  .nav-link {
     gap: 10px;
     min-height: 44px;
-    color: var(--fg);
-    border-radius: 6px;
-  }
-  .nav-brand-name {
-    font-size: 20px;
-    font-weight: 550;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-  .nav-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 8px 14px;
+    padding: 8px 12px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
-    color: var(--fg-muted);
-    letter-spacing: -0.01em;
+    letter-spacing: -.015em;
+    text-wrap: nowrap;
     transition: color 180ms, background 180ms;
   }
-  .nav-link:hover,
-  .nav-link[aria-current='page'] {
-    background: #ffffff08;
-    color: var(--fg);
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin: -3px 1px 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    transition: transform 160ms;
   }
-  .nav-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .nav-cta {
-    margin-left: 8px;
-    display: none;
-    min-height: 40px;
-    padding: 10px 18px;
-    font-size: 13px;
-  }
-  .nav-toggle {
-    position: relative;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -8px;
-    border-radius: 50%;
-    color: var(--fg);
-    transition: background 180ms;
-  }
-  .nav-toggle:hover {
-    background: #ffffff0a;
-  }
-  :global(.js) .nav-toggle {
-    display: inline-flex;
-  }
-  :global(.js) .nav-links {
-    display: none;
-  }
-  .mobile-menu {
-    position: fixed;
-    inset: 72px 0 0;
-    z-index: 40;
+  details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+  .nav-link:hover, details[open] summary, .dropdown a:hover, .nav-toggle:hover { background: var(--accent-dim); }
+  .nav-link.active, .nav [aria-current]:not(.btn), .mobile-menu [aria-current], details[open] summary { color: var(--signal); }
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 300px;
+    max-height: calc(100dvh - 84px);
     overflow-y: auto;
     overscroll-behavior: contain;
+    padding: 8px;
     background: var(--bg-elev);
-    animation: menu-enter 220ms var(--ease-out);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    box-shadow: 0 18px 48px #0004;
   }
-  :global(.studio-page) .mobile-menu { top: 65px; }
-  .mobile-menu[hidden] {
-    display: none;
-  }
-  .mobile-menu-inner {
-    padding-top: 32px;
-    padding-bottom: max(32px, env(safe-area-inset-bottom));
-  }
-  .mobile-note {
-    font-size: 13px;
-    color: var(--fg-muted);
-    margin-top: 32px;
-  }
-  .mobile-item {
-    border-bottom: 1px solid var(--border);
-  }
-  .mobile-item a {
+  .service-menu { width: 540px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+  .service-menu .all { grid-column: 1 / -1; }
+  .service-menu .industries { border-left: 1px solid var(--border-strong); padding-left: 8px; }
+  .service-menu p { display: flex; align-items: center; min-height: 48px; padding-inline: 14px; font-size: 14px; color: var(--fg-muted); }
+  .mobile-menu summary { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; }
+  .package-menu { width: 380px; left: 50%; transform: translateX(-50%); }
+  .dropdown.end { left: auto; right: 0; }
+  .dropdown a, .package-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding-block: 18px;
-    font-size: clamp(25px, 6vw, 36px);
+    gap: 14px;
+    min-height: 48px;
+    font-size: 16px;
+    line-height: 1.35;
     font-weight: 500;
-    letter-spacing: -0.04em;
-    line-height: 1.3;
-    color: var(--fg-muted);
-    transition: color 180ms;
+    letter-spacing: -.02em;
   }
-  .mobile-item a:hover,
-  .mobile-item a[aria-current='page'] {
-    color: var(--fg);
+  .dropdown a { padding: 12px 14px; border-radius: 9px; }
+  .dropdown a :global(svg), .package-link :global(svg) { margin-left: auto; color: var(--fg-muted); }
+  .package-link img { width: 76px; height: auto; border-radius: 4px; }
+  .package-link small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; color: var(--fg-muted); letter-spacing: 0; }
+  .dropdown .all { margin-top: 6px; border-top: 1px solid var(--border-strong); border-radius: 0 0 9px 9px; color: var(--signal); font-size: 14px; }
+  .nav-right { gap: 12px; }
+  .nav-lang { gap: 6px; justify-content: center; min-width: 44px; min-height: 44px; font: 12px var(--font-mono); color: var(--fg-muted); }
+  .nav-lang:hover { color: var(--fg); }
+  .nav-cta { min-height: 42px; padding: 9px 17px; font-size: 13px; white-space: nowrap; }
+  :global(.studio-page) .nav-cta { --signal: var(--fg); }
+  .short, .nav-toggle, .mobile-menu[hidden] { display: none; }
+  .nav-toggle { align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -8px; border-radius: 50%; }
+  .mobile-menu {
+    position: fixed;
+    inset: 65px 0 0;
+    z-index: 49;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg);
   }
-  .mobile-arrow {
-    display: inline-flex;
-    color: var(--fg-dim);
+  .mobile-menu-inner { padding-block: 10px max(24px, env(safe-area-inset-bottom)); }
+  .group-link { justify-content: space-between; gap: 8px; min-height: 48px; font-size: 21px; font-weight: 520; letter-spacing: -.04em; }
+  .group-link span { gap: 5px; font-size: 13px; color: var(--signal); letter-spacing: -.01em; }
+  .mobile-menu .package-link { padding-block: 10px; border-top: 1px solid var(--border); }
+  .mobile-menu section { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-strong); }
+  .mobile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .mobile-grid a { display: flex; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.3; letter-spacing: -.02em; }
+  .more { color: var(--fg-muted); }
+  .mobile-menu .btn { width: 100%; margin-top: 12px; }
+  @media (min-width: 1120px) {
+    .nav-inner { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .nav-brand { justify-self: start; }
+    .nav-right { justify-self: end; }
   }
-  .mobile-arrow :global(.arrow-icon) { width: 20px; height: 20px; }
-  @keyframes menu-enter {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: none; }
+  @media (min-width: 768px) and (max-width: 1040px) {
+    .nav-links { gap: 0; }
+    .nav-link { padding-inline: 8px; font-size: 13px; }
+    .nav-brand-name { font-size: 19px; }
+    .nav-right { gap: 4px; }
+    .long, .nav-lang svg { display: none; }
+    .short { display: inline; }
+    .nav-cta { padding-inline: 11px; }
   }
-  @media (min-width: 768px) {
-    .nav-inner { flex-wrap: nowrap; }
-    .nav-links,
-    :global(.js) .nav-links { display: flex; }
-    .nav-cta { display: inline-flex; }
-    .nav-toggle,
-    :global(.js) .nav-toggle,
-    .mobile-menu { display: none; }
+  @media (min-width: 768px) and (max-width: 880px) {
+    .service-menu { left: -48px; }
+    .nav-brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   }
-  @media (min-width: 768px) and (max-width: 940px) {
-    :global(.studio-page) .nav-links { gap: 0; }
-    .nav-inner { gap:6px; }
-    .nav-link { padding-inline:8px; }
-    .nav-cta { white-space:nowrap; }
+  @media (max-width: 767px) {
+    .nav-inner { min-height: 64px; gap: 4px; }
+    .nav-right { gap: 0; }
+    .nav-lang svg { display: none; }
+    .nav-brand-name { font-size: 19px; }
+    .nav-cta { padding: 8px 11px; font-size: 12px; }
+    :global(.js) .nav .nav-toggle { display: inline-flex; }
+    :global(.js) .nav .nav-links { display: none; }
+    :global(html:not(.js)) .nav { position: relative; }
+    :global(html:not(.js)) .nav .nav-inner { flex-wrap: wrap; }
+    .service-menu { grid-template-columns: 1fr; }
+    .service-menu .industries { border: 0; padding: 0; }
+    .nav-links { order: 3; width: 100%; flex-wrap: wrap; }
+    .nav-links li { position: static; }
+    .nav-link { font-size: 13px; padding-inline: 6px; }
+    .dropdown, .dropdown.end { top: 100%; left: 0; width: 100%; transform: none; }
   }
-  @media (max-width:767px) {
-    .studio-nav .nav-inner { gap:4px; }
-    .studio-nav .nav-right { gap:0; }
-    .studio-nav .nav-cta { display:inline-flex; margin:0; padding:8px 11px; font-size:12px; }
-  }
-  @media (max-width:374px) {
-    .studio-nav .nav-cta :global(.arrow-icon) { display: none; }
-    .studio-nav .nav-inner { padding-inline:10px; }
-    .studio-nav .nav-brand { gap:5px; }
-    :global(.studio-page) .studio-nav .nav-brand-name { font-size:16px; }
-    .studio-nav .nav-logo { width:19px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mobile-menu { animation: none; }
+  @media (max-width: 374px) {
+    .nav-cta .long { display: none; }
+    .nav-cta .short { display: inline; }
+    .nav-brand { gap: 6px; }
+    .nav-brand-name { font-size: 17px; }
+    .nav-logo { width: 21px; }
+    .group-link { font-size: 18px; }
+    .group-link span { font-size: 12px; }
+    .mobile-grid a { font-size: 14px; }
+    .package-link small { font-size: 12px; }
+    .mobile-menu .package-link { gap: 9px; }
+    .package-link img { width: 54px; }
   }
 </style>
 
@@ -287,6 +337,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
   const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
   if (header && toggle && panel) {
+    header.dataset.ready = '';
     const barTop = header.querySelector<HTMLElement>('[data-bar="top"]');
     const barBottom = header.querySelector<HTMLElement>('[data-bar="bottom"]');
     const background = document.querySelectorAll<HTMLElement>('main, body > footer');
@@ -306,23 +357,56 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
         barTop.style.transform = open ? 'translateY(7px) rotate(45deg)' : '';
         barBottom.style.transform = open ? 'translateY(-6px) rotate(-45deg)' : '';
       }
-      if (open) panel.querySelector<HTMLAnchorElement>('a')?.focus();
-      else if (restoreFocus) toggle.focus();
+      if (open) {
+        panel.scrollTop = 0;
+        panel.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+      } else if (restoreFocus) toggle.focus();
     };
 
     toggle.addEventListener('click', () => setOpen(!isOpen()));
-    panel.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+    const menus = header.querySelectorAll<HTMLDetailsElement>('details');
+    const closeMenus = (except?: Element | null) => {
+      for (const menu of menus) {
+        if (menu !== except) menu.open = false;
+      }
+    };
+    for (const menu of menus) {
+      menu.querySelector('summary')?.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown') return;
+        event.preventDefault();
+        menu.open = true;
+        menu.querySelector('a')?.focus();
+      });
+    }
+    const dismiss = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest('a');
+      closeMenus(event.type === 'click' && link ? null : event.target.closest('details'));
+      if (event.type === 'click' && link && isOpen()) setOpen(false);
+    };
+    document.addEventListener('click', dismiss);
+    document.addEventListener('focusin', dismiss);
     panel.addEventListener('click', (event) => {
       if (event.target === panel) setOpen(false, true);
     });
     document.addEventListener('keydown', (event) => {
-      if (!isOpen()) return;
+      if (!isOpen()) {
+        if (event.key === 'Escape') {
+          const menu = header.querySelector<HTMLDetailsElement>('details[open]');
+          if (menu) {
+            menu.open = false;
+            menu.querySelector('summary')?.focus();
+          }
+        }
+        return;
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         setOpen(false, true);
       }
       if (event.key === 'Tab') {
-        const links = Array.from(panel.querySelectorAll<HTMLAnchorElement>('a'));
+        const links = Array.from(panel.querySelectorAll<HTMLElement>('a, summary'))
+          .filter(link => link.getClientRects().length > 0);
         const controls = [toggle, ...links];
         const index = controls.findIndex((control) => control === document.activeElement);
         if (event.shiftKey && index <= 0) {
@@ -335,6 +419,7 @@ const isCurrent = (href: string) => currentPath === href || (href !== homeHref &
       }
     });
     window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+      closeMenus();
       if (event.matches) setOpen(false);
     });
   }

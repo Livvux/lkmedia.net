@@ -59,6 +59,13 @@ describe('public Umami page ownership and privacy', () => {
 
 describe('conversion destinations', () => {
   it('reports only fixed goal names and target labels', () => {
+    expect(conversionLink('#preis', '/fahrschule-webdesign')).toEqual({ name: 'pricing_click', data: { target: 'fahrschulweb' } });
+    expect(conversionLink('#branchen', '/leistungen')).toEqual({ name: 'package_click', data: { target: 'comparison' } });
+    expect(conversionLink('https://other.example/docweb', '/')).toBeNull();
+    expect(conversionLink('/docweb/onboarding', '/')).toBeNull();
+    expect(conversionLink('#vorbereitung', '/docweb')).toBeNull();
+    expect(conversionLink('/handwerk#main-content', '/handwerk')).toBeNull();
+    expect(conversionLink('#main-content', '/kontakt')).toBeNull();
     expect(conversionLink('/kontakt?email=PRIVATE#PRIVATE', '/docweb')).toEqual({ name: 'contact_click', data: { target: 'form' } });
     expect(conversionLink('/kontakt#termin', '/')).toEqual({ name: 'contact_click', data: { target: 'appointment' } });
     expect(conversionLink('/en/contact?service=ai', '/en/wordpress')).toEqual({ name: 'contact_click', data: { target: 'form' } });

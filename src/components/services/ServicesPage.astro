@@ -1,7 +1,6 @@
 ---
-import { DOCWEB } from '../../lib/docweb';
+import WebsitePackages from './WebsitePackages.astro';
 import { FAHRSCHULWEB } from '../../lib/fahrschulweb';
-import { HANDWERKWEB } from '../../lib/handwerkweb';
 import { routeFor } from '../../lib/i18n';
 import { servicesContent } from '../../lib/services-content';
 import ServicesProof from './ServicesProof.astro';
@@ -17,32 +16,6 @@ const services = [
   { route: 'development', title: 'Webentwicklung', body: 'Individuelle Websites und Web-Anwendungen mit eigenen Abläufen und Schnittstellen.' },
   { route: 'seo', title: 'SEO & Optimierung', body: 'Analyse und Optimierung bestehender Websites, auch von anderen Anbietern.' },
 ] as const;
-const offers = [
-  {
-    name: 'docweb', href: '/docweb', price: DOCWEB,
-    title: 'Arztpraxen & Therapie',
-    audience: 'Ärzte · Zahnärzte · Psychotherapie',
-    body: 'Ihre Praxis, Ihr Team und Ihre Leistungen. Mit klaren Kontaktwegen und Ihrem Link zur Terminbuchung.',
-    image: '/images/docweb-demo.webp',
-    features: ['Terminbuchung verlinken', 'Sprechzeiten, Feiertage & Urlaub', 'Team & Praxisleistungen'],
-  },
-  {
-    name: 'fahrschulweb', href: '/fahrschule-webdesign', price: FAHRSCHULWEB,
-    title: 'Fahrschulen',
-    audience: 'Bis zu 3 Standorte inklusive',
-    body: 'Führerscheinklassen, Kurse und Preise übersichtlich präsentieren. Damit Fahrschüler den Weg zur Anmeldung finden.',
-    image: '/landing/shots/patricks-fahrschule-1440.webp',
-    features: ['Online-Anmeldung', 'Standorte & Theoriezeiten', 'Führerscheinklassen & Preise'],
-  },
-  {
-    name: 'handwerkweb', href: '/handwerk', price: HANDWERKWEB,
-    title: 'Handwerksbetriebe',
-    audience: 'Sanitär · Heizung · Klima · Elektro',
-    body: 'Zeigen Sie Ihre Leistungen und Referenzen. Projektanfragen mit Fotos und Bewerbungen kommen direkt bei Ihnen an.',
-    image: '/images/handwerkweb-demo.webp',
-    features: ['Projektanfrage mit Fotos', 'Referenzen & Einsatzgebiet', 'Bewerbungsformular'],
-  },
-];
 const steps = [
   ['Branche auswählen', 'Sehen Sie sich die Beispielwebsite, den Leistungsumfang und die Konditionen Ihres Pakets an.'],
   ['Online bestellen', 'Auf der Angebotsseite starten Sie den Stripe-Checkout. Anschließend tragen Sie Ihre Inhalte und Wünsche ein.'],
@@ -53,7 +26,8 @@ const steps = [
   <section class="services-hero wrap" aria-labelledby="services-heading">
     <header class="studio-intro">
       <h1 id="services-heading" class="display">Websites, WordPress und KI-Systeme. <span class="quiet">Geplant und gebaut in Rastatt.</span></h1>
-      <p class="lede">Ein Ansprechpartner vom ersten Gespräch bis zum Launch. Individuelle Projekte erhalten ein Festpreisangebot, für Praxen, Fahrschulen und Handwerk gibt es fertige Website-Pakete.</p>
+      <div><p class="lede">Ein Ansprechpartner vom ersten Gespräch bis zum Launch. Individuelle Projekte erhalten ein Festpreisangebot, für Praxen, Fahrschulen und Handwerk gibt es Website-Pakete.</p>
+      <a class="decision-link" href="#branchen">Pakete und Preise vergleichen <Arrow dir="right" /></a></div>
     </header>
     <ol class="service-rows">
       {services.map((item) => (
@@ -68,36 +42,7 @@ const steps = [
     </ol>
   </section>
 
-  <section id="branchen" class="wrap industries" aria-labelledby="packages-heading">
-    <div class="packages-head">
-      <h2 id="packages-heading" class="section-title">Website-Pakete zum Festpreis</h2>
-      <p class="section-sub">Für Arztpraxen, Fahrschulen und Handwerksbetriebe. Leistungen und Preise ansehen, direkt online bestellen – wir kümmern uns um die Umsetzung.</p>
-    </div>
-    <div class="offers">
-      {offers.map((offer) => (
-        <article class="offer">
-          <a class="preview" href={offer.href}>
-            <div class="preview-bar"><span aria-hidden="true">● ● ●</span><span>{offer.name}</span><Arrow /></div>
-            <img src={offer.image} alt={`Website-Beispiel für ${offer.title}`} width="1440" height="900" loading="lazy" decoding="async" />
-          </a>
-          <div class="offer-content">
-            <h3>{offer.title}</h3>
-            <p class="audience">{offer.audience}</p>
-            <p class="offer-body">{offer.body}</p>
-            <ul>{offer.features.map((feature) => <li><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{feature}</li>)}</ul>
-            <div class="price">
-              <p><strong>{offer.price.setupPrice}</strong> einmalig</p>
-              <p class="monthly">+ {offer.price.monthlyPrice} / Monat</p>
-              <p class="terms">inkl. USt. · {offer.price.minimumTermMonths} Monate Mindestlaufzeit ab Bestellung</p>
-              <p class="total">Mindestens <strong>{offer.price.minimumTotalPrice}</strong> für Einrichtung und {offer.price.minimumTermMonths} Monate, zuzüglich Domainkosten.</p>
-            </div>
-            <a class="btn btn-primary" href={offer.href}>Paket ansehen & bestellen<Arrow dir="right" /></a>
-          </div>
-        </article>
-      ))}
-    </div>
-    <p class="offer-note">Alle Preise enthalten USt. Domainkosten kommen hinzu. Gebühren externer Dienste, etwa eines Praxiskalenders, sind nicht enthalten. Den vollständigen Leistungsumfang und die Vertragsbedingungen finden Sie auf der jeweiligen Angebotsseite. Die Bestellung erfolgt dort über Stripe.</p>
-  </section>
+  <WebsitePackages />
 
   <section class="section wrap studio-intro" aria-labelledby="addons">
     <h2 class="section-title" id="addons">Einzelne Funktionen für Ihre Website</h2>
@@ -167,31 +112,6 @@ const steps = [
     .service-rows a:hover .row-arrow { color: var(--fg); }
     .service-rows a:hover .row-arrow :global(.arrow-icon) { transform: translate(3px, -3px); }
   }
-  .industries { padding-top: var(--section-space); scroll-margin-top: 100px; }
-  .packages-head { max-width: 760px; margin-bottom: 48px; }
-  .packages-head .section-sub { margin-top: 20px; }
-  .offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  .offer { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
-  .preview { display: block; border-bottom: 1px solid var(--border-strong); }
-  .preview-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); }
-  .preview-bar > span:first-child { color: var(--fg-faint); font-size: 8px; }
-  .preview img { display: block; width: 100%; aspect-ratio: 1.6; object-fit: cover; object-position: top; }
-  .offer-content { display: flex; flex-direction: column; flex: 1; padding: 32px; }
-  .offer h3 { font-size: clamp(24px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.2; }
-  .audience { margin-top: 10px; font-size: 12px; color: var(--fg-muted); }
-  .offer-body { margin-top: 22px; font-size: 15px; line-height: 1.65; color: var(--fg-muted); }
-  .offer ul { margin-block: 24px 32px; font-size: 14px; line-height: 1.6; }
-  .offer li + li { margin-top: 10px; }
-  .offer li { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; }
-  .offer li svg { align-self: center; color: var(--fg-dim); }
-  .price { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); font-size: 13px; color: var(--fg-muted); }
-  .price strong { font-size: 30px; font-weight: 500; letter-spacing: -0.03em; color: var(--fg); }
-  .monthly { margin-top: 4px; font-size: 16px; color: var(--fg); }
-  .terms { margin-top: 12px; font-size: 11px; line-height: 1.6; }
-  .total { margin-top: 12px; line-height: 1.7; }
-  .total strong { font-size: inherit; letter-spacing: normal; }
-  .offer .btn { margin-top: 24px; padding-inline: 12px; font-size: 14px; }
-  .offer-note { max-width: 820px; margin-top: 24px; font-size: 13px; line-height: 1.7; color: var(--fg-muted); }
   .decision { margin-top: var(--section-space); padding-block: var(--section-space); scroll-margin-top: 100px; }
   .decision .section-sub { max-width: 760px; margin-top: 20px; }
   .decision-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
@@ -212,12 +132,11 @@ const steps = [
   .custom > div { max-width: 700px; }
   .custom h2 { margin-bottom: 16px; font-size: 32px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
   .custom .btn { flex-shrink: 0; }
-  @media (max-width: 1000px) { .offers { gap: 16px; } .offer-content { padding: 20px; } }
-  @media (max-width: 820px) { .offers, .order-process ol, .decision-options, .planning-guides ul { grid-template-columns: 1fr; } .offer { max-width: 560px; width: 100%; } .custom { flex-direction: column; align-items: flex-start; } }
+  @media (max-width: 820px) { .order-process ol, .decision-options, .planning-guides ul { grid-template-columns: 1fr; } .custom { flex-direction: column; align-items: flex-start; } }
   @media (max-width: 700px) {
     .row-arrow { grid-area: 1 / 2; }
     .service-rows a { grid-template-columns: minmax(0, 1fr) 24px; gap: 10px 12px; }
     .row-body { grid-column: 1; grid-row: 2; }
   }
-  @media (max-width: 640px) { .order-process { padding-block: 64px; } .custom h2 { font-size: 28px; } .offer-content { padding: 24px; } }
+  @media (max-width: 640px) { .order-process { padding-block: 64px; } .custom h2 { font-size: 28px; } }
 </style>

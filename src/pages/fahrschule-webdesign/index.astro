@@ -1,4 +1,5 @@
 ---
+import PackageOrder from '../../components/product/PackageOrder.astro';
 import Base from '../../layouts/Base.astro';
 import FeatureSplit from '../../components/home/FeatureSplit.astro';
 import ProcessSteps from '../../components/home/ProcessSteps.astro';
@@ -11,8 +12,6 @@ import { FAHRSCHULWEB } from '../../lib/fahrschulweb';
 const url = 'https://lkmedia.net/fahrschule-webdesign';
 const contact = routeFor('contact', 'de');
 const caseStudy = '/case-study-patricks-fahrschule-local-seo';
-const checkoutHref = FAHRSCHULWEB.paymentLink || `${contact}#termin`;
-const checkoutLabel = FAHRSCHULWEB.paymentLink ? 'Jetzt starten' : 'Gespräch vereinbaren';
 
 const seo = {
   title: 'Fahrschul-Website erstellen lassen: Preis & Funktionen',
@@ -212,7 +211,7 @@ const crumbs = breadcrumbs([
       <div class="hero-actions" data-rise style="--d:360ms">
         <a href="#rundgang" class="btn btn-ghost btn-lg">Website-Rundgang ansehen</a>
         <a href="#preis" class="btn btn-primary btn-lg">
-          Paket ansehen · {FAHRSCHULWEB.setupPrice}
+          Paket ansehen
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <a href={`${contact}#termin`} class="mono-link">Erst sprechen? 15-min-Call</a>
@@ -432,48 +431,12 @@ const crumbs = breadcrumbs([
   </section>
 
   <!-- Preis -->
-  <section id="preis" aria-labelledby="preis-title" class="block scroll-mt-20">
-    <div class="wrap price-grid">
-      <div>
-        <div class="eyebrow">Fahrschul-Paket</div>
-        <h2 id="preis-title" class="section-title mt-4">Ein Paket. Ein Preis. Direkt online bestellen.</h2>
-        <p class="section-sub mt-5">
-          Sie bestellen online, tragen Ihre Daten ein, wir bauen und betreiben Ihre Website. Ändern können Sie danach
-          alles – über Ihren persönlichen Änderungs-Link.
-        </p>
-        <p class="card-body mt-5">
-          Nicht enthalten: Domainkosten, Fotografie, Texterstellung über Ihre Angaben hinaus und Rechtsberatung.
-          Mehr als {FAHRSCHULWEB.includedLocations} Standorte, weitere Sprachen oder ein Umzug Ihrer bestehenden Website?
-          {' '}<a href={`${contact}#termin`} class="underline underline-offset-4">Klären wir vorab im Gespräch.</a>
-        </p>
-        <a href="#vorbereitung" class="mono-link mt-6">Checkliste für Ihre Bestellung →</a>
-      </div>
-      <div class="card price">
-        <div class="stat-label">FAHRSCHUL-KOMPLETTPAKET</div>
-        <div class="price-main"><span>{FAHRSCHULWEB.setupPrice}</span> <small>einmalig</small></div>
-        <div class="price-monthly"><strong>+ {FAHRSCHULWEB.monthlyPrice}</strong> <small>/ Monat</small></div>
-        <p class="card-body">inkl. USt. · {FAHRSCHULWEB.minimumTermMonths} Monate Mindestlaufzeit ab Bestellung</p>
-        <div class="price-terms">
-          <p><strong>Bei Bestellung: {FAHRSCHULWEB.initialPrice}</strong> für Einrichtung und ersten Monat.</p>
-          <p>Danach {FAHRSCHULWEB.monthlyPrice} monatlich im Voraus. Einrichtung + {FAHRSCHULWEB.minimumTermMonths} Monate: <strong>{FAHRSCHULWEB.minimumTotalPrice}</strong> inkl. USt., zzgl. Domain.</p>
-          <p>Danach monatlich kündbar, Frist ein Monat zum Monatsende.</p>
-        </div>
-        <ul class="price-list">
-          {included.map((i) => (
-            <li>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span>{i}</span>
-            </li>
-          ))}
-        </ul>
-        <a href={checkoutHref} class="btn btn-primary btn-lg price-cta">{checkoutLabel} →</a>
-        <a href={FAHRSCHULWEB.demoUrl} class="btn btn-lg price-cta" style="margin-top: 12px" rel="noopener">Demo ansehen</a>
-        <p class="price-note">
-          Sichere Zahlung über Stripe · Es gelten die <a href="/fahrschule-webdesign/agb" class="underline underline-offset-4">AGB für das Fahrschul-Paket</a>
-        </p>
-      </div>
-    </div>
-  </section>
+  <PackageOrder
+    name="fahrschulweb"
+    title="Ihre Fahrschul-Website"
+    included={included}
+    exclusions={`Fotografie, zusätzliche Texte und Rechtsberatung sind nicht enthalten. Weitere Sprachen, einen Umzug oder mehr als ${FAHRSCHULWEB.includedLocations} Standorte klären wir vorab.`}
+  />
 
   <section class="wrap py-16" aria-labelledby="guide-title">
     <h2 id="guide-title" class="text-3xl font-semibold tracking-tight">Kosten und Funktionen einer Fahrschul-Website</h2>
@@ -833,78 +796,6 @@ const crumbs = breadcrumbs([
       grid-template-columns: repeat(2, 1fr);
     }
   }
-  .price-grid {
-    display: grid;
-    gap: 48px;
-    align-items: start;
-  }
-  @media (min-width: 1024px) {
-    .price-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-  .price {
-    padding: clamp(28px, 4vw, 44px);
-  }
-  .price-main {
-    margin-top: 16px;
-    font-size: clamp(40px, 5vw, 56px);
-    font-weight: 600;
-    letter-spacing: -0.04em;
-    line-height: 1;
-  }
-  .price-main small,
-  .price-monthly small {
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--fg-dim);
-  }
-  .price-monthly {
-    margin-top: 8px;
-    font-size: 20px;
-  }
-  .price-terms {
-    display: grid;
-    gap: 8px;
-    margin-top: 24px;
-    padding: 20px 0;
-    border-block: 1px solid var(--border);
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--fg-muted);
-  }
-  .price-terms strong {
-    color: var(--fg);
-  }
-  .price-list {
-    display: grid;
-    gap: 12px;
-    margin-top: 28px;
-    font-size: 15px;
-  }
-  .price-list li {
-    display: flex;
-    gap: 12px;
-  }
-  .price-list svg {
-    flex-shrink: 0;
-    margin-top: 4px;
-    color: var(--ok);
-  }
-  .price-cta {
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-top: 36px;
-  }
-  .price-note {
-    margin-top: 12px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--fg-dim);
-  }
-
   @media (max-width: 820px) {
     .browser {
       transform: none;

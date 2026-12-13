@@ -1,11 +1,11 @@
 ---
+import PackageOrder from '../../components/product/PackageOrder.astro';
 import Base from '../../layouts/Base.astro';
 import ProductShell from '../../components/product/ProductShell.astro';
 import ProductFaq from '../../components/product/ProductFaq.astro';
 import Process from '../../components/product/Process.astro';
 import InboxDemo from '../../components/product/InboxDemo';
 import MailPreview from '../../components/product/MailPreview';
-import BeamFrame from '../../components/product/BeamFrame';
 import { Marquee } from '../../components/ui/marquee';
 import { buttonVariants } from '../../components/ui/button';
 import { Wrench, Zap, Layers, Check, ArrowRight, ArrowUpRight, MapPin, Briefcase, ImageIcon, ShieldCheck } from 'lucide-react';
@@ -20,8 +20,6 @@ const seo = {
 };
 
 const TONE = 'oklch(0.78 0.165 55)';
-const ctaHref = HANDWERKWEB.paymentLink || '/kontakt#termin';
-const ctaLabel = HANDWERKWEB.paymentLink ? 'Jetzt starten' : 'Gespräch vereinbaren';
 
 const primary = buttonVariants({ size: 'lg', className: 'h-12 rounded-full bg-tone px-7 text-base text-tone-foreground hover:bg-tone/90' });
 const ghost = buttonVariants({ variant: 'outline', size: 'lg', className: 'h-12 rounded-full px-7 text-base' });
@@ -86,10 +84,10 @@ const serviceSchema = {
 };
 ---
 <Base seo={seo} jsonLd={[serviceSchema]}>
-  <ProductShell tone={TONE} priceText={`${HANDWERKWEB.setupPrice} + ${HANDWERKWEB.monthlyPrice}/Monat`}>
+  <ProductShell tone={TONE}>
 
     <!-- Hero -->
-    <section data-hero class="relative isolate pb-20 pt-14 md:pb-32 md:pt-24">
+    <section class="relative isolate pb-20 pt-14 md:pb-32 md:pt-24">
       <div class="dot-grid absolute inset-0 -z-10" aria-hidden="true"></div>
       <div class="absolute -right-40 -top-40 -z-10 size-[620px] rounded-full bg-tone/15 blur-[120px]" aria-hidden="true"></div>
 
@@ -240,43 +238,12 @@ const serviceSchema = {
     <Process title="So läuft es ab." steps={steps} note={{ after: 2, text: 'in der Regel 7 Werktage' }} />
 
     <!-- Preis -->
-    <section id="preis" class="scroll-mt-20 border-t border-border py-24 md:py-32">
-      <div class="wrap grid grid-cols-[minmax(0,1fr)] items-start gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.1fr)] lg:gap-20">
-        <div class="lg:sticky lg:top-28">
-          <h2 class="section-title">Ein Paket. Ein Preis.</h2>
-          <p class="section-sub mt-5 max-w-[44ch]">
-            Kein Angebot, kein Baukasten, keine Agentur-Stundensätze. Wir bauen und betreuen Ihre Website, zeigen Ihre Arbeit und sorgen dafür, dass Anfragen mit den richtigen Angaben ankommen.
-          </p>
-          <a href="/kontakt#termin" class="mt-6 inline-flex min-h-11 items-center gap-2 text-[15px] underline decoration-border underline-offset-4 hover:decoration-tone">Erst kurz sprechen? 15 Minuten, unverbindlich →</a>
-        </div>
-
-        <div class="relative rounded-3xl border border-border bg-card p-7 md:p-10">
-          <BeamFrame client:visible />
-          <p class="font-mono text-xs text-muted-foreground">handwerkweb Komplettpaket</p>
-          <div class="mt-5 flex flex-wrap items-baseline gap-x-3">
-            <span class="text-6xl font-semibold tracking-tight">{HANDWERKWEB.setupPrice}</span>
-            <span class="text-muted-foreground">einmalig</span>
-          </div>
-          <p class="mt-1 text-2xl"><span class="font-semibold">+ {HANDWERKWEB.monthlyPrice}</span> <span class="text-muted-foreground">/ Monat</span></p>
-          <p class="mt-2 text-sm text-muted-foreground">inkl. USt. · {HANDWERKWEB.minimumTermMonths} Monate Mindestlaufzeit ab Bestellung</p>
-          <div class="mt-4 space-y-2 text-sm leading-relaxed text-muted-foreground">
-            <p>Erste Zahlung: <strong class="text-foreground">{HANDWERKWEB.initialPrice}</strong> für Einrichtung und ersten Monat. Danach {HANDWERKWEB.monthlyPrice} monatlich im Voraus.</p>
-            <p>Einrichtung + {HANDWERKWEB.minimumTermMonths} Monate: <strong class="text-foreground">{HANDWERKWEB.minimumTotalPrice}</strong> inkl. USt., zuzüglich Domainkosten.</p>
-            <p>Danach Verlängerung um jeweils einen Monat, kündbar mit einem Monat Frist zum Monatsende per E-Mail.</p>
-            <p>Nicht enthalten: Domainkosten, CRM, Stellenportale Dritter und Rechtsberatung. Zusätzliche Funktionen sowie neue Fotos oder umfangreiche Texte klären wir vor der Bestellung.</p>
-          </div>
-          <ul class="mt-8 space-y-3.5 border-t border-border pt-8">
-            {included.map((i) => (
-              <li class="flex gap-3 text-[15px] leading-snug"><Check className="mt-0.5 size-4 shrink-0 text-tone" aria-hidden="true" /><span>{i}</span></li>
-            ))}
-          </ul>
-          <a href={ctaHref} class={`${primary} mt-10 h-14 w-full text-base`}>{ctaLabel} <ArrowRight className="size-4" aria-hidden="true" /></a>
-          <p class="mt-4 text-center text-sm text-muted-foreground">
-            Sichere Zahlung über Stripe · Es gelten die <a href="/handwerk/agb" class="underline underline-offset-2">AGB für handwerkweb</a>
-          </p>
-        </div>
-      </div>
-    </section>
+    <PackageOrder
+      name="handwerkweb"
+      title="Ihre Handwerker-Website"
+      included={included}
+      exclusions="CRM, externe Stellenportale und Rechtsberatung sind nicht enthalten. Neue Fotos, umfangreiche Texte und zusätzliche Funktionen klären wir vorab."
+    />
 
   <section class="wrap py-16" aria-labelledby="guide-title">
     <h2 id="guide-title" class="text-3xl font-semibold tracking-tight">Webdesign für Handwerker planen</h2>

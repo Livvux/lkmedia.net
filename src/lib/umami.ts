@@ -62,7 +62,13 @@ interface UmamiPayload {
   url: string;
   title: string;
   referrer: string;
-  name?: "contact_click" | "checkout_click" | "demo_click" | "ai_demo";
+  name?:
+    | "contact_click"
+    | "checkout_click"
+    | "demo_click"
+    | "ai_demo"
+    | "package_click"
+    | "pricing_click";
   data?: { target: string };
 }
 
@@ -73,6 +79,11 @@ export function conversionLink(
 ): Pick<UmamiPayload, "name" | "data"> | null {
   let url: URL;
   try {
+    // A skip link or jump to the FAQ is not a contact or package selection.
+    if (href.startsWith("#")) {
+      if (!["#pakete", "#branchen", "#preis"].includes(href)) return null;
+      href = pagePath + href;
+    }
     url = new URL(href, "https://lkmedia.net");
   } catch {
     return null;
@@ -97,6 +108,21 @@ export function conversionLink(
     "/handwerk": "handwerkweb",
     "/fahrschule-webdesign": "fahrschulweb",
   };
+  if (PRODUCTION_HOSTS.has(url.hostname)) {
+    const path = publicUmamiPath(url.pathname);
+    if (path === "/" && url.hash === "#pakete") {
+      return { name: "package_click", data: { target: "overview" } };
+    }
+    if (path === "/leistungen" && url.hash === "#branchen") {
+      return { name: "package_click", data: { target: "comparison" } };
+    }
+    if (path && Object.hasOwn(products, path) && (!url.hash || url.hash === "#preis")) {
+      return {
+        name: url.hash === "#preis" ? "pricing_click" : "package_click",
+        data: { target: products[path] },
+      };
+    }
+  }
   const product = products[pagePath];
   if (product && url.hostname === "buy.stripe.com" && /^\/[a-zA-Z0-9]+$/.test(url.pathname)) {
     return { name: "checkout_click", data: { target: product } };

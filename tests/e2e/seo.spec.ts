@@ -72,5 +72,5 @@ test('homepage hero renders without waiting for deferred scripts', async ({ page
   await expect(page.locator('h1')).toBeVisible();
   await expect(page.locator('main header.hero [data-reveal]')).toHaveCount(0);
   // Das Projektbild lädt auch ohne JavaScript.
-  await expect(page.locator('main header.hero img')).toBeVisible();
+  await expect(page.locator('#arbeit img')).toBeVisible();
 });

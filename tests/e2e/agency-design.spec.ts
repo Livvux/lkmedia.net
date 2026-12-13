@@ -6,10 +6,11 @@ test('homepage connects hero, services, work evidence and the project enquiry', 
   await expect(page.locator('.nav-brand-name')).toContainText('lk media');
   await expect(page.locator('.nav-logo')).toBeVisible();
   const hero = page.locator('main header.hero');
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('WordPress und KI für Ihr Unternehmen.');
-  await hero.getByRole('link', { name: /Projekt ansehen/ }).click();
-  await expect(page).toHaveURL(/#arbeit$/);
-  await expect(page.locator('#arbeit h2')).toBeInViewport();
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Websites, WordPress und KI aus Rastatt.');
+  await hero.getByRole('link', { name: 'Pakete & Preise' }).click();
+  await expect(page).toHaveURL(/#pakete$/);
+  await expect(page.locator('#pakete h2')).toBeInViewport();
+  await expect(page.locator('#arbeit a[href="/cases/streamerloft"]')).toBeVisible();
 
   await expect(page.locator('#arbeiten .more a')).toHaveCount(6);
 

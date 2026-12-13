@@ -70,7 +70,7 @@ for (const device of [
       await expect(page).toHaveURL(/#preis$/);
       await expect(page.locator('#preis').getByRole('heading', { level: 2 })).toBeInViewport();
 
-      const checkout = page.getByRole('link', { name: /Jetzt starten/ });
+      const checkout = page.getByRole('link', { name: /Weiter zur Zahlung bei Stripe/ });
       await expect(checkout).toHaveAttribute('href', /^https:\/\/buy\.stripe\.com\//);
       await expectKeyboardAccessible(checkout);
 

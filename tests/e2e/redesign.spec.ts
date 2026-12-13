@@ -46,6 +46,7 @@ test('desktop navigation connects offers, project evidence and an accessible enq
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const navigation = page.locator('[data-site-header] nav');
+  await navigation.locator('summary', { hasText: 'Leistungen' }).click();
   await navigation.locator('a[href="/leistungen"]').click();
   await expect(page).toHaveURL(/\/leistungen$/);
   await expect(navigation.locator('a[href="/leistungen"]')).toHaveAttribute('aria-current', 'page');
@@ -149,7 +150,8 @@ test('navigation remains usable when deferred assets fail to load', async ({ pag
     await page.locator('[data-menu-panel] a[href="/leistungen"]').click();
   } else {
     const navigation = page.getByRole('navigation', { name: 'Hauptnavigation', exact: true });
-    await navigation.getByRole('link', { name: 'Leistungen', exact: true }).click();
+    await navigation.locator('summary', { hasText: 'Leistungen' }).click();
+    await navigation.getByRole('link', { name: 'Alle Leistungen', exact: true }).click();
   }
   await expect(page).toHaveURL(/\/leistungen$/);
 });

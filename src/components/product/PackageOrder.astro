@@ -1,0 +1,104 @@
+---
+import { routeFor } from '../../lib/i18n';
+import { websitePackages } from '../../lib/website-packages';
+import Arrow from '../Arrow.astro';
+import BeamFrame from './BeamFrame';
+
+interface Props {
+  name: (typeof websitePackages)[number]['name'];
+  title: string;
+  included: string[];
+  exclusions: string;
+}
+
+const { name, title, included, exclusions } = Astro.props;
+const { price, href } = websitePackages.find(item => item.name === name)!;
+const contact = routeFor('contact', 'de');
+---
+<section id="preis" aria-labelledby="preis-title" data-no-reveal>
+  <div class="wrap order">
+    <h2 class="section-title" id="preis-title">{title}</h2>
+    <div class="bill">
+      {name !== 'fahrschulweb' && <BeamFrame client:visible />}
+      <dl>
+        <div><dt>Einrichtung</dt><dd>{price.setupPrice}</dd></div>
+        <div><dt>Erster Monat</dt><dd>{price.monthlyPrice}</dd></div>
+        <div class="due"><dt>Bei Bestellung</dt><dd>{price.initialPrice}</dd></div>
+        <div><dt>Danach monatlich im Voraus</dt><dd>{price.monthlyPrice}</dd></div>
+        <div><dt>Gesamt für {price.minimumTermMonths} Monate</dt><dd>{price.minimumTotalPrice}</dd></div>
+      </dl>
+      <p>Alle Preise inkl. USt., zuzüglich Domainkosten. Die Mindestlaufzeit beträgt {price.minimumTermMonths} Monate ab Bestellung. Danach verlängert sich der Vertrag monatlich. Sie können mit einem Monat Frist zum Monatsende per E-Mail kündigen.</p>
+      <p>{exclusions}</p>
+      <a class="btn btn-primary btn-lg" href={price.paymentLink || `${contact}#termin`}>
+        {price.paymentLink ? 'Weiter zur Zahlung bei Stripe' : 'Gespräch vereinbaren'}<Arrow />
+      </a>
+      <div class="help">
+        <a href={`${href}/agb`}>AGB für {name}</a>
+        <a href={`${contact}?service=package#anfrage`}>Frage zum Paket stellen</a>
+      </div>
+    </div>
+    <div class="scope">
+      <h3>Das ist enthalten</h3>
+      <ul>
+        {included.map(item => (
+          <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>{item}</li>
+        ))}
+      </ul>
+      <h3>Nach der Bestellung</h3>
+      <p>Sie tragen Ihre Angaben ein und laden Logo und Bilder hoch. {price.deliveryPromise}</p>
+      <div class="help">
+        {name !== 'handwerkweb' && <a href="#vorbereitung">Checkliste für Ihre Bestellung <Arrow /></a>}
+        <a href={price.demoUrl} target="_blank" rel="noopener noreferrer">Live-Demo ansehen <Arrow /></a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #preis { border-top: 1px solid var(--border); padding-block: clamp(24px, 4vw, 64px) var(--section-space); }
+  .order {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px clamp(36px, 6vw, 96px);
+    align-items: start;
+  }
+  .bill {
+    grid-area: 1 / 2 / 3;
+    overflow: clip;
+    position: relative;
+    padding: clamp(20px, 3vw, 40px);
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    background: var(--bg-card);
+  }
+  dl { display: grid; gap: 10px; font-size: 15px; color: var(--fg-muted); line-height: 1.4; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  dd { color: var(--fg); white-space: nowrap; font-weight: 540; font-variant-numeric: tabular-nums; }
+  .due { margin-block: 4px; padding-block: 16px; border-block: 1px solid var(--border-strong); color: var(--fg); font-weight: 540; font-size: 18px; letter-spacing: -.025em; }
+  .due dd { font-size: clamp(26px, 3vw, 42px); letter-spacing: -.05em; line-height: 1; }
+  .bill p { margin-top: 16px; font-size: 14px; line-height: 1.5; color: var(--fg-muted); }
+  .bill p + p { margin-top: 10px; }
+  .bill .btn { width: 100%; margin-top: 24px; padding-inline: 12px; }
+  .help { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; }
+  .help a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--fg-dim); }
+  .help a:hover { text-decoration-color: currentColor; }
+  .bill .help { justify-content: space-between; }
+  h3 { font-weight: 530; font-size: 21px; letter-spacing: -.03em; margin-bottom: 12px; }
+  .scope { font-size: 15px; }
+  ul { display: grid; gap: 12px; margin-bottom: 30px; }
+  li { display: flex; gap: 12px; }
+  li svg { flex: none; margin-top: 4px; color: var(--signal); }
+  @media (prefers-reduced-motion: reduce) { .bill :global(astro-island) { display: none; } }
+  @media (max-width: 900px) {
+    .order { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 660px; }
+    .bill { grid-area: auto; }
+    .order h2 { font-size: clamp(28px, 6vw, 38px); }
+  }
+  @media (max-width: 480px) {
+    .order { gap: 18px; }
+    .bill { padding: 18px 16px 10px; border-radius: 16px; }
+    .bill .btn, dl, .help a { font-size: 14px; }
+    .bill .help { gap: 0 12px; }
+    .due { font-size: 16px; }
+    .scope { margin-top: 12px; }
+  }
+</style>

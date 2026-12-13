@@ -56,6 +56,8 @@ gsc inspect sc-domain:lkmedia.net https://lkmedia.net/handwerk
 |---|---|---|
 | Seitenaufruf / Trafficquelle | Plausible; zusätzlich Umami-Seitenaufruf ohne Referrer | Besuch, keine Kaufabsicht oder Personenzuordnung |
 | `contact_click` | Umami: Canonical-Seite, Ziel `form`, `appointment` oder `email` | Klick auf Kontaktweg, keine versendete Anfrage oder gebuchter Termin |
+| `package_click` | Umami mit Ziel `overview` (Startseite), `comparison` (Vergleich) oder Paketname | Klick zur Übersicht, zum Vergleich oder zu einem Angebot |
+| `pricing_click` | Umami mit Ziel `docweb`, `handwerkweb` oder `fahrschulweb` | Sprung zur Kostenaufstellung des Pakets |
 | `checkout_click` | Umami: Canonical-Angebotsseite, Ziel `docweb`, `handwerkweb`, `fahrschulweb` | Klick auf Stripe-Link, keine Registrierung oder Zahlung |
 | `demo_click` | Umami: Canonical-Seite, festes Produktziel | Demo-Interesse, kein Lead |
 | `lead_received` | Serverlog nach SMTP-Annahme; erlaubter Angebotspfad und Herkunftskategorie | Provider-Annahme, keine Zustell- oder Qualitätsgarantie |
@@ -63,7 +65,7 @@ gsc inspect sc-domain:lkmedia.net https://lkmedia.net/handwerk
 
 Umami sendet ausschließlich Objekt-Payloads mit festen Zielnamen; keine Formulardaten, Linklabels, Referrer, Querys, Fragmente oder personenbezogenen IDs. Gilt nur für freigegebene öffentliche HTTPS-Produktionsseiten, weiterhin mit DNT/GPC- und Privatpfad-Sperren. Trackingfehler blockieren keine Navigation. Kein Local-/SessionStorage und kein zusätzlicher Cross-Domain-Identifier in dieser Implementierung.
 
-Nach Deployment im Dashboard nach den drei Ereignisnamen filtern und nach Seite/Ziel aufteilen. Die real ausgelieferte Tracker-Datei wird in isolierten Browser-Fixtures getestet; der Empfang im produktiven Collector und das Reporting müssen zusätzlich nach Veröffentlichung bestätigt werden. QA-Aufrufe nicht als echte Leads verwenden.
+Nach Deployment im Dashboard nach den Ereignisnamen filtern und nach Seite/Ziel aufteilen. Die real ausgelieferte Tracker-Datei wird in isolierten Browser-Fixtures getestet; der Empfang im produktiven Collector und das Reporting müssen zusätzlich nach Veröffentlichung bestätigt werden. QA-Aufrufe nicht als echte Leads verwenden.
 
 `discovery` ist eine freiwillige Selbstauskunft mit festen Werten `unknown`, `google`, `bing`, `chatgpt`, `perplexity`, `other_ai`, `referral`, `social`, `other`. Beliebige Werte fallen auf `unknown` zurück. Die Angabe wird in der Anfrage-Mail verarbeitet und nicht an Analytics geschickt. Sie kann falsch sein; ein `google`-Wert trennt insbesondere klassische Suche, Anzeigen und AI Overviews nicht.
 

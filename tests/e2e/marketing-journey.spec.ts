@@ -4,13 +4,14 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test('home connects services, fixed-price packages and portfolio evidence', async ({ page }) => {
   await page.goto('/');
-  const packages = page.locator('#leistungen aside');
+  const packages = page.locator('#pakete');
   await expect(packages).toContainText('Website-Pakete zum Festpreis');
   for (const href of ['/docweb', '/handwerk', '/fahrschule-webdesign']) {
     await expect(packages.locator(`a[href="${href}"]`)).toHaveCount(1);
   }
   await packages.getByRole('link', { name: 'Pakete vergleichen' }).click();
-  await expect(page).toHaveURL(/\/leistungen$/);
+  await expect(page).toHaveURL(/\/leistungen#branchen$/);
+  await expect(page.locator('#branchen h2')).toBeInViewport();
   await expect(page.locator('main')).toContainText('2.498 €');
   await page.goto('/');
   await expect(page.locator('section[aria-labelledby="close-title"]').getByRole('link', { name: '15-Minuten-Call buchen' })).toHaveAttribute('href', '/kontakt#termin');
@@ -67,3 +68,53 @@ for (const width of [390, 1280]) {
     await expect(page.getByLabel('Nachricht', { exact: true })).toHaveAccessibleDescription(/Website-Adresse/);
   });
 }
+
+test('desktop disclosures switch, close and retain keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/');
+  const nav = page.locator('[data-site-header]');
+  const packages = nav.locator('summary', { hasText: 'Website-Pakete' });
+  const first = nav.locator('a[href="/docweb"]');
+  await packages.press('ArrowDown');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(packages).toBeFocused();
+  await expect(first).toBeHidden();
+  await nav.locator('summary', { hasText: 'Leistungen' }).click();
+  await expect(nav.locator('a[href="/wartung"]')).toBeVisible();
+  await packages.click();
+  await expect(nav.locator('a[href="/wartung"]')).toBeHidden();
+  await page.locator('h1').click({ position: { x: 10, y: 10 } });
+  await expect(first).toBeHidden();
+  await packages.press('Enter');
+  await nav.locator('a[href="/leistungen#branchen"]').click();
+  await expect(page.locator('#branchen h2')).toBeInViewport();
+  await packages.click();
+  await nav.locator('a[href="/leistungen#branchen"]').click();
+  await expect(first).toBeHidden();
+  await page.goto('/en');
+  await expect(nav.locator('a[href="/docweb"]')).toHaveCount(0);
+});
+
+test('phone offers all three packages immediately and keeps the selected source on enquiries', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('a[href="#pakete"]').click();
+  for (const path of ['/docweb', '/fahrschule-webdesign', '/handwerk']) {
+    await expect(page.locator(`#pakete a[href="${path}"]`)).toBeInViewport();
+  }
+  await page.locator('[data-menu-toggle]').click();
+  const panel = page.locator('[data-menu-panel]');
+  for (const path of ['/docweb', '/fahrschule-webdesign', '/handwerk']) {
+    await expect(panel.locator(`a[href="${path}"]`)).toBeInViewport();
+  }
+  await panel.locator('summary').press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(panel.locator('a[href="/anwaelte"]')).toBeFocused();
+  await panel.locator('a[href="/handwerk"]').click();
+  await page.locator('.nav-cta').click();
+  await expect(page).toHaveURL(/\/handwerk#preis$/);
+  await page.getByRole('link', { name: 'Frage zum Paket stellen' }).click();
+  await expect(page.locator('select[name=service]')).toHaveValue('package');
+  await expect(page.locator('input[name=source]')).toHaveValue('/handwerk');
+});

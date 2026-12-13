@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { packageComparison } from '../../lib/website-packages';
 import Arrow from '../../components/Arrow.astro';
 import { price,products } from '../../lib/products';
 import '../../styles/business.css';
@@ -9,14 +10,14 @@ import '../../styles/business.css';
     <header class="studio-intro">
       <h1 class="display">Digitale Produkte <span class="quiet">für Ihren Betrieb.</span></h1>
       <div><p class="lede">Erweitern Sie Ihre bestehende Website oder lassen Sie einzelne Aufgaben automatisieren. Probieren Sie die Funktionen vor Ihrer Anfrage aus.</p>
-      <p class="business-note">Alle Preise inkl. USt. für den beschriebenen Umfang.</p><a class="underline" href="/tools">Zu den kostenlosen Tools</a></div>
+      <p class="business-note">Alle Preise inkl. USt. für den beschriebenen Umfang.</p><div class="business-actions"><a class="underline" href={packageComparison}>Website-Pakete vergleichen</a><a class="underline" href="/tools">Kostenlose Tools</a></div></div>
     </header>
     <ul class="business-list" data-no-reveal>
       {products.map(p=><li><a href={'/produkte/'+p.slug}>
         <div><h2>{p.name}</h2><p>{price(p)}</p></div><p>{p.intro}</p><Arrow dir="right"/>
       </a></li>)}
     </ul>
-    <div class="business-actions"><a class="btn btn-ghost" href="/leistungen">Komplette Websites</a></div>
+    <div class="business-actions"><a class="btn btn-ghost" href={packageComparison}>Komplette Websites</a></div>
   </div>
 </Base>
 <style>.business-list{margin-top:clamp(48px,7vw,100px)}</style>

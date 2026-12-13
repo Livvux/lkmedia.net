@@ -22,7 +22,7 @@ test('package section is reachable from the hero and links to checkout and AGB',
   await expect(page).toHaveURL(/#preis$/);
   const preis = page.locator('#preis');
   await expect(preis.getByRole('heading', { level: 2 })).toBeInViewport();
-  await expect(preis.getByRole('link', { name: /Jetzt starten|Gespräch vereinbaren/ })).toHaveAttribute(
+  await expect(preis.getByRole('link', { name: /Weiter zur Zahlung bei Stripe|Gespräch vereinbaren/ })).toHaveAttribute(
     'href',
     /^(https:\/\/buy\.stripe\.com\/|\/kontakt#termin$)/,
   );

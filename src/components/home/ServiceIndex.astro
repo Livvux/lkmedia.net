@@ -1,13 +1,13 @@
 ---
 import type { HomeContent } from '../../lib/home-content';
+import { routeFor } from '../../lib/i18n';
 import SectionHead from './SectionHead.astro';
 import Arrow from '../Arrow.astro';
-interface Props { services: HomeContent['services'] }
-const { services } = Astro.props;
-const { packages } = services;
+interface Props { services: HomeContent['services']; lang: 'de' | 'en' }
+const { services, lang } = Astro.props;
 ---
 <section id="leistungen" class="services wrap" aria-labelledby="services-title">
-  <SectionHead id="services-title" title={services.title} quiet={services.quiet} sub={services.sub} />
+  <SectionHead id="services-title" title={services.title} quiet={services.quiet} sub={services.sub} link={lang === 'en' ? undefined : { label: 'Alle Leistungen', href: routeFor('services', 'de') }} />
   <ol class="rows">
     {services.items.map((item, i) => (
       <li class="row" data-reveal style={`--d:${i * 60}ms`}>
@@ -20,27 +20,6 @@ const { packages } = services;
       </li>
     ))}
   </ol>
-
-  {packages && (
-    <aside class="packages" aria-labelledby="packages-title" data-reveal>
-      <div class="packages-head">
-        <h3 id="packages-title">{packages.label}</h3>
-        <p>{packages.title} <span class="quiet">{packages.quiet}</span></p>
-      </div>
-      <ul class="package-list">
-        {packages.items.map((p) => (
-          <li>
-            <a href={p.href}>
-              <span class="package-name">{p.name}</span>
-              <span class="package-audience">{p.audience}</span>
-              <span class="package-price">{p.price}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a class="mono-link packages-all" href={packages.all.href}>{packages.all.label}<Arrow dir="right" /></a>
-    </aside>
-  )}
 </section>
 
 <style>
@@ -82,47 +61,14 @@ const { packages } = services;
     .row:hover .keywords li { border-color: var(--border-strong); color: var(--fg-muted); }
   }
 
-  .packages {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
-    align-items: center;
-    gap: 24px 40px;
-    margin-top: clamp(56px, 7vw, 96px);
-    padding: 28px;
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    background: var(--bg-elev);
-  }
-  .packages-head h3 { font-size: 18px; font-weight: 540; letter-spacing: -0.015em; }
-  .packages-head p { margin-top: 8px; color: var(--fg-muted); font-size: 14px; line-height: 1.5; }
-  .package-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .package-list a {
-    display: grid;
-    gap: 2px;
-    min-height: 44px;
-    height: 100%;
-    padding: 16px 18px;
-    background: var(--bg-elev);
-    transition: background-color 150ms ease-out;
-  }
-  .package-list a:hover { background: var(--bg-card); }
-  .package-name { font-weight: 520; letter-spacing: -0.01em; }
-  .package-audience { color: var(--fg-dim); font-size: 13px; }
-  .package-price { margin-top: 8px; color: var(--fg-muted); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .packages-all { min-height: 44px; white-space: nowrap; }
-  .packages-all:hover :global(.arrow-icon) { transform: translateX(3px); }
-
   @media (max-width: 1100px) {
     .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 32px; }
     .keywords { grid-column: 2; }
     .arrow { grid-column: 3; grid-row: 1; }
-    .packages { grid-template-columns: 1fr; }
   }
   @media (max-width: 760px) {
     .row { grid-template-columns: minmax(0, 1fr) 28px; gap: 14px 16px; }
     .outcome, .keywords { grid-column: 1; }
     .arrow { grid-area: 1 / 2; }
-    .package-list { grid-template-columns: 1fr; }
-    .packages { padding: 20px; }
   }
 </style>

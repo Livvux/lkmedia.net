@@ -1,4 +1,5 @@
 ---
+import { packageComparison } from '../../lib/website-packages';
 import Base from '../../layouts/Base.astro';
 import SiteCheck from '../../components/tools/SiteCheck.astro';
 import ContactForm from '../../components/ContactForm.astro';
@@ -54,7 +55,7 @@ const rating=slug==='google-bewertungsrechner';
     <div><h2 class="section-title">Umsetzung anfragen</h2><p>{product.intro}</p>
       <a class="underline" href={'/produkte/'+product.slug}>{product.name} ansehen</a>
       {slug==='wordpress-check'&&<p><a class="underline" href="/wartung">WordPress-Wartung und Übernahme</a></p>}
-      {briefing&&<p><a class="underline" href="/leistungen">Website-Pakete vergleichen</a></p>}
+      {briefing&&<p><a class="underline" href={packageComparison}>Website-Pakete vergleichen</a></p>}
       {slug==='website-check'&&<p><a class="underline" href="/produkte/seo-bericht">Monatlichen SEO-Bericht ansehen</a></p>}
     </div>
     <ContactForm lang="de" source={path} service={tool.service}/>
