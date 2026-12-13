@@ -1,6 +1,4 @@
-# AGENTS.md
-
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+# LK Media
 
 ## Commands
 
@@ -13,7 +11,7 @@ Package manager: **pnpm**. Node: **>=22.23.4**.
 - `pnpm lint` — Biome check on `src/`
 - `pnpm format` — Biome format write
 - `pnpm test` — Vitest unit tests (`tests/unit`)
-- `pnpm test:e2e` — Playwright E2E (`tests/e2e`, config `playwright.config.ts`)
+- `pnpm test:e2e` — Playwright E2E (`tests/e2e`, config `playwright.config.ts`); Projekte `prod` (Build auf :4321) und `dev` (Dev-Server :4325 mit `PIPELINE_FAKE=1`, für Onboarding/Änderung)
 - Single unit test: `pnpm vitest run tests/unit/<file>.test.ts`
 - Single e2e: `pnpm playwright test tests/e2e/<file>.spec.ts`
 
@@ -25,7 +23,7 @@ Docker: multi-stage build in `Dockerfile` produces Node standalone server listen
 
 ### i18n
 
-German is the default at `/` without a prefix. English exists selectively under `/en/`. `routes` in `src/lib/i18n.ts` is the one table: a page is English only if it has an `en` path there. Nav, hreflang (`buildSeo` → `Seo.astro`, German is `x-default`), the language switch (shown only where a counterpart exists) and the legacy redirects read it. Legacy `/en/*` URLs without an `en` route still redirect permanently to the German page (`englishRedirectPath`). No empty or machine-translated English pages: add the route and the real page together. Cases, blog and legal pages are German-only; English pages mark links to them as German.
+German is the default at `/` without a prefix. English exists selectively under `/en/`. `routes` in `src/lib/i18n.ts` is the one table: a page is English only if it has an `en` path there. Nav, hreflang (`buildSeo` → `Seo.astro`, German is `x-default`), the language switch (shown only where a counterpart exists) and the legacy redirects read it. Legacy `/en/*` URLs without an `en` route still redirect permanently to the German page (`englishRedirectPath`). No empty or machine-translated English pages: add the route and the real page together. Cases, blog and legal pages are German-only; English pages mark links to them as German. Guides (`src/content/guides/{de,en}`, collection `guides`) exist in both languages: each entry's `route` is a key in `routes`; code samples and claims are logged in `docs/seo/wordpress-migration-sources.md`.
 
 ### Routing & middleware
 
@@ -37,7 +35,7 @@ German is the default at `/` without a prefix. English exists selectively under 
 ### Content collections
 
 Defined in `src/content.config.ts` via `astro:content` + `glob` loader:
-- `posts` (`src/content/posts/**/*.{md,mdx}`) — blog posts with strict zod schema (title ≤70, description ≤160, `lang: 'de'`, `route: 'blog'|'root'`).
+- `posts` (`src/content/posts/**/*.{md,mdx}`) — blog posts with strict zod schema (title ≤70, description ≤160, `lang: 'de'`, `route: 'blog'|'root'`). Posts with four or more `##` sections get a table of contents with the active section and the topic offer (`blogTopics[topic].offer`, else contact) in a sticky desktop sidebar (`Post.astro`); `tableOfContents` in frontmatter forces it on or off.
 - `cases` (`src/content/cases/**`) — case studies, niche enum: `anwaelte | luxus-immobilien | privatkliniken | fintech | other`.
 
 Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, and `src/pages/cases/`.
@@ -53,7 +51,9 @@ Dynamic routes: `src/pages/[slug].astro` (root-level posts), `src/pages/blog/`, 
 
 `src/pages/api/docweb-onboarding.ts` / `handwerk-onboarding.ts` — Onboarding nach Stripe-Checkout (Payment-Link-Check in `src/lib/stripe.ts`).
 
-`src/pages/api/handwerk/[siteId]/[form].ts` / `api/fahrschule/[siteId]/[form].ts` — Formular-Endpoints für Kunden-Websites (handwerkweb: Projektanfrage, Bewerbung; fahrschulweb: Anmeldung). Empfänger/Origins nur aus dem Kunden-Register `src/lib/kunden.ts` (lädt `kunden.yaml` aus dem privaten Repo `Livvux/kunden` via `GITHUB_KUNDEN_TOKEN`, 5 Min. Cache). Versand per SMTP (`src/lib/mailer.ts`, Env `SMTP_*`). Astros `security.checkOrigin` ist aus; CSRF prüft `src/lib/csrf.ts` in der Middleware.
+`src/pages/api/handwerk/[siteId]/[form].ts` / `api/fahrschule/[siteId]/[form].ts` — Formular-Endpoints für Kunden-Websites (handwerkweb: Projektanfrage, Bewerbung; fahrschulweb: Anmeldung). Empfänger/Origins nur aus dem Kunden-Register `src/lib/kunden.ts` (lädt `kunden.yaml` aus dem privaten Repo `kunden` via `GITHUB_KUNDEN_TOKEN`, 5 Min. Cache). Versand per SMTP (`src/lib/mailer.ts`, Env `SMTP_*`). Astros `security.checkOrigin` ist aus; CSRF prüft `src/lib/csrf.ts` in der Middleware.
+
+Kundenaufträge laufen über `src/lib/site-submit.ts`, `pipeline.ts` (GitHub-Issue mit Backup-Mail), `github.ts` und `uploads.ts` (Typ anhand der Magic Bytes). `/aenderung` nutzt den persönlichen Sitzungslink für Status, Rückfragen und Uploads. Ersatzlinks gehen über `/aenderung/link` per Mail. Sitzungslinks vertraulich behandeln.
 
 ### Landing page
 
@@ -70,6 +70,12 @@ Studio layout, typography, controls and project capture rules are documented in 
 Use `src/lib/website-packages.ts` for the German packages in navigation, on the homepage (`/#pakete`) and comparison (`/leistungen#branchen`). Keep price and checkout data in the three product modules. Each product's `#preis` renders `PackageOrder.astro`. Test with `pnpm test:purchase` (isolated fixtures) in addition to the browser suite. The eight individual products at `/produkte` have their own purchase flow.
 
 `/weingueter` compares two fictional Kalkrain designs in `WineryPreview.astro`. The wine tasting stays local to the browser. The studio design uses `?service=winery#anfrage` and custom sites use `?service=development#anfrage`. Both lead to the contact form. Keep this example separate from customer references and Stripe packages.
+
+### Tools
+
+Keep `/tools` and `/en/tools` client-side. Render examples at build time with `ToolShell.astro`. Test the logic in `src/lib/tools/`. Never send user input to a server. Restrict redirect paths to `[A-Za-z0-9._~-]` because the output goes into server config.
+
+Register both languages in `routes`, `TOOLS` (`src/lib/tools/index.ts`), `SOURCES` (`src/lib/lead-source.ts`) and `tests/e2e/tools.spec.ts`. Check vendor sources before updating `AI_BOTS`, redirect syntax or `guideAi`. Keep `docs/seo/tools-sources.md` and `docs/seo/ai-visibility-sources.md` current. Test `/llms.txt` against the v2.1 validator.
 
 ### Zustände
 
