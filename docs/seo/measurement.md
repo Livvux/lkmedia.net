@@ -65,7 +65,9 @@ gsc inspect sc-domain:lkmedia.net https://lkmedia.net/handwerk
 
 Umami sendet ausschließlich Objekt-Payloads mit festen Zielnamen; keine Formulardaten, Linklabels, Referrer, Querys, Fragmente oder personenbezogenen IDs. Gilt nur für freigegebene öffentliche HTTPS-Produktionsseiten, weiterhin mit DNT/GPC- und Privatpfad-Sperren. Trackingfehler blockieren keine Navigation. Kein Local-/SessionStorage und kein zusätzlicher Cross-Domain-Identifier in dieser Implementierung.
 
-Nach Deployment im Dashboard nach den Ereignisnamen filtern und nach Seite/Ziel aufteilen. Die real ausgelieferte Tracker-Datei wird in isolierten Browser-Fixtures getestet; der Empfang im produktiven Collector und das Reporting müssen zusätzlich nach Veröffentlichung bestätigt werden. QA-Aufrufe nicht als echte Leads verwenden.
+Vor einem Wechsel des Umami-Hosts das Skript und die Freigabe für Anfragen von lkmedia.net prüfen. Der Tracker unter `https://rpscripts.net/_sr/s.js` sendet an `/_sr/api/send` auf demselben Host. Die alte Adresse auf rpcrate.com liefert eine HTML-Seite. Die separate Plausible-Subdomain bleibt bestehen.
+
+Mit `UMAMI_FIXTURE_SCRIPT=/pfad/zum/geladenen/s.js pnpm playwright test tests/e2e/umami.spec.ts` lässt sich das ausgelieferte Skript isoliert prüfen. Nach Veröffentlichung im Browser den Empfang im Collector kontrollieren und im Dashboard nach Ereignisnamen und Seite/Ziel filtern. QA-Aufrufe nicht als echte Leads verwenden.
 
 `discovery` ist eine freiwillige Selbstauskunft mit festen Werten `unknown`, `google`, `bing`, `chatgpt`, `perplexity`, `other_ai`, `referral`, `social`, `other`. Beliebige Werte fallen auf `unknown` zurück. Die Angabe wird in der Anfrage-Mail verarbeitet und nicht an Analytics geschickt. Sie kann falsch sein; ein `google`-Wert trennt insbesondere klassische Suche, Anzeigen und AI Overviews nicht.
 

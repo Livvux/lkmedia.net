@@ -4,8 +4,8 @@ import ts from 'typescript';
 
 // Every URL is fulfilled or aborted: these tests never contact a public host.
 const ID = '11111111-1111-4111-8111-111111111111';
-const SCRIPT = 'https://rpcrate.com/_sr/s.js';
-const COLLECT = 'https://rpcrate.com/_sr/api/send';
+const SCRIPT = 'https://rpscripts.net/_sr/s.js';
+const COLLECT = 'https://rpscripts.net/_sr/api/send';
 const client = ts.transpileModule(
   readFileSync(new URL('../../src/lib/umami.ts', import.meta.url), 'utf8'),
   { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } },
