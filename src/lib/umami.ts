@@ -171,9 +171,13 @@ export function startUmami(websiteId: string, expectedPath: string): void {
       return;
     if (!allowed() || !window.umami || !(event.target instanceof Element)) return;
     const link = event.target.closest("a[href]");
-    const conversion = event.target.closest("button[data-contact-calendar]")
-      ? { name: "contact_click" as const, data: { target: "appointment" } }
-      : link && conversionLink(link.getAttribute("href") ?? "", expectedPath);
+    const href = link?.getAttribute("href");
+    const conversion =
+      href === "#anfrage" && document.querySelector('#anfrage form[action="/api/contact"]')
+        ? { name: "contact_click" as const, data: { target: "form" } }
+        : event.target.closest("button[data-contact-calendar]")
+          ? { name: "contact_click" as const, data: { target: "appointment" } }
+          : href && conversionLink(href, expectedPath);
     if (conversion) void window.umami.track({ ...payload(), ...conversion }).catch(() => {});
   };
   document.addEventListener("click", click);

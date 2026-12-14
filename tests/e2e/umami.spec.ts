@@ -168,3 +168,21 @@ for (const [href, name, target] of [
     expect(JSON.stringify(f.posts)).not.toContain('PRIVATE');
   });
 }
+
+test('only an embedded contact form makes #anfrage a contact goal', async ({ page }) => {
+  const f = await fixture(page, '/wartung', '/wartung');
+  await expect.poll(() => f.posts.length).toBe(1);
+  await page.evaluate(() => {
+    document.body.innerHTML = '<a href="#anfrage">Anfragen</a><section id="anfrage"></section>';
+  });
+  const link = page.getByRole('link', {name:'Anfragen'});
+  await link.click();
+  await expect(page).toHaveURL(/#anfrage$/);
+  await page.locator('#anfrage').evaluate(section => {
+    section.innerHTML = '<form action="/api/contact"><input name="name" value="PRIVATE"></form>';
+  });
+  await link.click();
+  await expect.poll(() => f.posts.length).toBe(2);
+  expect(f.posts[1]).toMatchObject({payload:{url:'/wartung',name:'contact_click',data:{target:'form'}}});
+  expect(JSON.stringify(f.posts)).not.toContain('PRIVATE');
+});

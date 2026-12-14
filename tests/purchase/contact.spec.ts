@@ -28,6 +28,7 @@ test('built contact form sends with runtime keys and redirects directly to /dank
   await expect(page).toHaveURL('http://localhost:4327/danke');
   const state = await (await request.get('http://localhost:4328/state')).json();
   expect(state.mail).toContainEqual(expect.objectContaining({ subject: 'Projektanfrage: Contact fixture ()', text: expect.stringContaining('Isolated runtime delivery check') }));
+  expect(state.mail).toContainEqual(expect.objectContaining({ text: expect.stringMatching(/^Anfrage-ID: [a-f0-9]{12}\nAngebotsseite: \/anwaelte/) }));
   expect(state.mail).toContainEqual(expect.objectContaining({ text: expect.stringContaining('Angebotsseite: /anwaelte') }));
   expect(state.mail).toContainEqual(expect.objectContaining({ text: expect.stringContaining('Herkunft (Selbstauskunft): ChatGPT') }));
   expect(errors).toEqual([]);

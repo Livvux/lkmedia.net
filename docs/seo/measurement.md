@@ -17,10 +17,32 @@ Die [Baseline vom 18.10.2026](2026-10-18-audit.md) belegt Suchimpressionen für 
 1. In Search Console die letzten 28 vollständigen Tage mit den vorherigen 28 vergleichen; bei saisonalen Themen zusätzlich Vorjahreszeitraum betrachten.
 2. Zuerst den Host filtern: `meow.lkmedia.net` aus der Agentur-Auswertung ausschließen. Die Domain-Property enthält alle Subdomains (aktuelle Baseline: 119 von 132 Klicks auf MeowSynth). Markensuchen separat auswerten: `lkmedia`, `lk media` und Varianten des eigenen Namens. Klicks und Impressionen ohne diese Begriffe nach Landingpage betrachten. GSC blendet manche seltenen Suchanfragen aus; Abweichungen zwischen Query- und Seitensummen sind möglich.
 3. In der vorhandenen Besuchermessung Besuche der Angebotsseiten und organische Herkunft prüfen. Plausible lädt direkt vom aktuellen Host `analytics.rpcrate.com`; die alten VertexMods-Hosts leiten weiter und dürfen nicht als Skriptquelle verwendet werden.
-4. Erfolgreich an den Mailprovider übergebene Kontaktanfragen enthalten `Angebotsseite` und die freiwillige `Herkunft (Selbstauskunft)`. Im Serverlog stehen nur feste Kategorien: `[seo] lead_received source=<bekannter Pfad> discovery=<erlaubte Kategorie>`. Keine Formulardaten oder beliebigen Referrer-URLs ins Analytics übernehmen. Versandfehler und Honeypot-Treffer zählen nicht als Lead.
+4. Erfolgreich an den Mailprovider übergebene Kontaktanfragen enthalten `Angebotsseite` und die freiwillige `Herkunft (Selbstauskunft)`. Im Serverlog stehen nur feste Kategorien: `[seo] lead_received source=<bekannter Pfad> service=<Anliegen> discovery=<erlaubte Kategorie>`. Keine Formulardaten oder beliebigen Referrer-URLs ins Analytics übernehmen. Versandfehler und Honeypot-Treffer zählen nicht als Lead.
 5. Quelle ist die unmittelbar vorherige bekannte Seite bei Navigation zur Kontaktseite. Ohne passenden Referrer steht `/kontakt`. Kein First-Touch-Tracking, keine Attribution über mehrere Sitzungen und kein Herkunftsnachweis. Eine Quelle kann manipuliert werden.
 6. Anfragen intern als passend/unpassend einordnen (Leistung, Region, Budget, realistischer Bedarf). Provider-Annahme, tatsächliche Mailzustellung, qualifizierte Anfrage und Auftrag getrennt zählen. Spam, Duplikate und eigene Tests ausschließen.
 7. Für jede Landingpage getrennt berichten: organische Klicks, Besuche, zugeordnete Formularanfragen, qualifizierte Anfragen. Quotienten nur mit passendem Zeitraum und Nenner verwenden. Die einfache Referrer-Zuordnung liefert keinen belastbaren Kanal-Conversion-Wert. Telefon, Terminbuchung und Paketkäufe sind zusätzliche, hier nicht automatisiert als Lead erfasste Wege.
+
+## Private Anfragenauswertung
+
+Im Produktionsimage zeigt `LEADS_DB` auf die separate Datei `/var/lib/lkmedia-products/db/leads.sqlite` im persistenten Verzeichnis. Bei Hostwechsel separat konsistent sichern. Lokal für Tests nur eine eigene temporäre Datei verwenden. Ohne gesetzten Pfad bleibt die Speicherung aus. Es gibt keinen öffentlichen Lese- oder Schreibzugang zur Bewertung.
+
+Nach SMTP-Annahme wird pro Formular eine neue zufällige Anfrage-ID mit Berliner Eingangstag, Kontaktweg, bekannter Seite, Leistung und Herkunft gespeichert. Die erste Zeile der internen Mail enthält dieselbe ID. Kein Freitext, keine IP, kein Name, keine E-Mail-Adresse, kein Budget und keine Übergabe der ID an Analytics. Die ID ist über die Mail zuordenbar und bleibt intern. Bei einem Schreibfehler bleibt die Mail erfolgreich und im Log steht `[contact] Anfrageauswertung fehlgeschlagen`. Fehlende Fälle anhand der Mail abgleichen. Auch ohne Logfehler sind Zustellung, Buchung und Zahlung separat zu prüfen.
+
+Im laufenden Container mit der vorhandenen Betriebsberechtigung ausführen. `init` legt bei Bedarf nur die Struktur an. `report` und `list` öffnen die Datei nur lesend. Beide Datumsgrenzen sind inklusiv. Beispiele für die Syntax, keine echten Fälle.
+
+```sh
+node src/lib/leads/cli.ts init
+node src/lib/leads/cli.ts report 2026-12-15 2027-01-11
+node src/lib/leads/cli.ts list 2026-12-15 2027-01-11
+node src/lib/leads/cli.ts add phone 2026-12-16 maintenance referral
+node src/lib/leads/cli.ts set aabbcc001122 quality=yes meeting=yes
+node src/lib/leads/cli.ts set aabbcc001122 offer=yes outcome=won paid=yes
+```
+
+- Nur neue Projekte ergänzen. Für Direktkontakte gelten `email`, `phone`, `appointment` oder `personal`, dann Datum, Schlüssel aus `SERVICES` und `DISCOVERY_CHANNELS` in `src/lib/lead-source.ts`. Unbekanntes als `unknown` führen. Folgekontakte am ersten Eintrag pflegen.
+- `quality=open` gilt bis zur Prüfung. `yes` setzt konkreten Bedarf, passende Leistung, geklärtes Budget und einen vereinbarten nächsten Schritt voraus. `no` bleibt eine echte, unpassende Anfrage. `duplicate`, `test`, `spam` und `existing` entfernen Fälle aus allen Vertriebszahlen, ohne sie zu löschen.
+- `meeting=yes` nach geführtem Gespräch, `offer=yes` nach Versand, `outcome=won|lost|open` nach Entscheidung, `paid=yes` nur mit Beleg. Für die drei Ja-Felder ist `no` der Ausgangswert ohne Bestätigung. Jede Änderung ergänzt einen Stand, ausgelassene Felder bleiben erhalten.
+- `report` gruppiert nach Leistung, Herkunft, Angebotsseite und Kontaktweg. `records` enthält alle Eingänge einschließlich Ausschlüssen. `enquiries` zählt die verbleibenden Fälle einschließlich `pending`. `qualified`, `meetings`, `offers`, `won` und `paid` sind eigenständige Meilensteine nach aktuellem Stand für Projekte mit Eingang im Zeitraum. Leeres Ergebnis nur bei geprüftem Messbetrieb als null interpretieren. Die Aggregation zählt keine Eurobeträge.
 
 ## Search Console und Indexierung
 
@@ -55,7 +77,7 @@ gsc inspect sc-domain:lkmedia.net https://lkmedia.net/handwerk
 | Signal | Ort / Eigenschaften | Was es belegt |
 |---|---|---|
 | Seitenaufruf / Trafficquelle | Plausible; zusätzlich Umami-Seitenaufruf ohne Referrer | Besuch, keine Kaufabsicht oder Personenzuordnung |
-| `contact_click` | Umami: Canonical-Seite, Ziel `form`, `appointment` oder `email` | Klick auf Kontaktweg, keine versendete Anfrage oder gebuchter Termin |
+| `contact_click` | Umami: Canonical-Seite, Ziel `form`, `appointment` oder `email` | Klick auf Kontaktweg, auch `#anfrage` mit eingebettetem Kontaktformular, keine versendete Anfrage oder gebuchter Termin |
 | `package_click` | Umami mit Ziel `overview` (Startseite), `comparison` (Vergleich) oder Paketname | Klick zur Übersicht, zum Vergleich oder zu einem Angebot |
 | `pricing_click` | Umami mit Ziel `docweb`, `handwerkweb` oder `fahrschulweb` | Sprung zur Kostenaufstellung des Pakets |
 | `checkout_click` | Umami: Canonical-Angebotsseite, Ziel `docweb`, `handwerkweb`, `fahrschulweb` | Klick auf Stripe-Link, keine Registrierung oder Zahlung |

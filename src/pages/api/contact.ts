@@ -8,6 +8,7 @@ import {
   SERVICES,
   serviceInterest,
 } from "../../lib/lead-source";
+import { berlinDay, leadId, recordLead, withLeads } from "../../lib/leads/store";
 import { sendMail } from "../../lib/mailer";
 
 export const prerender = false;
@@ -87,17 +88,29 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return new Response(text.required, { status: 400 });
   }
 
+  const id = leadId();
   try {
     await sendMail({
       attachments: [],
       to: TO,
       replyTo: email,
       subject: `Projektanfrage: ${name.replace(/[\r\n]+/g, " ")} (${budget})`,
-      text: `Angebotsseite: ${source}\nAnliegen: ${SERVICES[service].de}\nSprache: ${lang}\nHerkunft (Selbstauskunft): ${DISCOVERY_CHANNELS[discovery]}\nName: ${name}\nEmail: ${email}\nFirma: ${company}\nBudget: ${budget}\n\n${message}`,
+      text: `Anfrage-ID: ${id}\nAngebotsseite: ${source}\nAnliegen: ${SERVICES[service].de}\nSprache: ${lang}\nHerkunft (Selbstauskunft): ${DISCOVERY_CHANNELS[discovery]}\nName: ${name}\nEmail: ${email}\nFirma: ${company}\nBudget: ${budget}\n\n${message}`,
     });
   } catch {
     console.error("[contact] Versand fehlgeschlagen");
     return new Response(text.unavailable, { status: 503 });
+  }
+  const path = process.env.LEADS_DB;
+  if (path) {
+    try {
+      withLeads(path, false, (db) =>
+        recordLead(db, id, berlinDay(), "form", service, discovery, source),
+      );
+    } catch {
+      // Die Mail wurde bereits angenommen. Kein erneuter Versand durch einen Fehlerstatus.
+      console.error("[contact] Anfrageauswertung fehlgeschlagen");
+    }
   }
   console.info(`[seo] lead_received source=${source} service=${service} discovery=${discovery}`);
   return thanks;

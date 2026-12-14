@@ -24,6 +24,9 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/src/lib/automation ./src/lib/automation
 COPY --from=build /app/src/lib/mailer.ts ./src/lib/mailer.ts
 COPY --from=build /app/src/lib/tools/site-check.ts ./src/lib/tools/site-check.ts
+COPY --from=build /app/src/lib/lead-source.ts ./src/lib/lead-source.ts
+COPY --from=build /app/src/lib/leads ./src/lib/leads
+ENV LEADS_DB=/var/lib/lkmedia-products/db/leads.sqlite
 USER node
 EXPOSE 4321
 CMD ["node", "--import", "./src/lib/automation/worker.ts", "./dist/server/entry.mjs"]
