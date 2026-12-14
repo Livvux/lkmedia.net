@@ -127,11 +127,31 @@ const discoveryEn: Record<keyof typeof DISCOVERY_CHANNELS, string> = {
   @media (max-width: 560px) { .contact-fields, .extra-fields { grid-template-columns: 1fr; } button { justify-self: stretch; } }
 </style>
 <script>
-  import { leadSource, SERVICES } from '../lib/lead-source';
+  import { leadSource, SERVICES, serviceInterest } from '../lib/lead-source';
   // CTAs der Leistungsseiten wählen das Anliegen per ?service= vor.
   const wanted = new URLSearchParams(location.search).get('service');
   const select = document.querySelector<HTMLSelectElement>('select[name="service"]');
   if (wanted && select && Object.hasOwn(SERVICES, wanted)) select.value = wanted;
+  const heading = document.querySelector<HTMLElement>('[data-enquiry-title]');
+  const help = document.getElementById('message-help');
+  if (heading && help && select) {
+    const defaultHeading = heading.textContent;
+    const defaultHelp = help.textContent;
+    const prompts: Partial<Record<keyof typeof SERVICES, string>> = {
+      fahrschulweb: 'Für welche Standorte brauchen Sie die Online-Anmeldung? Nutzen Sie schon eine Fahrschulsoftware?',
+      docweb: 'Welche Leistungen bietet Ihre Praxis an? Nutzen Sie bereits einen Online-Terminkalender?',
+      handwerkweb: 'Welche Arbeiten bieten Sie an? Was sollen Kunden bei einer Projektanfrage mitschicken können?',
+    };
+    const updateContext = () => {
+      const service = serviceInterest(select.value);
+      const prompt = prompts[service];
+      heading.textContent = prompt ? `Frage zum ${SERVICES[service].de}` : defaultHeading;
+      help.textContent = prompt ?? defaultHelp;
+    };
+    updateContext();
+    select.addEventListener('change', updateContext);
+    window.addEventListener('pageshow', updateContext);
+  }
   const source = document.querySelector<HTMLInputElement>('input[name="source"]');
   if ((source?.value === '/kontakt' || source?.value === '/en/contact') && document.referrer) {
     try {

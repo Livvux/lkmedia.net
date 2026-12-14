@@ -31,10 +31,12 @@ const projects = ['klavierbau-milde', 'patricks-fahrschule', 'cleo-coaching'].ma
         </article>
       ))}
     </div>
-    <figure data-reveal>
-      <blockquote lang="de">„Wünsche, Änderungen und Fragen werden immer sofort bearbeitet und beantwortet.“</blockquote>
-      <figcaption>Patrick Janiak · Patricks Fahrschule</figcaption>
-    </figure>
+    <a class="quote" href="/cases/patricks-fahrschule#die-zusammenarbeit" hreflang="de" data-reveal>
+      <figure>
+        <blockquote lang="de">„Wünsche, Änderungen und Fragen werden immer sofort bearbeitet und beantwortet.“</blockquote>
+        <figcaption>Patrick Janiak · Patricks Fahrschule{en && <small> {proof.langNote}</small>} <Arrow /></figcaption>
+      </figure>
+    </a>
   </div>
 </section>
 <style>
@@ -53,7 +55,9 @@ const projects = ['klavierbau-milde', 'patricks-fahrschule', 'cleo-coaching'].ma
   small { font-size: 13px; font-weight: 440; letter-spacing: normal; color: var(--fg-muted); }
   .copy p { color: var(--fg-muted); font-size: clamp(16px, 1.4vw, 20px); max-width: 46ch; margin-top: 10px; }
   .project:not(:first-child) .copy { margin-top: 20px; }
-  figure { margin-top: var(--section-space); border-top: 1px solid var(--border-strong); padding-top: clamp(32px, 4vw, 56px); }
+  .quote:hover figcaption { color: var(--fg); }
+  .quote :global(svg) { display: inline-block; vertical-align: middle; margin-left: 4px; }
+  .quote { display: block; margin-top: var(--section-space); border-top: 1px solid var(--border-strong); padding-top: clamp(32px, 4vw, 56px); }
   blockquote { max-width: 36ch; font-size: clamp(26px, 3.2vw, 48px); line-height: 1.16; letter-spacing: -.035em; }
   figcaption { margin-top: 18px; color: var(--fg-muted); }
   @supports (animation-timeline: view()) {

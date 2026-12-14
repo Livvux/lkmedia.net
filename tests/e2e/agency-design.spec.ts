@@ -54,7 +54,7 @@ test('English homepage mirrors the German one without German-only offers', async
   await expect(page.locator('#leistungen a[href="/en/ai-automation"]')).toHaveCount(1);
   await expect(page.locator('main a[href="/leistungen"]')).toHaveCount(0);
   // Case-Seiten sind deutsch und als solche markiert.
-  const caseLinks = page.locator('#arbeiten a[href^="/cases/"]');
+  const caseLinks = page.locator('#arbeiten article a[href^="/cases/"]');
   await expect(caseLinks).toHaveCount(3);
   await expect(caseLinks.first()).toHaveAttribute('hreflang', 'de');
   await expect(caseLinks.first()).toContainText('(in German)');

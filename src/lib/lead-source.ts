@@ -65,7 +65,10 @@ export const SERVICES = {
   ai: { de: "KI & Automation", en: "AI & automation" },
   development: { de: "Website oder Web-Anwendung", en: "Website or web application" },
   winery: { de: "Weingut – Entwurf „Kalkrain“ anpassen", en: "Winery – adapt the Kalkrain design" },
-  package: { de: "Website-Paket (Praxis, Handwerk, Fahrschule)", en: "Website package (Germany)" },
+  package: { de: "Website-Pakete vergleichen", en: "Website package (Germany)" },
+  docweb: { de: "Praxis-Paket", en: "Medical practice website (Germany)" },
+  handwerkweb: { de: "Handwerks-Paket", en: "Trades website (Germany)" },
+  fahrschulweb: { de: "Fahrschul-Paket", en: "Driving school website (Germany)" },
   seo: { de: "SEO & Optimierung", en: "SEO & optimization" },
 } as const;
 

@@ -15,8 +15,12 @@ test('home connects services, fixed-price packages and portfolio evidence', asyn
   await expect(page.locator('main')).toContainText('2.498 €');
   await page.goto('/');
   await expect(page.locator('section[aria-labelledby="close-title"]').getByRole('link', { name: '15-Minuten-Call buchen' })).toHaveAttribute('href', '/kontakt#termin');
-  await expect(page.locator('#arbeiten a[href^="/cases/"]')).toHaveCount(3);
+  await expect(page.locator('#arbeiten article a[href^="/cases/"]')).toHaveCount(3);
   await expect(page.locator('#arbeiten')).toContainText('Durmersheim');
+  await page.locator('#arbeiten blockquote').click();
+  await expect(page.locator('#die-zusammenarbeit')).toBeInViewport();
+  await page.getByRole('link', { name: 'Paket, Demo und Gesamtkosten vergleichen' }).click();
+  await expect(page).toHaveURL(/fahrschule-webdesign#rundgang$/);
   for (const path of ['/', '/cases/klavierbau-milde']) {
     await page.goto(path);
     await expect(page.locator('main')).not.toContainText(/Position 1–2|Klickrate über 16|0,7 s|Lighthouse 100|Handgeschriebener Code statt 40 Plugins/);
@@ -121,6 +125,31 @@ test('phone offers all three packages immediately and keeps the selected source 
   await page.locator('.nav-cta').click();
   await expect(page).toHaveURL(/\/handwerk#preis$/);
   await page.getByRole('link', { name: 'Frage zum Paket stellen' }).click();
-  await expect(page.locator('select[name=service]')).toHaveValue('package');
+  await expect(page.locator('select[name=service]')).toHaveValue('handwerkweb');
   await expect(page.locator('input[name=source]')).toHaveValue('/handwerk');
 });
+
+for (const [path, service, heading, hint] of [
+  ['/fahrschule-webdesign', 'fahrschulweb', 'Fahrschul-Paket', 'Standorte'],
+  ['/handwerk', 'handwerkweb', 'Handwerks-Paket', 'Arbeiten'],
+  ['/docweb', 'docweb', 'Praxis-Paket', 'Terminkalender'],
+]) {
+  test(`${service} keeps the package in the enquiry and allows changing it`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    if (service === 'fahrschulweb') {
+      await expect(page.locator('.hero img')).toBeInViewport();
+      await expect(page.locator('.hero figcaption')).toContainText('Individuelles Kundenprojekt');
+    }
+    await page.locator('.nav-cta').click();
+    await page.getByRole('link', { name: 'Frage zum Paket stellen' }).click();
+    await expect(page.locator('#anfrage h2')).toHaveText(`Frage zum ${heading}`);
+    const select = page.locator('select[name=service]');
+    await expect(select).toHaveValue(service);
+    await expect(page.locator('input[name=source]')).toHaveValue(path);
+    await expect(page.locator('#message-help')).toContainText(hint);
+    await select.selectOption('wordpress');
+    await expect(page.locator('#anfrage h2')).toHaveText('Projektanfrage');
+    await expect(page.locator('#message-help')).toContainText('Website-Adresse');
+  });
+}

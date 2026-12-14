@@ -73,3 +73,19 @@ test('Anfrage zum Weingut-Entwurf enthält Angebotsseite und Entwurfsnamen', asy
     text: expect.stringContaining('Angebotsseite: /weingueter\nAnliegen: Weingut – Entwurf „Kalkrain“ anpassen'),
   }));
 });
+
+test('Anfrage zur Fahrschule enthält Paket und Angebotsseite in der Testmail', async ({ request, baseURL }) => {
+  const response = await request.post('/api/contact', {
+    headers: { Origin: new URL(baseURL!).origin },
+    form: {
+      name: 'Fahrschule Test', email: 'filiale@example.test', message: 'Wie hinterlegen wir die Theoriezeiten?',
+      source: '/fahrschule-webdesign', service: 'fahrschulweb', 'cf-turnstile-response': 'local_captcha_token',
+    },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(303);
+  const state = await (await request.get('http://localhost:4328/state')).json();
+  expect(state.mail).toContainEqual(expect.objectContaining({
+    text: expect.stringContaining('Angebotsseite: /fahrschule-webdesign\nAnliegen: Fahrschul-Paket'),
+  }));
+});
