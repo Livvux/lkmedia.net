@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 const pages = [
-  ['/', 'WordPress und KI'],
-  ['/en', 'WordPress and AI'],
+  ['/', 'Webdesign aus Rastatt.'],
+  ['/en', 'Web design in Rastatt.'],
   ['/anwaelte', 'Webdesign für Anwaltskanzleien'],
   ['/privatkliniken', 'Webdesign für Privatkliniken'],
   ['/weingueter', 'Websites für Weingüter'],

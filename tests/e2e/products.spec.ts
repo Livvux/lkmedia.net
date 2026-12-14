@@ -55,8 +55,8 @@ test('calculator, workflow, QR and pricing respond to changes',async({page})=>{
  });
  await expect(page.locator('[data-title]')).toContainText('1.280');
 });
-test('check handles invalid domains and shows structured HTML results',async({page,request})=>{
- const response=await request.post('/api/website-check',{headers:{Origin:'http://localhost:4321','Content-Type':'text/plain'},data:'localhost'});
+test('check handles invalid domains and shows structured HTML results',async({page,request,baseURL})=>{
+ const response=await request.post('/api/website-check',{headers:{Origin:new URL(baseURL!).origin,'Content-Type':'text/plain'},data:'localhost'});
  expect(response.status()).toBe(400);
  await page.route('**/api/website-check',route=>route.fulfill({json:{host:'lkmedia.net',ms:123,bytes:1024,wordpress:true,headings:1,images:2,missing:1}}));
  await page.goto('/tools/wordpress-check');
@@ -72,6 +72,7 @@ test('product navigation fits the tablet header on studio and package pages',asy
  for(const path of ['/','/handwerk']){
   await page.goto(path);
   await page.evaluate(()=>document.fonts.ready);
+  if(path === "/") await page.locator(".nav-links summary", { hasText: "Studio" }).click();
   await expect(page.locator('.nav-links a[href="/produkte"]')).toBeVisible();
   expect(await page.locator('.nav-links').evaluate(el=>el.clientHeight)).toBeLessThan(60);
  }

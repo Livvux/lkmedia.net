@@ -1,6 +1,5 @@
 ---
-import type { HomeContent } from '../../lib/home-content';
-interface Props { process: HomeContent['process'] }
+interface Props { process: { title: string; sub: string; steps: { n: string; title: string; body: string }[] } }
 const { process } = Astro.props;
 ---
 <section id="ablauf" class="process" aria-labelledby="process-title">

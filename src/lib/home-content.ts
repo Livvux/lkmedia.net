@@ -24,14 +24,11 @@ interface Head {
 export interface HomeContent {
   hero: Head & {
     lede: string;
-    primary: Link;
-    secondary: Link;
   };
   services: Head & {
     sub: string;
-    items: { title: string; outcome: string; keywords: [string, string, string]; href: string }[];
+    items: { title: string; outcome: string; href: string }[];
   };
-  showcase: Head & { body: [string, string]; evidence: string };
   proof: Head & {
     all: Link;
     /** Hinweis an Case-Links, wenn die Case-Seiten nicht in der Seitensprache vorliegen. */
@@ -39,15 +36,12 @@ export interface HomeContent {
     steps: [string, string, string];
     shots: Shot[];
   };
-  why: Head & { items: { title: string; body: string }[]; metrics: string[] };
-  process: { title: string; sub: string; steps: { n: string; title: string; body: string }[] };
-  journal?: Head & { all: Link };
   about: Head & {
     lead: string;
     body: string;
+    photoAlt: string;
     facts: { label: string; value: string }[];
     link: Link & { hreflang?: Lang };
-    photoAlt: string;
   };
   cta: Head & {
     sub: string;
@@ -104,15 +98,18 @@ const shotsDe: Shot[] = [
     scope: "Webdesign & Local SEO",
     problem: "Ein Klavierbauer mit Empfehlungskundschaft war online kaum zu finden.",
     solution: "Reduziertes Design und eine lokale SEO-Struktur.",
-    deliverable: "Website mit Leistungen, regionalen Informationen und Kontaktwegen.",
+    deliverable:
+      "Wer in Karlsruhe sein Klavier stimmen lassen möchte, kann direkt einen Termin anfragen.",
   },
   {
     slug: "patricks-fahrschule",
     client: "Patricks Fahrschule",
     scope: "Local SEO & Mehrsprachigkeit",
     problem: "Interessenten suchen nach einem konkreten Standort.",
-    solution: "Eigene Informationen je echter Filiale, dazu Inhalte auf Rumänisch.",
-    deliverable: "Standortseiten mit Anschrift, Zeiten und Anmeldung.",
+    solution:
+      "Jede Filiale zeigt ihre eigenen Zeiten. Wichtige Informationen gibt es auch auf Rumänisch.",
+    deliverable:
+      "In Durmersheim finden Fahrschüler Anmeldezeiten und Theorieunterricht getrennt auf einer Seite.",
   },
   {
     slug: "cleo-coaching",
@@ -120,7 +117,8 @@ const shotsDe: Shot[] = [
     scope: "SEO & Workshop-Landingpage",
     problem: "Die bestehende Website wurde in der Suche kaum gefunden.",
     solution: "Feintuning an Struktur, Inhalten, Meta-Daten und Verlinkung.",
-    deliverable: "Optimierte Website und eine neue Landingpage für Workshops.",
+    deliverable:
+      "Eine eigene Seite für Workshops und überarbeitete Links im bestehenden Coaching-Angebot.",
   },
   {
     slug: "lorenz-logistik",
@@ -166,21 +164,23 @@ const shotsEn: Shot[] = [
     scope: "Web design & local SEO",
     problem: "A piano maker who lived on referrals was hard to find online.",
     solution: "A restrained design and a local SEO structure.",
-    deliverable: "Website with services, regional information and clear contact options.",
+    deliverable: "Piano owners in Karlsruhe can request a tuning appointment directly on the site.",
   },
   {
     ...shotsDe[5],
     scope: "Local SEO & multilingual content",
     problem: "Prospective students search for one specific branch.",
     solution: "Separate information for each real branch, plus content in Romanian.",
-    deliverable: "Branch pages with address, opening hours and sign-up.",
+    deliverable:
+      "In Durmersheim, learners can see separate registration and theory class times on one page.",
   },
   {
     ...shotsDe[6],
     scope: "SEO & workshop landing page",
     problem: "The existing website barely showed up in search.",
     solution: "Fine-tuning of structure, content, metadata and internal links.",
-    deliverable: "Optimised website and a new landing page for workshops.",
+    deliverable:
+      "A dedicated workshop page and search optimisation for the existing coaching website.",
   },
   {
     ...shotsDe[7],
@@ -196,60 +196,43 @@ const contactEn = routeFor("contact", "en");
 
 const de: HomeContent = {
   hero: {
-    title: "Websites, WordPress",
-    quiet: "und KI aus Rastatt.",
-    lede: "Für Praxen, Fahrschulen und Handwerksbetriebe erstelle ich Websites zum Festpreis. Shops, Webanwendungen und KI-Tools entwickle ich nach Maß.",
-    primary: { label: "Pakete & Preise", href: "#pakete" },
-    secondary: { label: "Projekt anfragen", href: `${contactDe}#anfrage` },
+    title: "Webdesign",
+    quiet: "aus Rastatt.",
+    lede: "Ich entwickle neue Websites und betreue bestehende.",
   },
   services: {
-    title: "Fünf Leistungen,",
-    quiet: "ein Ansprechpartner.",
-    sub: "Das Werkzeug folgt der Aufgabe: WordPress, wo Ihr Team Inhalte selbst pflegt. Astro oder eigener Code, wo Tempo und Kontrolle zählen.",
+    title: "Leistungen",
+    quiet: "für Ihre Website.",
+    sub: "Sie haben schon eine Website? Ich übernehme auch die Wartung und Optimierung von Seiten, die andere entwickelt haben.",
     items: [
       {
         title: "WordPress",
         outcome: "Websites, die Ihr Team ohne Entwickler pflegt und die trotzdem schnell bleiben.",
-        keywords: ["Eigene Themes", "Gutenberg-Blöcke", "Migration"],
         href: routeFor("wordpress", "de"),
       },
       {
         title: "WordPress-Wartung",
         outcome:
           "Bestehende WordPress-Websites, die geprüft aktuell bleiben, schnell laden und sauber gesichert sind.",
-        keywords: ["Updates & Backups", "Ladezeit", "Übernahme"],
         href: routeFor("maintenance", "de"),
       },
       {
         title: "KI-Automatisierung",
         outcome: "Wiederkehrende Abläufe, die ein System vorbereitet und ein Mensch freigibt.",
-        keywords: ["Formulare zu Tickets", "Entwürfe mit KI", "Freigabe-Schritte"],
         href: routeFor("ai", "de"),
       },
       {
         title: "Webentwicklung",
         outcome: "Websites und Web-Anwendungen nach Maß, wenn ein Baukasten nicht mehr reicht.",
-        keywords: ["Astro & TypeScript", "Schnittstellen", "Web-Apps"],
         href: routeFor("development", "de"),
       },
       {
         title: "SEO & Optimierung",
         outcome:
           "Bestehende Websites, die besser gefunden werden und Besucher gezielter zur Anfrage führen.",
-        keywords: ["Local SEO Rastatt", "Suchdaten", "Struktur"],
         href: routeFor("seo", "de"),
       },
     ],
-  },
-  showcase: {
-    title: "Vom Briefing",
-    quiet: "zum Entwurf.",
-    body: [
-      "Probieren Sie aus, wie aus Ihren Stichpunkten ein WordPress-Entwurf mit Titel und Meta-Beschreibung entsteht.",
-      "Sie prüfen den Text und entscheiden, was veröffentlicht wird.",
-    ],
-    evidence:
-      "Im eigenen Betrieb: Änderungswünsche aus dem Kundenformular werden zu Tickets. Den Stand sehen Kunden auf einer eigenen Statusseite.",
   },
   proof: {
     title: "Ausgewählte",
@@ -258,80 +241,17 @@ const de: HomeContent = {
     steps: ["Ausgangslage", "Lösung", "Ergebnis"],
     shots: shotsDe,
   },
-  why: {
-    title: "Was Sie bekommen",
-    quiet: "und woran Sie es prüfen können.",
-    items: [
-      {
-        title: "Saubere Technik",
-        body: "Typisierter Code und automatische Tests, auch für diese Website. Die Tests prüfen Formulare, Weiterleitungen und Barrierefreiheit.",
-      },
-      {
-        title: "Technische Tiefe",
-        body: "Von WordPress bis zur eigenen Anwendung: Die Website-Pakete hier laufen mit Stripe-Bestellung und Auftragsverwaltung über GitHub.",
-      },
-      {
-        title: "Performance",
-        body: "Diese Seite wird statisch ausgeliefert und kommt ohne Cookie-Banner aus, weil die Besucheranalyse selbst gehostet und cookiefrei läuft.",
-      },
-      {
-        title: "Wartbarkeit",
-        body: "Inhalte getrennt vom Code, jede Änderung versioniert in Git. Ihre Website bleibt auch in Jahren nachvollziehbar.",
-      },
-      {
-        title: "KI mit Augenmaß",
-        body: "KI bereitet vor, ein Mensch gibt frei. Im eigenen Kundenprozess entsteht aus jedem Änderungswunsch ein Ticket mit sichtbarem Status.",
-      },
-      {
-        title: "Persönliche Zusammenarbeit",
-        body: `Ein Ansprechpartner vom ersten Gespräch bis zum Launch: Lucas Kleipoedszus, erreichbar unter ${EMAIL}.`,
-      },
-    ],
-    metrics: ["Jahre Websites aus Rastatt", "veröffentlichte Projekte", "Fachartikel im Blog"],
-  },
-  process: {
-    title: "So läuft ein Projekt",
-    sub: "Vier Schritte, feste Freigaben, ein Ansprechpartner.",
-    steps: [
-      {
-        n: "01",
-        title: "Verstehen",
-        body: "15 Minuten Gespräch, dann Ziele, Umfang und ein Angebot zum Festpreis.",
-      },
-      {
-        n: "02",
-        title: "Entwerfen",
-        body: "Struktur, Texte und Gestaltung als Prototyp, den Sie freigeben.",
-      },
-      {
-        n: "03",
-        title: "Bauen",
-        body: "WordPress, Astro oder eigener Code, je nach Aufgabe. Sie prüfen jeden Zwischenstand.",
-      },
-      {
-        n: "04",
-        title: "Launch & Weiterentwickeln",
-        body: "Livegang, Messung und Verbesserungen auf Basis echter Daten.",
-      },
-    ],
-  },
-  journal: {
-    title: "Neu im",
-    quiet: "Blog.",
-    all: { label: "Alle Artikel", href: routeFor("blog", "de") },
-  },
   about: {
-    title: "Lucas Kleipoedszus,",
-    quiet: "Rastatt.",
+    title: "Das Studio",
+    quiet: "in Rastatt.",
     lead: "Ich plane, gestalte und entwickle jedes Projekt selbst. Vom ersten Gespräch bis zum Launch sprechen Sie mit derselben Person.",
     body: "Seit 2015 baue ich Websites für Unternehmen in Rastatt, Mittelbaden und der Südpfalz, vor Ort oder remote.",
+    photoAlt: "Am Arbeitsplatz im Studio in Rastatt",
     facts: [
       { label: "Standort", value: "Rastatt" },
       { label: "Region", value: "Mittelbaden & Südpfalz" },
     ],
-    link: { label: "Mehr über Lucas", href: routeFor("about", "de") },
-    photoAlt:
-      "Lucas Kleipoedszus lächelt am Schreibtisch, im Hintergrund ein zweiter Bildschirm mit Code",
+    link: { label: "Über das Studio", href: routeFor("about", "de") },
   },
   cta: {
     title: "Was haben Sie vor?",
@@ -351,52 +271,36 @@ const de: HomeContent = {
 
 const en: HomeContent = {
   hero: {
-    title: "WordPress and AI",
-    quiet: "for your business.",
-    lede: "From my studio in Rastatt, Germany, I build websites that make it easy to get in touch and AI tools that handle routine tasks for your team.",
-    primary: { label: "Discuss my project", href: `${routeFor("contact", "en")}#anfrage` },
-    secondary: { label: "See the project", href: "#arbeit" },
+    title: "Web design",
+    quiet: "in Rastatt.",
+    lede: "I build new websites and look after existing ones.",
   },
   services: {
-    title: "Four services,",
-    quiet: "one contact person.",
-    sub: "The tool follows the job: WordPress where your team edits content itself. Astro or custom code where speed and control matter.",
+    title: "Services for",
+    quiet: "your website.",
+    sub: "Already have a website? I also maintain and improve sites built by other developers.",
     items: [
       {
         title: "WordPress",
         outcome: "Websites your team can run without a developer, and that stay fast.",
-        keywords: ["Custom themes", "Gutenberg blocks", "Migration"],
         href: routeFor("wordpress", "en"),
       },
       {
         title: "AI automation",
         outcome: "Repetitive workflows that a system prepares and a person approves.",
-        keywords: ["Forms to tickets", "AI drafts", "Approval steps"],
         href: routeFor("ai", "en"),
       },
       {
         title: "Web development",
         outcome: "Custom websites and web apps for when a site builder no longer fits.",
-        keywords: ["Astro & TypeScript", "APIs", "Web apps"],
         href: routeFor("development", "en"),
       },
       {
         title: "Care & optimisation",
         outcome: "Your existing WordPress site, kept fast, up to date and secure.",
-        keywords: ["Updates", "Load time", "Security"],
         href: routeFor("wordpress", "en"),
       },
     ],
-  },
-  showcase: {
-    title: "From brief",
-    quiet: "to first draft.",
-    body: [
-      "Try it: a few bullet points turn into a structured WordPress draft with a title, a meta description and questions for review.",
-      "That is how we use AI: as groundwork in fixed steps, with a person at the end.",
-    ],
-    evidence:
-      "In our own business: change requests from the client form become tickets, and clients follow their status on a dedicated page.",
   },
   proof: {
     title: "Selected",
@@ -406,74 +310,17 @@ const en: HomeContent = {
     steps: ["Problem", "Solution", "Delivered"],
     shots: shotsEn,
   },
-  why: {
-    title: "What you get",
-    quiet: "and how you can check it.",
-    items: [
-      {
-        title: "Engineering quality",
-        body: "Typed code and automated tests, including for this website: they check forms, redirects and accessibility.",
-      },
-      {
-        title: "Technical depth",
-        body: "From WordPress to custom applications: the website packages on this site run on Stripe checkout and GitHub-based order handling.",
-      },
-      {
-        title: "Performance",
-        body: "This site is served as static pages and needs no cookie banner, because visitor analytics are self-hosted and cookieless.",
-      },
-      {
-        title: "Maintainability",
-        body: "Content kept apart from code, every change versioned in Git. Your website stays understandable years from now.",
-      },
-      {
-        title: "Practical AI",
-        body: "AI prepares, a person approves. In our own client process every change request becomes a ticket with a visible status.",
-      },
-      {
-        title: "Personal collaboration",
-        body: `One contact person from the first call to launch: Lucas Kleipoedszus, at ${EMAIL}.`,
-      },
-    ],
-    metrics: ["years building websites", "published case studies", "articles (in German)"],
-  },
-  process: {
-    title: "How a project runs",
-    sub: "Four steps, clear approvals, one contact person.",
-    steps: [
-      {
-        n: "01",
-        title: "Discover",
-        body: "A 15-minute call, then goals, scope and a fixed-price quote.",
-      },
-      {
-        n: "02",
-        title: "Design",
-        body: "Structure, copy and design as a prototype for you to approve.",
-      },
-      {
-        n: "03",
-        title: "Build",
-        body: "WordPress, Astro or custom code, depending on the job. You review every stage.",
-      },
-      {
-        n: "04",
-        title: "Launch & improve",
-        body: "Go live, measure, and improve based on real data.",
-      },
-    ],
-  },
   about: {
-    title: "Lucas Kleipoedszus,",
-    quiet: "Rastatt, Germany.",
+    title: "The studio",
+    quiet: "in Rastatt.",
     lead: "I plan, design and build every project myself. From the first call to launch you talk to the same person.",
     body: "Building websites since 2015 for businesses in and around Rastatt, on site or remotely.",
+    photoAlt: "At the desk in the Rastatt studio",
     facts: [
       { label: "Based in", value: "Rastatt, Germany" },
       { label: "Languages", value: "German, English" },
     ],
-    link: { label: "About Lucas (in German)", href: routeFor("about", "en"), hreflang: "de" },
-    photoAlt: "Lucas Kleipoedszus smiling at his desk, a second screen with code behind him",
+    link: { label: "About the studio (in German)", href: routeFor("about", "en"), hreflang: "de" },
   },
   cta: {
     title: "What’s your project?",

@@ -6,13 +6,15 @@ test('homepage connects hero, services, work evidence and the project enquiry', 
   await expect(page.locator('.nav-brand-name')).toContainText('lk media');
   await expect(page.locator('.nav-logo')).toBeVisible();
   const hero = page.locator('main header.hero');
-  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Websites, WordPress und KI aus Rastatt.');
-  await hero.getByRole('link', { name: 'Pakete & Preise' }).click();
+  await expect(hero.getByRole('heading', { level: 1 })).toHaveText('Webdesign aus Rastatt.');
+  await hero.getByRole('link', { name: 'Leistungen ansehen' }).click();
+  await expect(page.locator('#services-title')).toBeInViewport();
+  await page.getByRole('link', { name: 'Website-Pakete und Preise' }).click();
   await expect(page).toHaveURL(/#pakete$/);
   await expect(page.locator('#pakete h2')).toBeInViewport();
-  await expect(page.locator('#arbeit a[href="/cases/streamerloft"]')).toBeVisible();
-
-  await expect(page.locator('#arbeiten .more a')).toHaveCount(6);
+  await expect(hero.locator('.credit')).toHaveAttribute('href', '/cases/klavierbau-milde');
+  await expect(page.locator('#arbeiten article')).toHaveCount(3);
+  await expect(page.locator('#arbeiten a[href="/cases"]')).toBeVisible();
 
   const services = page.locator('#leistungen');
   for (const [name, href] of [
@@ -28,7 +30,7 @@ test('homepage connects hero, services, work evidence and the project enquiry', 
   await expect(page).toHaveURL(/\/seo-rastatt$/);
 
   await page.goto('/');
-  await hero.getByRole('link', { name: 'Projekt anfragen' }).click();
+  await page.locator('.nav-cta').click();
   await expect(page).toHaveURL(/\/kontakt#anfrage$/);
   await expect(page.locator('#anfrage h2')).toBeInViewport();
   await page.goto('/#vorhaben');
@@ -47,16 +49,16 @@ test('English homepage mirrors the German one without German-only offers', async
   const response = await page.goto('/en');
   expect(response?.status()).toBe(200);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('WordPress and AI for your business.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Web design in Rastatt.');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://lkmedia.net/en');
   await expect(page.locator('#leistungen a[href="/en/ai-automation"]')).toHaveCount(1);
   await expect(page.locator('main a[href="/leistungen"]')).toHaveCount(0);
   // Case-Seiten sind deutsch und als solche markiert.
   const caseLinks = page.locator('#arbeiten a[href^="/cases/"]');
-  await expect(caseLinks).toHaveCount(8);
+  await expect(caseLinks).toHaveCount(3);
   await expect(caseLinks.first()).toHaveAttribute('hreflang', 'de');
   await expect(caseLinks.first()).toContainText('(in German)');
-  await expect(page.locator('main header.hero').getByRole('link', { name: 'Discuss my project' })).toHaveAttribute('href', '/en/contact#anfrage');
+  await expect(page.locator('.nav-cta')).toHaveAttribute('href', '/en/contact#anfrage');
 });
 
 test('English WordPress enquiry opens with the chosen service', async ({ page }) => {
@@ -90,7 +92,7 @@ for (const { path, first } of [
   test(`${path} names the client proof once and fills the WordPress tab with the next steps`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
-    await expect(page.locator('main header.hero blockquote')).toContainText('Wünsche, Änderungen und Fragen');
+    await expect(page.locator('#arbeiten blockquote')).toContainText('Wünsche, Änderungen und Fragen');
     await expect(page.locator('main blockquote')).toHaveCount(1);
     const steps = page.locator('#choice-wp .flow li');
     await expect(steps).toHaveCount(4);
@@ -105,26 +107,30 @@ for (const path of ['/', '/en']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.locator('.masthead .btn-primary')).toBeInViewport();
-    await expect(page.locator('.studio video')).toBeInViewport({ ratio: 0.4 });
+    await expect(page.locator('.nav-cta')).toBeInViewport();
+    await expect(page.locator('.credit')).toBeInViewport({ ratio: 0.99 });
+    const image = page.locator('.hero picture img');
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('klavierbau-portrait.webp');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('klavierbau-hero.webp');
+    await expect(page.locator('.credit')).toBeInViewport({ ratio: 0.99 });
+    await page.locator('.credit').click();
+    await expect(page).toHaveURL(/\/cases\/klavierbau-milde$/);
   });
 }
 
-for (const { path, contact, links, label, play, pause } of [
-  { path: '/', contact: '/kontakt', links: ['/wordpress', '/ki-automatisierung', '/webentwicklung'], label: 'Web-Apps', play: 'Video abspielen', pause: 'Video pausieren' },
-  { path: '/en', contact: '/en/contact', links: ['/en/wordpress', '/en/ai-automation', '/en/web-development'], label: 'Web apps', play: 'Play video', pause: 'Pause video' },
+for (const { path, contact, links, label } of [
+  { path: '/', contact: '/kontakt', links: ['/wordpress', '/ki-automatisierung', '/webentwicklung'], label: 'Web-Apps' },
+  { path: '/en', contact: '/en/contact', links: ['/en/wordpress', '/en/ai-automation', '/en/web-development'], label: 'Web apps' },
 ]) {
   test(`${path} gives direct service links and keeps web app enquiries selected`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
-    expect(await page.locator('.shortcuts a').evaluateAll(nodes => nodes.map(el => el.getAttribute('href')))).toEqual(links);
-    const video = page.locator('.studio video');
-    await expect(video).toHaveJSProperty('paused', true);
-    await page.getByRole('button', { name: play }).click();
-    await expect(video).toHaveJSProperty('paused', false);
-    await page.getByRole('button', { name: pause }).click();
-    await expect(video).toHaveJSProperty('paused', true);
+    for (const href of links) {
+      await expect(page.locator(`#leistungen a[href="${href}"]`).first()).toBeVisible();
+    }
     const choice = page.getByRole('button', { name: label, exact: true });
     await choice.click();
     await expect(choice).toHaveAttribute('aria-pressed', 'true');

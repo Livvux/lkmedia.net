@@ -15,8 +15,8 @@ test('home connects services, fixed-price packages and portfolio evidence', asyn
   await expect(page.locator('main')).toContainText('2.498 €');
   await page.goto('/');
   await expect(page.locator('section[aria-labelledby="close-title"]').getByRole('link', { name: '15-Minuten-Call buchen' })).toHaveAttribute('href', '/kontakt#termin');
-  await expect(page.locator('#arbeiten a[href^="/cases/"]')).toHaveCount(8);
-  await expect(page.locator('#arbeiten')).toContainText('Ergebnis');
+  await expect(page.locator('#arbeiten a[href^="/cases/"]')).toHaveCount(3);
+  await expect(page.locator('#arbeiten')).toContainText('Durmersheim');
   for (const path of ['/', '/cases/klavierbau-milde']) {
     await page.goto(path);
     await expect(page.locator('main')).not.toContainText(/Position 1–2|Klickrate über 16|0,7 s|Lighthouse 100|Handgeschriebener Code statt 40 Plugins/);
@@ -73,6 +73,10 @@ test('desktop disclosures switch, close and retain keyboard focus', async ({ pag
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   const nav = page.locator('[data-site-header]');
+  await nav.locator('summary', { hasText: 'Studio' }).press('ArrowDown');
+  await expect(nav.locator('a[href="/ueber"]')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.goto('/leistungen');
   const packages = nav.locator('summary', { hasText: 'Website-Pakete' });
   const first = nav.locator('a[href="/docweb"]');
   await packages.press('ArrowDown');
@@ -100,6 +104,8 @@ test('phone offers all three packages immediately and keeps the selected source 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.locator('a[href="#pakete"]').click();
+  await expect(page.locator('#pakete .preview')).toHaveCount(3);
+  await expect(page.locator('#pakete .preview').last()).toBeInViewport();
   for (const path of ['/docweb', '/fahrschule-webdesign', '/handwerk']) {
     await expect(page.locator(`#pakete a[href="${path}"]`)).toBeInViewport();
   }

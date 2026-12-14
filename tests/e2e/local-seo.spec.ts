@@ -56,10 +56,10 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-test('SEO enquiry keeps its source when JavaScript is unavailable', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test('SEO enquiry keeps its source when JavaScript is unavailable', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('http://localhost:4321/seo-rastatt');
+  await page.goto('/seo-rastatt');
   await expect(page.locator('input[name="source"]')).toHaveValue('/seo-rastatt');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Projektanfrage senden' })).toBeVisible();

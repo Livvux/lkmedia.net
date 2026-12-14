@@ -1,9 +1,8 @@
 ---
 import type { HomeContent } from '../../lib/home-content';
 import Arrow from '../Arrow.astro';
-// figures: echte Zahlen aus den Inhalten (Jahre, Cases, Artikel), beschriftet mit metrics.
-interface Props { about: HomeContent['about']; figures: { label: string; value: number }[] }
-const { about, figures } = Astro.props;
+interface Props { about: HomeContent['about'] }
+const { about } = Astro.props;
 ---
 <section class="about wrap" aria-labelledby="about-title">
   <figure class="photo" data-reveal data-lightbox-content>
@@ -14,7 +13,7 @@ const { about, figures } = Astro.props;
     <p class="lead">{about.lead}</p>
     <p class="body">{about.body}</p>
     <dl class="facts">
-      {[...about.facts, ...figures].map((f) => (
+      {about.facts.map((f) => (
         <div>
           <dt>{f.label}</dt>
           <dd>{f.value}</dd>
@@ -34,20 +33,18 @@ const { about, figures } = Astro.props;
     padding-block: var(--section-space);
   }
   .photo { overflow: hidden; margin: 0; border-radius: 4px; background: var(--bg-card); }
-  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 55% 20%; filter: grayscale(1); }
+  .photo img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; object-position: 55% 20%; filter: grayscale(1); }
   .section-title { margin-top: 0; }
   .lead { margin-top: 28px; max-width: 40ch; font-size: clamp(20px, 1.9vw, 26px); line-height: 1.45; letter-spacing: -0.02em; }
   .body { margin-top: 16px; max-width: 56ch; color: var(--fg-muted); line-height: 1.65; }
-  .facts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 20px; margin-top: 32px; }
-  .facts div { grid-column: span 2; padding: 14px 0; border-top: 1px solid var(--border-strong); }
-  .facts div:nth-child(-n+2) { grid-column: span 3; }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; margin-top: 32px; }
+  .facts div { padding: 14px 0; border-top: 1px solid var(--border-strong); }
   dt { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
   dd { margin-top: 4px; font-weight: 500; font-variant-numeric: tabular-nums; }
   .about-link { margin-top: 24px; min-height: 44px; }
   .about-link:hover :global(.arrow-icon) { transform: translateX(3px); }
   @media (max-width: 860px) {
     .about { grid-template-columns: 1fr; }
-    .facts div, .facts div:nth-child(-n+2) { grid-column: span 3; }
     .photo { max-width: 420px; }
   }
 </style>

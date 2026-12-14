@@ -129,24 +129,28 @@ const contact = routeFor('contact', 'de');
     .compact .offers { gap: 0; }
     .compact .offer {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 24px;
+      grid-template-columns: minmax(0, 1fr) clamp(78px, 24vw, 136px);
       gap: 4px 8px;
       padding-block: 20px;
       border-top: 1px solid var(--border-strong);
       position: relative;
       max-width: none;
     }
-    .compact .description { margin: 0; }
+
     .compact .description p { font-size: 14px; margin-top: 4px; }
     .compact .cost { grid-column: 1; padding-top: 0; }
     .compact .cost strong { font-size: 17px; }
-    .compact .actions { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; }
-    .compact .offer:has(a:focus-visible) { outline: 2px solid currentColor; }
+    .compact .actions { grid-column: 1; grid-row: 1; margin: 0; justify-self: end; align-self: start; }
+    .compact .description { grid-area: 1 / 1; margin: 0; padding-right: 22px; }
+    .compact .description h3 { font-size: clamp(17px, 4.8vw, 22px); }
+    .compact .offer:has(.actions a:focus-visible) { outline: 2px solid currentColor; }
     .compact .actions a { font-size: 0; gap: 0; border: 0; padding: 0; }
     .compact .actions a:active { transform: none; }
     .compact .actions a::after { position: absolute; content: ''; inset: 0; }
     .compact .actions :global(svg) { width: 20px; height: 20px; }
-    .compact .preview { display: none; }
+    .compact .preview { grid-column: 2; grid-row: 1 / 3; align-self: center; z-index: 1; border-radius: 4px; padding: 0; background: var(--fg); }
+    .compact .capture { height: auto; border-radius: 3px 3px 0 0; }
+    .compact .demo { position: static; justify-content: center; font-size: 11px; gap: 2px; padding: 6px 0; }
     .compact .next { margin-top: 0; }
     .compact .actions a:hover { background: transparent; }
   }

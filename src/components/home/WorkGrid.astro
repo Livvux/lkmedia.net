@@ -1,143 +1,71 @@
 ---
-import { getCollection } from 'astro:content';
 import type { HomeContent } from '../../lib/home-content';
-import { routeFor } from '../../lib/i18n';
 import SectionHead from './SectionHead.astro';
 import Arrow from '../Arrow.astro';
+
 interface Props { proof: HomeContent['proof'] }
 const { proof } = Astro.props;
-
-// Neueste Cases zuerst; bei gleichem Datum gilt die Reihenfolge aus home-content (sort ist stabil).
-const dates = new Map((await getCollection('cases')).map((c) => [c.id, c.data.pubDate]));
-const shots = proof.shots
-  .filter((s) => dates.has(s.slug))
-  .sort((a, b) => +(dates.get(b.slug) ?? 0) - +(dates.get(a.slug) ?? 0));
-const featuredSlugs = new Set(['eichhoernchenberger', 'klavierbau-milde']);
-const shotsBySlug = new Map(shots.map((shot) => [shot.slug, shot]));
-const featured = Array.from(featuredSlugs, (slug) => shotsBySlug.get(slug)).filter(
-  (shot) => shot !== undefined,
-);
-const more = shots.filter((shot) => !featuredSlugs.has(shot.slug));
-const src = (s: (typeof shots)[number]) => s.image ?? `/landing/shots/${s.slug}-1440.webp`;
-// Case-Seiten gibt es nur auf Deutsch; englische Links sind markiert.
-const hreflang = proof.langNote ? 'de' : undefined;
+const en = Boolean(proof.langNote);
+const projects = ['klavierbau-milde', 'patricks-fahrschule', 'cleo-coaching'].map(slug => {
+  const shot = proof.shots.find(item => item.slug === slug);
+  if (!shot) throw new Error(`Missing project: ${slug}`);
+  return shot;
+});
 ---
 <section id="arbeiten" class="work paper" aria-labelledby="work-title">
   <div class="wrap">
-    <SectionHead id="work-title" title={proof.title} quiet={proof.quiet} link={{ ...proof.all, hreflang }} />
-    <ul class="grid">
-      {featured.map((shot, i) => (
-        <li class="cell big" data-reveal style={`--d:${(i % 3) * 60}ms`}>
-          <a class="tile" href={`${routeFor('cases', 'de')}/${shot.slug}`} hreflang={hreflang}>
-            <span class="frame studio-mount"><span class="capture">
-              <img src={src(shot)} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            </span></span>
-            <span class="meta">
-              <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
-              <span class="arrow"><Arrow /></span>
-            </span>
-            <span class="scope">{shot.scope}</span>
-          </a>
-          <dl class="story">
-            {[shot.problem, shot.solution, shot.deliverable].map((text, j) => (
-              <div class:list={{ done: j === 2 }}>
-                <dt>{proof.steps[j]}</dt>
-                <dd>{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </li>
+    <SectionHead id="work-title" title={proof.title} quiet={proof.quiet} link={{ ...proof.all, hreflang: 'de' }} />
+    <div class="grid">
+      {projects.map((shot, i) => (
+        <article class="project" id={i === 0 ? 'arbeit' : undefined} data-reveal>
+          <div class="frame studio-mount">
+            <div class="capture" data-lightbox-content>
+              <img src={shot.image ?? `/landing/shots/${shot.slug}-1440.webp`} width="1440" height="900"
+                alt={en ? `Website of ${shot.client}` : `Website von ${shot.client}`} loading="lazy" decoding="async" />
+            </div>
+          </div>
+          <div class="copy">
+            <h3><a href={`/cases/${shot.slug}`} hreflang="de">{shot.client}{en && <small> {proof.langNote}</small>}<Arrow /></a></h3>
+            <p>{shot.deliverable}</p>
+          </div>
+        </article>
       ))}
-    </ul>
-    <ul class="more">
-      {more.map((shot, i) => (
-        <li data-reveal style={`--d:${(i % 3) * 60}ms`}>
-          <a class="tile" href={`/cases/${shot.slug}`} hreflang={hreflang}>
-            <span class="frame studio-mount"><span class="capture">
-              <img src={src(shot)} width="1440" height="900" alt="" loading="lazy" decoding="async" />
-            </span></span>
-            <span class="meta">
-              <span class="client">{shot.client}{proof.langNote && <span class="lang-note"> {proof.langNote}</span>}</span>
-              <span class="arrow"><Arrow /></span>
-            </span>
-            <span class="scope">{shot.scope}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    </div>
+    <figure data-reveal>
+      <blockquote lang="de">„Wünsche, Änderungen und Fragen werden immer sofort bearbeitet und beantwortet.“</blockquote>
+      <figcaption>Patrick Janiak · Patricks Fahrschule</figcaption>
+    </figure>
   </div>
 </section>
-
 <style>
   .work { padding-block: var(--section-space); }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 64px clamp(24px, 4vw, 64px);
-    margin-top: clamp(48px, 6vw, 88px);
-  }
-  .big .frame { padding: clamp(12px, 2.8vw, 48px); aspect-ratio: auto; background: #d3dbcd; border: 0; }
-  .big:nth-child(2) .frame { background: #dfcdbc; }
-  .big .capture { aspect-ratio: 16 / 10; box-shadow: 0 12px 22px -10px #312c2340; }
-  .tile { display: grid; gap: 8px; }
-  .frame {
-    aspect-ratio: 16 / 10;
-    margin-bottom: 14px;
-    transition: border-color 180ms;
-  }
-  .frame img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-    transition: transform 600ms var(--ease-out);
-  }
-  /* Bilder setzen sich beim Hereinscrollen; `scale`/`translate` addieren sich zum Hover-`transform`. */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 4vw, 64px); margin-top: clamp(32px, 4vw, 64px); }
+  .project:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.65fr 1fr; gap: 5vw; align-items: center; }
+  .frame { background: #d3d9d4; border: 0; border-radius: 4px; padding: clamp(16px, 3vw, 48px); }
+  .project:first-child .frame { background: #d8c6b3; }
+  .project:last-child .frame { background: #ebd6ce; }
+  .capture { aspect-ratio: 1.6; }
+  img { width: 100%; height: auto; }
+  h3 { font-size: clamp(26px, 2.8vw, 42px); line-height: 1.08; font-weight: 570; letter-spacing: -.045em; }
+  h3 a { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  h3 :global(svg) { width: .84em; height: .84em; margin-left: auto; }
+  h3 a:hover :global(svg) { transform: translate(3px,-3px); }
+  small { font-size: 13px; font-weight: 440; letter-spacing: normal; color: var(--fg-muted); }
+  .copy p { color: var(--fg-muted); font-size: clamp(16px, 1.4vw, 20px); max-width: 46ch; margin-top: 10px; }
+  .project:not(:first-child) .copy { margin-top: 20px; }
+  figure { margin-top: var(--section-space); border-top: 1px solid var(--border-strong); padding-top: clamp(32px, 4vw, 56px); }
+  blockquote { max-width: 36ch; font-size: clamp(26px, 3.2vw, 48px); line-height: 1.16; letter-spacing: -.035em; }
+  figcaption { margin-top: 18px; color: var(--fg-muted); }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
-      .frame img { animation: drift linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+      img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+      @keyframes settle { from { transform: scale(1.055); } to { transform: scale(1); } }
     }
   }
-  @keyframes drift { from { scale: 1.1; translate: 0 4%; } }
-  .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .client { font-size: clamp(26px, 2.8vw, 40px); font-weight: 510; letter-spacing: -0.032em; line-height: 1.1; }
-  .lang-note { color: var(--fg-dim); font-size: 13px; font-weight: 400; letter-spacing: 0; }
-  .arrow { color: var(--fg-dim); transition: color 150ms ease-out; }
-  .arrow :global(.arrow-icon) { width: 20px; height: 20px; }
-  .scope { color: var(--fg-dim); font-family: var(--font-mono); font-size: 12px; }
-  .story { display: grid; margin-top: 20px; border-top: 1px solid var(--border-strong); }
-  .story div {
-    display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 12px;
-    padding: 11px 0;
-    border-bottom: 1px solid var(--border);
-  }
-  dt { color: var(--fg-dim); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 3px; }
-  dd { color: var(--fg-muted); font-size: 15px; line-height: 1.5; }
-  .done dt, .done dd { color: var(--fg); }
-  .tile:hover .arrow, .tile:focus-visible .arrow { color: var(--fg); }
-  .tile:hover .arrow :global(.arrow-icon) { transform: translate(3px, -3px); }
-  @media (hover: hover) {
-    .tile:hover .frame { border-color: var(--fg-dim); }
-    .tile:hover img { transform: scale(1.025); }
-  }
-  .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px clamp(24px, 3vw, 48px); margin-top: clamp(72px, 9vw, 128px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--border-strong); }
-  .more .client { font-size: clamp(20px, 1.7vw, 24px); letter-spacing: -0.025em; }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr; gap: 56px; }
-    .more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 600px) {
-    .story div { grid-template-columns: 1fr; gap: 2px; }
-    .more { grid-template-columns: 1fr; gap: 0; margin-top: 44px; padding-top: 0; }
-    .more .tile { grid-template-columns: 24% minmax(0, 1fr); align-items: center; gap: 4px 14px; padding-block: 18px; border-bottom: 1px solid var(--border); }
-    .more .frame { grid-row: span 2; margin: 0; padding: 3px; border-radius: 6px; }
-    .more .meta { gap: 6px; }
-    .more .client { font-size: 18px; }
-    .more .scope { font-size: 11px; }
-    .more .lang-note { font-size: 11px; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .project:first-child { display: block; }
+    .project .copy, .project:not(:first-child) .copy { margin-top: 12px; }
+    .copy p { margin-top: 4px; }
   }
 </style>

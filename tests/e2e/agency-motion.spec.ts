@@ -20,7 +20,7 @@ test('hero cut-away plays once, then rests in its final state', async ({ page })
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Websites, WordPress und KI aus Rastatt.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('Webdesign aus Rastatt.');
   await expect(page.locator('.nav-brand')).toHaveAccessibleName(/lk media\s*Web · WordPress · KI/);
   await expect(page.locator('.footer-name')).toHaveAccessibleName('lk media – Startseite');
   await page.goto('/ki-automatisierung');
@@ -43,7 +43,7 @@ test('reduced motion shows the final state and cancels reveals without hiding co
   await expect(page.locator('.home .is-pending')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => animation.playState === 'running').length)).toBe(0);
   await expect(page.locator('#arbeit img')).toBeVisible();
-  await expect(page.getByRole('heading', { name: /So läuft ein Projekt/ })).toBeAttached();
+  await expect(page.getByRole('heading', { name: /Ausgewählte Projekte/ })).toBeAttached();
   await page.setViewportSize({ width: 390, height: 844 });
   // Die Größenänderung kommt asynchron im Dokument an.
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
