@@ -6,216 +6,170 @@ export const ai: Record<Lang, ServicePage> = {
     route: "ai",
     service: "ai",
     seo: {
-      title: "KI-Agenten & KI-Integration für Unternehmen",
+      title: "KI-Automatisierung für Onlineshops | Support mit Freigabe",
       description:
-        "KI-Assistenten, KI-Agenten mit Freigabe und Workflow-Automatisierung für Ihre bestehenden Systeme. Mit Festpreis-Angebot und Datenschutz von Anfang an.",
+        "Lucas Kleipödszus baut KI-Automatisierung für den Shop-Support. Testen Sie den Ablauf vom Bestellstatus bis zum geprüften Antwortentwurf in einer Simulation.",
     },
     hero: {
-      label: "KI & Automation",
-      title: ["KI-Agenten", "für Ihre Systeme."],
-      lede: "Ich verbinde Ihr Postfach, Ihr CRM und Ihre Website. Der Agent recherchiert, bereitet Antworten vor und legt sie Ihrem Team zur Freigabe vor.",
-      primary: "Projekt besprechen",
-      secondary: { label: "Demo ansehen", href: "#demo" },
+      label: "KI-Automatisierung",
+      title: ["KI-Automatisierung", "für Onlineshops."],
+      lede: "Ich bin Lucas Kleipödszus und betreibe selbst einen Onlineshop. Ich baue Support-Abläufe, die den Bestellstatus prüfen und Antworten vorbereiten. Ihr Team sieht die Quelle und gibt den Text frei.",
+      primary: "Pilotprojekt anfragen",
+      secondary: { label: "Demo ausprobieren", href: "#demo" },
       facts: [
-        { label: "Einstieg", value: "Kleiner Pilot mit festem Umfang" },
-        { label: "Freigabe", value: "Ein Mensch prüft, bevor etwas rausgeht" },
-        { label: "Kosten", value: "Festpreis für den Bau, Modellkosten nach Nutzung" },
-        { label: "Kontakt", value: "Direkt mit mir, vom Erstgespräch bis zum Start" },
+        { label: "Pilot", value: "Anfragen zum Bestellstatus" },
+        { label: "Daten", value: "Fiktive Bestellungen" },
+        { label: "Freigabe", value: "Durch Ihr Support-Team" },
+        { label: "Angebot", value: "Festpreis für den vereinbarten Umfang" },
       ],
     },
     problem: {
-      title: "„Wo bleibt meine Bestellung?“",
+      title: "„Wo bleibt mein Paket?“",
       intro:
-        "Eine kurze Mail, drei offene Systeme. So würde ich einen KI-Agenten für Ihren Support bauen.",
+        "Ein gedrucktes Versandetikett verrät noch nicht, ob das Paket das Lager verlassen hat. Genau dieser Unterschied zählt im Support.",
       points: [
         {
-          title: "Die Anfrage verstehen",
-          body: "Der Agent erkennt eine Lieferanfrage und liest die Bestellnummer aus der Mail. Fehlt sie, entwirft er eine Rückfrage.",
+          title: "Wer fragt an?",
+          body: "Bevor Ihr Team Auskunft gibt, muss feststehen, dass die Person zur Bestellung gehört. Bei Zweifeln übernimmt ein Mensch.",
         },
         {
-          title: "Den Auftrag prüfen",
-          body: "Eine feste Regel prüft, ob die Absenderadresse zur Bestellung passt. Bei einer Abweichung übernimmt Ihr Team.",
+          title: "Was ist belegt?",
+          body: "Erst wenn der Paketdienst die Übernahme bestätigt, darf die Antwort sagen, dass das Paket unterwegs ist.",
         },
         {
-          title: "Den Versandstatus abrufen",
-          body: "Über eine Schnittstelle liest der Agent die letzte Meldung des Paketdienstes. Ohne bestätigten Liefertermin bleibt das Datum offen.",
-        },
-        {
-          title: "Die Antwort vorlegen",
-          body: "Im Postfach stehen Entwurf und Quelle nebeneinander. Ihr Team prüft und sendet. Der Agent selbst hat kein Senderecht.",
+          title: "Was darf raus?",
+          body: "Ihr Team vergleicht Antwort und Quelle, korrigiert den Text bei Bedarf und entscheidet über den Versand.",
         },
       ],
     },
     solution: {
-      title: "Was ein Agent darf, legen wir fest.",
+      title: "Erst der Beleg, dann der Entwurf",
       intro:
-        "Ich trenne Lesen, Schreiben und Veröffentlichen. Ein Redaktionsagent darf zum Beispiel in WordPress einen Entwurf anlegen. Das Recht zur Veröffentlichung bleibt bei der Redaktion.",
+        "Im Pilotprojekt prüfen feste Regeln die Zuordnung und den Status anhand fiktiver Bestellungen. Wir entscheiden gemeinsam, ob ein Sprachmodell oder feste Textbausteine die Antwort formulieren. Bei widersprüchlichen Angaben stoppt der Ablauf vor dem Entwurf.",
     },
     deliverables: {
-      title: "KI-Integration und Automatisierung",
+      title: "Was Sie für Ihren Shop bekommen",
       items: [
         {
-          title: "KI in bestehenden Websites",
-          body: "Zusammenfassungen, Formulierungshilfen oder Klassifizierung als Funktion Ihrer vorhandenen Website. Der API-Schlüssel bleibt auf dem Server.",
+          title: "Einen begrenzten Test",
+          body: "Wir bilden eine Frage zum Bestellstatus mit fiktiven Bestellungen und einer vereinbarten Testquelle ab.",
         },
         {
-          title: "Assistenten auf Basis Ihrer Inhalte",
-          body: "Ein Assistent ruft Antworten aus Ihren Seiten, Dokumenten und FAQ ab (Retrieval) und nennt die Quelle. Was dort nicht steht, gibt er an Ihr Team weiter.",
+          title: "Eine Ansicht zur Prüfung",
+          body: "Zu jedem Entwurf sieht Ihr Team den Beleg. Für unklare Fälle legen wir fest, wer sie persönlich prüft.",
         },
         {
-          title: "KI-Agenten mit Freigabeschritten",
-          body: "Agenten erledigen mehrere Schritte selbst, etwa Daten nachschlagen und einen Entwurf anlegen. Vor jeder Aktion mit Außenwirkung warten sie auf eine Freigabe.",
-        },
-        {
-          title: "Workflow-Automatisierung",
-          body: "Feste Abläufe zwischen Formular, Postfach, Tabelle und Kalender. Mit Regeln, wo Regeln reichen.",
-        },
-        {
-          title: "Anfragen als strukturierte Daten",
-          body: "Eingehende Anfragen werden ausgelesen, in Felder zerlegt und an CRM, Postfach oder Ticketsystem übergeben. Unklare Fälle landen bei einem Menschen.",
-        },
-        {
-          title: "KI in WordPress",
-          body: "Entwürfe für die Redaktion, Antworten auf Produktfragen, eine interne Suche über Ihre Inhalte. Zur Plattform selbst lesen Sie mehr auf unserer WordPress-Seite.",
-        },
-        {
-          title: "Protokoll und Kostengrenzen",
-          body: "Nachvollziehbare Protokolle der KI-Aufrufe ohne unnötige personenbezogene Daten. Nutzungsgrenzen halten die Modellkosten im geplanten Rahmen.",
+          title: "Ein Prüfprotokoll",
+          body: "Sie sehen für jeden Testfall, welche Antwort erwartet wurde, was tatsächlich herauskam und wo Korrekturen nötig waren.",
         },
       ],
     },
     useCases: {
-      title: "Typische Einsatzfälle",
+      title: "Woran Sie das Pilotprojekt messen",
       intro:
-        "Abläufe, die sich als Pilot eignen. Welcher bei Ihnen passt, klären wir im Erstgespräch.",
+        "Vergleichen Sie dieselben Fälle mit und ohne Entwurf. Mit dem Rechner können Sie vorab eigene Annahmen durchspielen.",
       items: [
+        { title: "Richtigkeit", body: "Deckt die Quelle jede Aussage in der Antwort?" },
         {
-          title: "Anfrage-Eingang",
-          body: "Der Agent übernimmt Anliegen, Budget und Frist ins CRM und legt eine Antwort im Postfach bereit.",
+          title: "Diskretion",
+          body: "Bleiben Bestelldetails bei einer unbekannten Person verborgen?",
         },
         {
-          title: "Support-Assistent",
-          body: "Beantwortet häufige Fragen aus Handbuch und FAQ, nennt die Quelle und übergibt alles Unklare an Ihr Team.",
-        },
-        {
-          title: "Redaktions-Entwürfe",
-          body: "Aus einem kurzen Briefing entsteht ein gegliederter Entwurf in WordPress, den die Redaktion prüft und freigibt.",
-        },
-        {
-          title: "Produktfragen im Shop",
-          body: "Kundschaft fragt nach Maßen, Material oder Kompatibilität. Die Antwort stützt sich auf Ihre Produktdaten.",
-        },
-        {
-          title: "Interne Suche",
-          body: "Ihr Team findet Richtlinien, Vorlagen und frühere Antworten mit einer Frage in normaler Sprache.",
-        },
-        {
-          title: "Dokumente vorsortieren",
-          body: "Eingehende PDFs und Mails werden nach Art erkannt, benannt und dem richtigen Vorgang zugeordnet.",
+          title: "Aufwand",
+          body: "Wie lange dauert der gesamte Fall samt Quellenprüfung und Korrektur?",
         },
       ],
     },
     process: {
-      title: "In vier Schritten zum laufenden System",
+      title: "Vom Beispiel zur Entscheidung",
       steps: [
         {
-          title: "Verstehen",
-          body: "Wir sehen uns den Ablauf an, wie er heute läuft: wer was tut, welche Daten fließen, wo Fehler entstehen.",
+          title: "Fall auswählen",
+          body: "Sie beschreiben eine typische Anfrage ohne Kundendaten.",
         },
         {
-          title: "Entwerfen",
-          body: "Wir legen fest, was automatisch läuft, wo KI hilft, wo ein Mensch freigibt und welche Daten das System sehen darf.",
+          title: "Grenzen festlegen",
+          body: "Wir vereinbaren die Testdaten, die erlaubten Aussagen und die Gründe für eine Übergabe.",
         },
         {
-          title: "Bauen",
-          body: "Ich teste mit anonymisierten Fällen aus Ihrem Alltag. Was passiert bei einer falschen Bestellnummer, einer leeren Antwort der Schnittstelle oder zwei widersprüchlichen Quellen?",
+          title: "Varianten testen",
+          body: "Ihr Team prüft normale Anfragen ebenso wie falsche Nummern und fehlende Nachweise.",
         },
         {
-          title: "Auswerten",
-          body: "Vor dem Start vergleichen wir Bearbeitungszeit, Korrekturen und Kosten pro Vorgang mit Ihrem bisherigen Ablauf.",
+          title: "Ergebnis bewerten",
+          body: "Anhand des Protokolls entscheiden Sie, ob sich eine Anbindung an Ihren Shop lohnt.",
         },
       ],
     },
     pricing: {
-      title: "Festpreis für den Bau, Modellkosten nach Nutzung",
-      body: "Für KI- und Automatisierungsprojekte gibt es keine Pauschalpreise, dafür unterscheiden sich Abläufe und Systeme zu stark. Den Bau bieten wir zum Festpreis an. Dazu kommen laufende Kosten beim Modellanbieter, die nach Nutzung (Tokens) abgerechnet werden. Diese schätzen wir im Angebot anhand Ihres erwarteten Volumens.",
+      title: "Ein Festpreisangebot für das Pilotprojekt",
+      body: "Im schriftlichen Angebot steht, ob wir ein Sprachmodell testen und welche Kosten dafür zusätzlich zum Festpreis anfallen. Wir testen ohne Zugriff auf Ihren Live-Shop und ohne Nachrichtenversand.",
       points: [
-        "Kostenloses Erstgespräch, 15 Minuten",
-        "Ziel und Umfang schriftlich festhalten",
-        "Festpreis-Angebot mit Schätzung der laufenden Modellkosten",
-        "Arbeitsbeginn erst nach Ihrer schriftlichen Freigabe",
+        "Ein Anfragetyp mit fiktiven Testfällen",
+        "Gemeinsam festgelegte Abnahmekriterien",
+        "Dokumentierte Ergebnisse je Testfall",
+        "Start nach Ihrer schriftlichen Freigabe",
       ],
     },
     proof: {
-      title: "Wie ich Systeme verbinde",
+      title: "Einblick in meine Arbeit",
       intro:
-        "Bei lk media verbinde ich Bestellungen, Formulare und Projektverwaltung. Dafür reichen feste Regeln. Pfotenweb und FiveRP zeigen meine Arbeit an Plattformen und mit WordPress.",
+        "Ich entwickle eigene Produkte und kenne den Shop-Alltag aus eigener Erfahrung. Diese Beispiele zeigen meine Arbeit an Bestellabläufen und Plattformen. Die Support-Demo oben ist eine eigenständige Simulation.",
       items: [
         {
-          client: "Eigene Kundenpipeline",
-          body: "Für unsere Website-Pakete läuft eine Automatisierung in Produktion: Bestellung über Stripe, Onboarding-Formular mit Bild-Upload, jeder Auftrag als Vorgang in GitHub, eine Statusseite mit Rückfragen und Bestätigungsmails. Scheitert die Ablage, geht der Auftrag per Mail an uns. Die Pipeline arbeitet mit festen Regeln, ohne KI.",
+          client: "Bestellablauf bei lk media",
+          body: "Für unsere Website-Pakete verbinde ich Bestellung, Projektfragebogen und Statusseite mit festen Regeln.",
           href: routeFor("doctors", "de"),
           hrefLang: "de",
+          linkLabel: "Website-Paket ansehen",
         },
         {
           client: "Pfotenweb",
-          body: "Plattform für Tierschutzvereine: Vereinswebsite, Tierprofile, ein Postfach für Vermittlungsanfragen und Schutzverträge an einem Ort.",
+          body: "Eine Plattform für Tierschutzvereine mit Tierprofilen und einem gemeinsamen Postfach für Vermittlungsanfragen.",
           href: "/cases/pfotenweb",
           hrefLang: "de",
         },
         {
           client: "FiveRP",
-          body: "WordPress-Portal mit FiveM-Serverliste, Anleitungen und Ressourcen für Spieler und Serverbetreiber.",
+          body: "Ein WordPress-Portal mit Serverliste, Anleitungen und Ressourcen für die FiveM-Community.",
           href: "/cases/five-rp",
           hrefLang: "de",
         },
       ],
     },
     faq: {
-      title: "Häufige Fragen zu KI und Automatisierung",
+      title: "Fragen zum Pilotprojekt",
       items: [
         {
-          q: "Braucht jede Automatisierung KI?",
-          a: "Nein. Viele Abläufe lassen sich mit festen Regeln zuverlässiger und günstiger automatisieren. KI setzen wir ein, wenn Text verstanden oder formuliert werden muss, etwa bei frei geschriebenen Anfragen.",
+          q: "Läuft in der Demo echte KI?",
+          a: "Nein. Die Simulation wählt feste Texte anhand erfundener Bestellungen aus. Sie läuft im Browser, ohne Modellaufruf, Shopzugriff oder Nachrichtenversand.",
         },
         {
-          q: "Wie gehen Sie mit Datenschutz um?",
-          a: "API-Schlüssel liegen nur auf dem Server. An das Modell gehen nur die Daten, die für die Aufgabe nötig sind. Mit dem Modellanbieter schließen Sie einen Vertrag zur Auftragsverarbeitung; wo der Anbieter Verarbeitung in der EU anbietet, nutzen wir sie. Ob ein Anbieter für Ihren Fall zulässig ist, klären Sie mit Ihrem Datenschutzbeauftragten. Rechtsberatung leisten wir nicht.",
+          q: "Reicht eine passende E-Mail-Adresse als Nachweis?",
+          a: "In der Demo dient sie als vereinfachtes Beispiel. Für einen echten Shop brauchen wir eine verlässliche Zuordnung, etwa über ein angemeldetes Kundenkonto. Eine frei angegebene Adresse genügt dafür nicht.",
         },
         {
-          q: "Kann die KI Fehler machen?",
-          a: "Ja. Sprachmodelle können falsche Aussagen überzeugend formulieren. Deshalb prüft standardmäßig ein Mensch, bevor etwas an Kundschaft geht, und Assistenten stützen sich auf Ihre freigegebenen Inhalte und nennen die Quelle.",
+          q: "Welches Modell kommt infrage?",
+          a: "Wir klären zuerst, welche Daten ein Anbieter verarbeiten darf und was die Nutzung kostet. Wenn feste Textbausteine ausreichen, können wir auf ein Modell verzichten.",
         },
         {
-          q: "Welches KI-Modell setzen Sie ein?",
-          a: "Das hängt von Aufgabe, Datenschutzanforderungen und Kosten ab. Wir binden das Modell so an, dass es sich später austauschen lässt.",
-        },
-        {
-          q: "Was kostet der laufende Betrieb?",
-          a: "Modellanbieter rechnen nach Nutzung ab, meist nach verarbeitetem Textumfang (Tokens). Die Höhe hängt davon ab, wie oft das System läuft und wie viel Text es verarbeitet. Wir schätzen die Kosten im Angebot und setzen Nutzungsgrenzen.",
-        },
-        {
-          q: "Funktioniert das mit unserer bestehenden Software?",
-          a: "Wenn Ihr CRM, Ticketsystem oder Shop eine Schnittstelle (API) oder einen Import bietet, meistens ja. Das klären wir im ersten Schritt, bevor ein Angebot entsteht.",
-        },
-        {
-          q: "Wie fangen wir am besten an?",
-          a: "Mit einem Ablauf, der häufig vorkommt und dessen Ergebnis sich gut prüfen lässt. Daraus wird ein Pilot mit festem Umfang. Bewährt er sich, bauen wir weiter.",
+          q: "Kann ich den Ablauf an mein Ticketsystem anbinden?",
+          a: "Dafür prüfen wir die verfügbaren Schnittstellen und Zugriffsrechte. Über eine Anbindung an das laufende System entscheiden Sie gesondert.",
         },
       ],
     },
     cta: {
-      title: "Welcher Ablauf kostet Sie die meiste Zeit?",
-      body: "Beschreiben Sie kurz, was heute von Hand passiert. Sie bekommen eine ehrliche Einschätzung, ob sich KI, einfache Automatisierung oder keins von beidem lohnt.",
-      formTitle: "Ablauf beschreiben",
+      title: "Welche Frage landet immer wieder in Ihrem Postfach?",
+      body: "Nennen Sie Ihr Shopsystem und beschreiben Sie einen typischen Fall in eigenen Worten. Bitte lassen Sie Namen Ihrer Kunden, Bestellnummern und echte Nachrichten weg.",
+      formTitle: "Pilotprojekt anfragen",
       next: [
-        "Ich antworte Ihnen persönlich per E-Mail",
-        "Kostenloses 15-Minuten-Gespräch zu Ihrem Ablauf",
-        "Festpreis-Angebot mit Schätzung der Modellkosten",
-        "Start nach Ihrer schriftlichen Freigabe",
+        "Ich melde mich persönlich per E-Mail.",
+        "Wir klären, welcher Ablauf sich testen lässt.",
+        "Sie erhalten ein Festpreisangebot für das vereinbarte Pilotprojekt.",
       ],
     },
   },
+
   en: {
     route: "ai",
     service: "ai",

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const SITE = 'https://lkmedia.net';
 const pages = [
-  { path: '/ki-automatisierung', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'KI-Agenten' },
+  { path: '/ki-automatisierung', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'KI-Automatisierung für Onlineshops.' },
   { path: '/en/ai-automation', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'AI agents' },
   { path: '/webentwicklung', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Webentwicklung' },
   { path: '/en/web-development', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Custom web development' },
@@ -49,7 +49,7 @@ for (const p of pages) {
   });
 }
 
-test('the AI pages anchor the brief-to-draft demo from the hero', async ({ page }) => {
+test('the AI pages link to their respective demos from the hero', async ({ page }) => {
   await page.goto('/ki-automatisierung');
   await expect(page.locator('a[href="#demo"]')).toBeVisible();
   await expect(page.locator('#demo h2')).toBeVisible();

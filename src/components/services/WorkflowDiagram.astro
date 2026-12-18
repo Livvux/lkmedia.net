@@ -4,7 +4,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const steps = lang === 'en'
   ? ['Brief received', 'AI prepares a draft', 'You review and approve']
-  : ['Briefing geht ein', 'KI erstellt einen Entwurf', 'Sie prüfen und geben frei'];
+  : ['Bestellanfrage geht ein', 'Quelle und Entwurf liegen vor', 'Sie prüfen und geben frei'];
 ---
 <figure class="schnitt" role="img" aria-label={steps.join(' → ')}>
   <svg viewBox="0 0 360 180" aria-hidden="true" fill="none">

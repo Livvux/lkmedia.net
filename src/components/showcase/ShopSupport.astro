@@ -1,0 +1,124 @@
+---
+import Arrow from '../Arrow.astro';
+---
+<section class="wrap demo" id="demo" aria-labelledby="shop-support">
+  <h2 id="shop-support" class="section-title">Eine Anfrage selbst prüfen</h2>
+  <p class="lede">Diese Simulation läuft mit erfundenen Bestellungen und festen Texten im Browser. Sie ruft keine KI auf, greift auf keinen Shop zu und versendet nichts.</p>
+  <div class="desk" id="support-desk" hidden>
+    <div class="request">
+      <h3>„Ist mein Paket schon unterwegs?“</h3>
+      <label>Bestellung
+        <select id="test-order">
+          <option>TEST-1042</option>
+          <option>TEST-1043</option>
+          <option>TEST-1044</option>
+          <option>TEST-9999</option>
+          <option value="">Nummer fehlt</option>
+        </select>
+      </label>
+      <label>Absender
+        <select id="test-sender">
+          <option>mira@example.invalid</option>
+          <option>noah@example.invalid</option>
+          <option>lea@example.invalid</option>
+          <option value="">Absender fehlt</option>
+        </select>
+      </label>
+      <button class="btn btn-primary" type="button" id="test-check" aria-controls="test-result">Bestellung prüfen</button>
+      <p class="hint">Testen Sie auch Noah mit TEST-1043 oder Lea mit TEST-1044. Was passiert, wenn Sie nur den Absender wechseln?</p>
+    </div>
+    <div class="result" id="test-result" tabindex="-1" role="region" aria-label="Ergebnis der Prüfung">
+      <div aria-live="polite" aria-atomic="true">
+        <div id="test-intro">
+          <h3>Ihre Rolle im Support</h3>
+          <p>Starten Sie die Prüfung. Vergleichen Sie dann den Entwurf mit der Quelle. Ist die Zuordnung unklar, übernehmen Sie den Fall selbst.</p>
+        </div>
+        <div id="test-manual" hidden>
+          <h3>Persönliche Prüfung nötig</h3>
+          <p id="test-reason"></p>
+          <p class="note">Kein Antwortentwurf erstellt.</p>
+        </div>
+        <div id="test-draft" hidden>
+          <h3 id="test-source"></h3>
+          <p id="test-detail"></p>
+          <h3 class="note">Antwortentwurf</h3>
+          <p id="test-reply"></p>
+          <p class="note" id="test-done" hidden>Von Ihnen geprüft. Es wurde nichts versendet.</p>
+        </div>
+      </div>
+      <button class="btn btn-ghost" id="test-review" type="button" hidden>Als geprüft markieren</button>
+    </div>
+  </div>
+  <noscript><p>Zum Ausprobieren ist JavaScript nötig. Beispiel für TEST-1042 mit passendem Absender: Das Versandprotokoll bestätigt die Übergabe an den Paketdienst. Der Entwurf nennt keinen Liefertermin. Fehlt der Absender, prüft das Team den Fall selbst.</p></noscript>
+  <a class="btn btn-ghost next" href="#anfrage">Pilotprojekt anfragen<Arrow dir="right" /></a>
+</section>
+
+<script>
+  import { checkSupport } from '../../lib/shop-support';
+
+  const desk = document.querySelector<HTMLElement>('#support-desk')!;
+  const order = desk.querySelector<HTMLSelectElement>('#test-order')!;
+  const sender = desk.querySelector<HTMLSelectElement>('#test-sender')!;
+  const result = desk.querySelector<HTMLElement>('#test-result')!;
+  const intro = desk.querySelector<HTMLElement>('#test-intro')!;
+  const manual = desk.querySelector<HTMLElement>('#test-manual')!;
+  const reason = desk.querySelector<HTMLElement>('#test-reason')!;
+  const draft = desk.querySelector<HTMLElement>('#test-draft')!;
+  const source = desk.querySelector<HTMLElement>('#test-source')!;
+  const detail = desk.querySelector<HTMLElement>('#test-detail')!;
+  const reply = desk.querySelector<HTMLElement>('#test-reply')!;
+  const done = desk.querySelector<HTMLElement>('#test-done')!;
+  const review = desk.querySelector<HTMLButtonElement>('#test-review')!;
+
+  function resetResult() {
+    intro.hidden = false;
+    manual.hidden = draft.hidden = done.hidden = review.hidden = true;
+    for (const field of [reason, source, detail, reply]) field.textContent = '';
+  }
+
+  desk.addEventListener('input', resetResult);
+  desk.addEventListener('change', resetResult);
+  desk.querySelector('#test-check')!.addEventListener('click', () => {
+    resetResult();
+    const answer = checkSupport(order.value, sender.value);
+    intro.hidden = true;
+    if (answer.kind === 'handoff') {
+      reason.textContent = answer.reason;
+      manual.hidden = false;
+    } else {
+      source.textContent = answer.source;
+      detail.textContent = answer.detail;
+      reply.textContent = answer.reply;
+      draft.hidden = review.hidden = false;
+    }
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({ block: 'nearest' });
+  });
+  review.addEventListener('click', () => {
+    review.hidden = true;
+    done.hidden = false;
+    result.focus({ preventScroll: true });
+  });
+  desk.hidden = false;
+</script>
+
+<style>
+  .demo { margin-top: clamp(64px, 8vw, 104px); scroll-margin-top: 84px; }
+  .demo .lede { margin-block: 20px 32px; max-width: 68ch; }
+  .desk, .desk * { min-width: 0; }
+  .desk [hidden], .desk[hidden] { display: none; }
+  .desk { display: grid; grid-template-columns: minmax(300px, .8fr) 1.2fr; border: 1px solid var(--border-strong); border-radius: 14px; overflow: hidden; }
+  .request, .result { padding: clamp(20px, 3.2vw, 44px); }
+  .request { display: grid; align-content: start; gap: 20px; background: var(--bg-elev); }
+  .desk h3 { font-size: clamp(19px, 1.7vw, 24px); font-weight: 510; line-height: 1.24; letter-spacing: -.025em; }
+  .desk p { line-height: 1.55; }
+  .desk label, .hint { color: var(--fg-muted); font-size: 15px; }
+  .desk select { display: block; width: 100%; min-height: 48px; padding-inline: 12px; margin-top: 6px; border: 1px solid var(--fg-faint); border-radius: 8px; background: var(--bg-card); color: var(--fg); font-size: 16px; }
+  .result { background: var(--bg-card); scroll-margin-block: 84px 24px; overflow-wrap: anywhere; }
+  .result:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
+  .result p { margin-top: 12px; }
+  .result .note { margin-top: 24px; border-top: 1px solid var(--border-strong); padding-top: 22px; }
+  #test-reply { white-space: pre-line; }
+  .result button, .next { margin-top: 24px; }
+  @media (max-width: 740px) { .desk { grid-template-columns: 1fr; } }
+</style>
