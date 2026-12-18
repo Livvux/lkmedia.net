@@ -1,56 +1,62 @@
 ---
 import Arrow from '../Arrow.astro';
+import type { Lang } from '../../lib/i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'de' } = Astro.props;
+const en = lang === 'en';
 ---
 <section class="wrap demo" id="demo" aria-labelledby="shop-support">
-  <h2 id="shop-support" class="section-title">Eine Anfrage selbst prüfen</h2>
-  <p class="lede">Diese Simulation läuft mit erfundenen Bestellungen und festen Texten im Browser. Sie ruft keine KI auf, greift auf keinen Shop zu und versendet nichts.</p>
-  <div class="desk" id="support-desk" hidden>
+  <h2 id="shop-support" class="section-title">{en ? "Review a support request" : "Eine Anfrage selbst prüfen"}</h2>
+  <p class="lede">{en ? "This browser simulation uses fictional orders and prewritten replies. It doesn’t call an AI model, connect to a shop or send messages." : "Diese Simulation läuft mit erfundenen Bestellungen und festen Texten im Browser. Sie ruft keine KI auf, greift auf keinen Shop zu und versendet nichts."}</p>
+  <div class="desk" id="support-desk" data-lang={lang} hidden>
     <div class="request">
-      <h3>„Ist mein Paket schon unterwegs?“</h3>
-      <label>Bestellung
+      <h3>{en ? "“Has my parcel been shipped?”" : "„Ist mein Paket schon unterwegs?“"}</h3>
+      <label>{en ? "Order number" : "Bestellung"}
         <select id="test-order">
           <option>TEST-1042</option>
           <option>TEST-1043</option>
           <option>TEST-1044</option>
           <option>TEST-9999</option>
-          <option value="">Nummer fehlt</option>
+          <option value="">{en ? "Order number missing" : "Nummer fehlt"}</option>
         </select>
       </label>
-      <label>Absender
+      <label>{en ? "Sender" : "Absender"}
         <select id="test-sender">
           <option>mira@example.invalid</option>
           <option>noah@example.invalid</option>
           <option>lea@example.invalid</option>
-          <option value="">Absender fehlt</option>
+          <option value="">{en ? "Sender missing" : "Absender fehlt"}</option>
         </select>
       </label>
-      <button class="btn btn-primary" type="button" id="test-check" aria-controls="test-result">Bestellung prüfen</button>
-      <p class="hint">Testen Sie auch Noah mit TEST-1043 oder Lea mit TEST-1044. Was passiert, wenn Sie nur den Absender wechseln?</p>
+      {en && <p class="hint">Matching the email and order number is a shortcut for this demo. A live shop must verify the customer’s identity.</p>}
+      <button class="btn btn-primary" type="button" id="test-check" aria-controls="test-result">{en ? "Check order" : "Bestellung prüfen"}</button>
+      <p class="hint">{en ? "Try Noah with TEST-1043 or Lea with TEST-1044. What happens if you change just the sender?" : "Testen Sie auch Noah mit TEST-1043 oder Lea mit TEST-1044. Was passiert, wenn Sie nur den Absender wechseln?"}</p>
     </div>
-    <div class="result" id="test-result" tabindex="-1" role="region" aria-label="Ergebnis der Prüfung">
+    <div class="result" id="test-result" tabindex="-1" role="region" aria-label={en ? "Review result" : "Ergebnis der Prüfung"}>
       <div aria-live="polite" aria-atomic="true">
         <div id="test-intro">
-          <h3>Ihre Rolle im Support</h3>
-          <p>Starten Sie die Prüfung. Vergleichen Sie dann den Entwurf mit der Quelle. Ist die Zuordnung unklar, übernehmen Sie den Fall selbst.</p>
+          <h3>{en ? "Your role in support" : "Ihre Rolle im Support"}</h3>
+          <p>{en ? "Check the order, then compare the draft with the source. If the request can’t be matched, take over the case yourself." : "Starten Sie die Prüfung. Vergleichen Sie dann den Entwurf mit der Quelle. Ist die Zuordnung unklar, übernehmen Sie den Fall selbst."}</p>
         </div>
         <div id="test-manual" hidden>
-          <h3>Persönliche Prüfung nötig</h3>
+          <h3>{en ? "Manual review needed" : "Persönliche Prüfung nötig"}</h3>
           <p id="test-reason"></p>
-          <p class="note">Kein Antwortentwurf erstellt.</p>
+          <p class="note">{en ? "No reply drafted." : "Kein Antwortentwurf erstellt."}</p>
         </div>
         <div id="test-draft" hidden>
           <h3 id="test-source"></h3>
           <p id="test-detail"></p>
-          <h3 class="note">Antwortentwurf</h3>
+          <h3 class="note">{en ? "Draft reply" : "Antwortentwurf"}</h3>
           <p id="test-reply"></p>
-          <p class="note" id="test-done" hidden>Von Ihnen geprüft. Es wurde nichts versendet.</p>
+          <p class="note" id="test-done" hidden>{en ? "Reviewed by you. Nothing was sent." : "Von Ihnen geprüft. Es wurde nichts versendet."}</p>
         </div>
       </div>
-      <button class="btn btn-ghost" id="test-review" type="button" hidden>Als geprüft markieren</button>
+      <button class="btn btn-ghost" id="test-review" type="button" hidden>{en ? "Mark as reviewed" : "Als geprüft markieren"}</button>
     </div>
   </div>
-  <noscript><p>Zum Ausprobieren ist JavaScript nötig. Beispiel für TEST-1042 mit passendem Absender: Das Versandprotokoll bestätigt die Übergabe an den Paketdienst. Der Entwurf nennt keinen Liefertermin. Fehlt der Absender, prüft das Team den Fall selbst.</p></noscript>
-  <a class="btn btn-ghost next" href="#anfrage">Pilotprojekt anfragen<Arrow dir="right" /></a>
+  <noscript><p>{en ? "Enable JavaScript to try the simulation. For TEST-1042 with the matching sender, the shipping log confirms collection. The draft gives no delivery date. If the sender is missing, your team takes over. An email address alone cannot verify a customer’s identity in a live shop." : "Zum Ausprobieren ist JavaScript nötig. Beispiel für TEST-1042 mit passendem Absender: Das Versandprotokoll bestätigt die Übergabe an den Paketdienst. Der Entwurf nennt keinen Liefertermin. Fehlt der Absender, prüft das Team den Fall selbst."}</p></noscript>
+  <a class="btn btn-ghost next" href="#anfrage">{en ? "Discuss a pilot" : "Pilotprojekt anfragen"}<Arrow dir="right" /></a>
 </section>
 
 <script>
@@ -80,7 +86,7 @@ import Arrow from '../Arrow.astro';
   desk.addEventListener('change', resetResult);
   desk.querySelector('#test-check')!.addEventListener('click', () => {
     resetResult();
-    const answer = checkSupport(order.value, sender.value);
+    const answer = checkSupport(order.value, sender.value, desk.dataset.lang === 'en' ? 'en' : 'de');
     intro.hidden = true;
     if (answer.kind === 'handoff') {
       reason.textContent = answer.reason;

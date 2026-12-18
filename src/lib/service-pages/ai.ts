@@ -174,213 +174,160 @@ export const ai: Record<Lang, ServicePage> = {
     route: "ai",
     service: "ai",
     seo: {
-      title: "AI agents, integration and workflow automation",
+      title: "AI automation for online shops | Support with human review",
       description:
-        "AI assistants, AI agents with human approval and workflow automation for the systems you already use. Fixed-price quotes, data protection built in.",
+        "Lucas Kleipödszus builds AI automation for online shops. Try a simulation that checks order status, shows the source and leaves approval to your support team.",
     },
     hero: {
-      label: "AI & Automation",
-      title: ["AI agents", "for your systems."],
-      lede: "I connect your inbox, CRM and website. An agent looks up the facts and drafts a reply for your team to review before it goes out.",
-      primary: "Discuss a project",
+      label: "AI automation",
+      title: ["AI automation", "for online shops."],
+      lede: "I’m Lucas Kleipödszus. I run an online shop and build support workflows that check order status and draft replies. Your team sees the source and decides what to send.",
+      primary: "Discuss a pilot",
       secondary: { label: "Try the demo", href: "#demo" },
       facts: [
-        { label: "Start", value: "A small pilot with a fixed scope" },
-        { label: "Review", value: "A person approves before anything goes out" },
-        { label: "Cost", value: "Fixed price to build, model usage billed as used" },
-        { label: "Contact", value: "Work directly with me from first call to launch" },
+        { label: "Pilot", value: "Order status enquiries" },
+        { label: "Data", value: "Fictional orders" },
+        { label: "Approval", value: "By your support team" },
+        { label: "Quote", value: "A fixed price for the agreed scope" },
       ],
     },
     problem: {
-      title: "“Where’s my order?”",
+      title: "“Where’s my parcel?”",
       intro:
-        "One short email sends a support rep into three different systems. Here’s how I’d build an agent to help.",
+        "Printing a shipping label doesn’t mean a parcel has left the warehouse. That distinction matters when you reply.",
       points: [
         {
-          title: "Read the request",
-          body: "The agent recognises a delivery question and extracts the order number. If it’s missing, it drafts a follow-up.",
+          title: "Who’s asking?",
+          body: "Before sharing order details, your team needs to know the customer is entitled to see them. If there’s any doubt, a person takes over.",
         },
         {
-          title: "Check the order",
-          body: "A fixed rule checks that the sender’s address matches the order. If it doesn’t, your team takes over.",
+          title: "What’s confirmed?",
+          body: "The draft can say the parcel is on its way only once the carrier confirms collection.",
         },
         {
-          title: "Look up the shipment",
-          body: "The agent retrieves the latest carrier update via an API. If there’s no confirmed delivery date, it leaves the date out.",
-        },
-        {
-          title: "Prepare a reply",
-          body: "Your team sees the draft and its source together in the inbox. Only a team member has permission to send it.",
+          title: "What can we send?",
+          body: "Your team checks the reply against the record, edits it if needed and decides whether to send it.",
         },
       ],
     },
     solution: {
-      title: "You decide what the agent can do.",
+      title: "Check the facts before drafting",
       intro:
-        "I set separate permissions for reading, writing and publishing. An editorial agent can save a draft in WordPress while only your editors can publish it.",
+        "In the pilot, fixed rules check the sender and order status against fictional records. We decide together whether to use a language model or templates for the wording. If the records disagree, the workflow stops before drafting.",
     },
     deliverables: {
-      title: "What we build",
+      title: "What you get for your shop",
       items: [
         {
-          title: "AI inside your existing website",
-          body: "Summaries, writing help or classification as a feature of the site you already have. API keys stay on the server.",
+          title: "A focused test",
+          body: "We test one type of order status enquiry with fictional orders and one agreed data source.",
         },
         {
-          title: "Assistants grounded in your content",
-          body: "An assistant retrieves answers from your pages, documents and FAQ and cites the source. Anything not covered there goes to your team.",
+          title: "A review screen",
+          body: "Your team can see the record behind each draft. We agree who will handle cases that need a closer look.",
         },
         {
-          title: "AI agents with approval steps",
-          body: "Agents handle several steps on their own, such as looking up data and preparing a draft. Before any action that leaves the building, they wait for approval.",
-        },
-        {
-          title: "Workflow automation",
-          body: "Fixed flows between forms, inbox, spreadsheets and calendar. Plain rules wherever rules will do.",
-        },
-        {
-          title: "Inquiries as structured data",
-          body: "Incoming requests are read, split into fields and passed to your CRM, inbox or ticket system. Unclear cases go to a person.",
-        },
-        {
-          title: "AI in WordPress",
-          body: "Drafts for editors, answers to product questions, internal search across your content. For the platform itself, see our WordPress page.",
-        },
-        {
-          title: "Logging and cost limits",
-          body: "Traceable logs of AI calls without unnecessary personal data. Usage limits keep model costs within the agreed budget.",
+          title: "A test report",
+          body: "For each case, you can compare the expected reply with the actual result and see which corrections were needed.",
         },
       ],
     },
     useCases: {
-      title: "Typical use cases",
+      title: "How to assess the pilot",
       intro:
-        "Processes that work well as a pilot. We figure out which one fits you on the first call.",
+        "Compare the same requests with and without a draft. Use the calculator to explore your own assumptions.",
       items: [
+        { title: "Accuracy", body: "Does the record support every claim in the reply?" },
+        { title: "Privacy", body: "Are order details withheld if the sender is unknown?" },
         {
-          title: "Inquiry intake",
-          body: "The agent extracts the request, budget and deadline for your CRM and drafts a reply in your inbox.",
-        },
-        {
-          title: "Support assistant",
-          body: "Answers common questions from your manual and FAQ, cites the source and hands anything unclear to your team.",
-        },
-        {
-          title: "Editorial drafts",
-          body: "A short brief becomes a structured draft in WordPress, which an editor reviews and publishes.",
-        },
-        {
-          title: "Product questions in your shop",
-          body: "Customers ask about size, material or compatibility. The answer is based on your product data.",
-        },
-        {
-          title: "Internal search",
-          body: "Your team finds policies, templates and past answers by asking a question in plain language.",
-        },
-        {
-          title: "Document triage",
-          body: "Incoming PDFs and emails are recognised by type, named and attached to the right case.",
+          title: "Time",
+          body: "How long does the whole case take, including checks and corrections?",
         },
       ],
     },
     process: {
-      title: "Four steps to a working system",
+      title: "From one example to a decision",
       steps: [
+        { title: "Pick a case", body: "Describe a typical request without sharing customer data." },
         {
-          title: "Discover",
-          body: "We map the process as it runs today: who does what, which data moves where, and where errors happen.",
+          title: "Set limits",
+          body: "We agree on the test data, what replies may say and when a person must step in.",
         },
         {
-          title: "Design",
-          body: "We decide what runs automatically, where AI helps, where a person approves and which data the system may see.",
+          title: "Test variations",
+          body: "Your team tries everyday cases as well as incorrect order numbers and missing records.",
         },
         {
-          title: "Build",
-          body: "I test anonymised cases from your day-to-day work. What happens when an order number is wrong, an API returns nothing or two sources disagree?",
-        },
-        {
-          title: "Evaluate",
-          body: "Before launch we compare handling time, corrections and cost per request with your current process.",
+          title: "Review the results",
+          body: "Use the report to decide whether connecting your shop is worthwhile.",
         },
       ],
     },
     pricing: {
-      title: "Fixed price to build, usage-based model costs",
-      body: "There are no package prices for AI and automation work; processes and systems differ too much. We quote the build at a fixed price. On top of that, the model provider bills usage (tokens). We estimate those running costs in the quote based on the volume you expect.",
+      title: "A fixed-price quote for the pilot",
+      body: "Your written quote says whether we’ll test a language model and lists any model costs separately from the fixed pilot fee. You approve both before work begins. The pilot has no access to your live shop and sends no messages.",
       points: [
-        "Free 15-minute intro call",
-        "Goals and scope agreed in writing",
-        "Fixed-price quote including an estimate of running model costs",
-        "Work starts only after your written approval",
+        "One type of enquiry with fictional test cases",
+        "Agreed acceptance criteria",
+        "Documented results for each case",
+        "Work starts after your written approval",
       ],
     },
     proof: {
-      title: "Systems I’ve connected",
+      title: "Examples of my work",
       intro:
-        "The order workflow at lk media runs on fixed rules. Pfotenweb and FiveRP show the platforms I build on. These projects illustrate integration work without AI.",
+        "I build my own products and run an online shop. These projects show my work on order processing and online platforms. The support demo above is a separate simulation.",
       items: [
         {
-          client: "Our own customer pipeline",
-          body: "Our website packages run on an automation in production: Stripe checkout, an onboarding form with image upload, every order logged as an issue in GitHub, a status page with follow-up questions, and confirmation emails. If filing fails, the order reaches us by email. The pipeline runs on fixed rules, without AI.",
+          client: "Order processing at lk media",
+          body: "For our website packages, I use fixed rules to connect checkout, the project questionnaire and the status page.",
           href: routeFor("doctors", "de"),
           hrefLang: "de",
+          linkLabel: "View the website package",
         },
         {
           client: "Pfotenweb",
-          body: "A platform for animal-welfare groups: club website, animal profiles, an inbox for adoption inquiries and contracts in one place.",
+          body: "A platform for animal welfare organisations with animal profiles and a shared inbox for adoption enquiries.",
           href: "/cases/pfotenweb",
           hrefLang: "de",
         },
         {
           client: "FiveRP",
-          body: "A WordPress portal with a FiveM server list, guides and resources for players and server owners.",
+          body: "A WordPress portal with a server directory, guides and resources for the FiveM community.",
           href: "/cases/five-rp",
           hrefLang: "de",
         },
       ],
     },
     faq: {
-      title: "Questions about AI and automation",
+      title: "Questions about the pilot",
       items: [
         {
-          q: "Does every automation need AI?",
-          a: "No. Many processes are automated more reliably and more cheaply with fixed rules. We use AI when text has to be understood or written, for example free-form inquiries.",
+          q: "Does the demo use AI?",
+          a: "No. The simulation selects prewritten replies based on fictional orders. It runs in your browser without calling a model, accessing a shop or sending messages.",
         },
         {
-          q: "How do you handle data protection?",
-          a: "API keys live on the server only. The model receives only the data the task needs. You sign a data processing agreement with the model provider, and where the provider offers processing in the EU, we use it. Whether a provider is acceptable for your case is for you and your data protection officer to decide; we do not give legal advice.",
+          q: "Does a matching email address prove identity?",
+          a: "No. It’s a shortcut for this simulation. A live shop needs a reliable link between the customer and the order, such as a signed-in account that owns the order. An email address alone isn’t enough.",
         },
         {
-          q: "Can the AI get things wrong?",
-          a: "Yes. Language models can state wrong things convincingly. That is why a person reviews by default before anything reaches a customer, and assistants rely on your approved content and cite their source.",
+          q: "Which model would we use?",
+          a: "First we check what data a provider may process and how much it charges. If templates cover your needs, we can skip the model.",
         },
         {
-          q: "Which AI model do you use?",
-          a: "That depends on the task, your data protection requirements and cost. We connect the model so it can be swapped later.",
-        },
-        {
-          q: "What does it cost to run?",
-          a: "Model providers bill by usage, usually by the amount of text processed (tokens). The total depends on how often the system runs and how much text it handles. We estimate it in the quote and set usage limits.",
-        },
-        {
-          q: "Will it work with our existing software?",
-          a: "If your CRM, ticket system or shop offers an API or an import, usually yes. We check this in the first step, before you get a quote.",
-        },
-        {
-          q: "Where should we start?",
-          a: "With a process that happens often and whose result is easy to check. That becomes a pilot with a fixed scope. If it works, we build on it.",
+          q: "Could this work with my ticketing system?",
+          a: "We’d check the available interfaces and access permissions. Connecting to your live system is a separate decision.",
         },
       ],
     },
     cta: {
-      title: "Which process costs you the most time?",
-      body: "Tell us briefly what happens by hand today. You get an honest view on whether AI, simple automation or neither is worth it.",
-      formTitle: "Describe the process",
+      title: "Which question keeps landing in your inbox?",
+      body: "Tell me which shop platform you use and describe a typical case in your own words. Leave out customer names, order numbers and actual messages.",
+      formTitle: "Discuss a pilot",
       next: [
-        "I’ll reply personally by email",
-        "A free 15-minute call about your process",
-        "A fixed-price quote with estimated model costs",
-        "Work starts after your written approval",
+        "I’ll reply personally by email.",
+        "We’ll agree on a workflow to test.",
+        "You’ll receive a fixed-price quote for the agreed pilot.",
       ],
     },
   },

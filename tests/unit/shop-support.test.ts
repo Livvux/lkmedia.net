@@ -78,3 +78,34 @@ describe("checkSupport", () => {
     expect(repeat).not.toBe(first);
   });
 });
+
+describe("English shop support", () => {
+  for (const order of ["TEST-1042", "TEST-1043", "TEST-1044", "TEST-9999", ""]) {
+    it.each([mira, noah, lea, ""])(`checks ${order || "a missing number"} for %j`, (sender) => {
+      const result = checkSupport(order, sender, "en");
+      if (order === "TEST-1042" && sender === mira) {
+        expect(result).toStrictEqual({
+          kind: "draft",
+          source: "Shipping log · TEST-1042",
+          detail: expect.stringMatching(/carrier|courier|delivery/i),
+          reply: expect.stringContaining("A delivery date has not been confirmed."),
+        });
+      } else if (order === "TEST-1043" && sender === noah) {
+        expect(result).toStrictEqual({
+          kind: "draft",
+          source: "Order summary · TEST-1043",
+          detail: expect.stringMatching(/processing|dispatch/i),
+          reply: expect.stringContaining("We don’t have confirmation of dispatch yet."),
+        });
+      } else {
+        expect(result).toStrictEqual({
+          kind: "handoff",
+          reason:
+            order === "TEST-1044" && sender === lea
+              ? "The records disagree. Please review the order yourself."
+              : "We can’t reliably match this request to an order. Verify the customer’s identity and check the order record before replying.",
+        });
+      }
+    });
+  }
+});

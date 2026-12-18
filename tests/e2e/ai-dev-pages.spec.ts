@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const SITE = 'https://lkmedia.net';
 const pages = [
   { path: '/ki-automatisierung', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'KI-Automatisierung für Onlineshops.' },
-  { path: '/en/ai-automation', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'AI agents' },
+  { path: '/en/ai-automation', de: '/ki-automatisierung', en: '/en/ai-automation', service: 'ai', heading: 'AI automation for online shops.' },
   { path: '/webentwicklung', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Webentwicklung' },
   { path: '/en/web-development', de: '/webentwicklung', en: '/en/web-development', service: 'development', heading: 'Custom web development' },
 ] as const;
