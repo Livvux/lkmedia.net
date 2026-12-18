@@ -41,6 +41,18 @@ test('phone visitors can book a first call from the hero and still see the refer
   await expect(page.locator('input[name=source]')).toHaveValue('/fahrschule-webdesign');
 });
 
+test('the driving school reference opens an enquiry for the driving school package', async ({ page }) => {
+  await page.goto('/cases/patricks-fahrschule');
+  const links = page.locator('main a', { hasText: 'Projekt anfragen' });
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) {
+    await expect(link).toHaveAttribute('href', '/kontakt?service=fahrschulweb#anfrage');
+  }
+  await links.first().click();
+  await expect(page.locator('select[name=service]')).toHaveValue('fahrschulweb');
+  await expect(page.locator('#anfrage h2')).toHaveText('Frage zum Fahrschul-Paket');
+});
+
 test('Mehrsprachigkeit ist überall als Extra beschrieben', async ({ page }) => {
   await page.goto('/fahrschule-webdesign');
   const kachel = page.locator('h3', { hasText: 'Mehrsprachig' }).locator('..');
