@@ -87,7 +87,7 @@ Bei 375 × 667 lag der Referenzlink schon vorher unter dem ersten Bildschirm (74
 ## Empfehlungen (nach Beleg und Aufwand)
 
 1. **Erstgespräch im Hero anbieten.** Das ist umgesetzt. Beleg: die Messung oben. Aufwand: eine Zeile und ein Test.
-2. **Referenzseite: Anfrage nicht als SEO vorbelegen.** `serviceBySlug['patricks-fahrschule'] = 'seo'` in `src/pages/cases/[slug].astro` führt mit „Projekt anfragen“ zu `/kontakt?service=seo#anfrage`. Eine Zeile auf `fahrschulweb`. Damit ändert sich aber, wie Anfragen von dieser Seite im Anfrage-Speicher kategorisiert werden. Das braucht deshalb eine Freigabe. Die Seite hatte im Zeitraum 11 Impressionen. Im lokalen Build geprüft: Eine Anfrage von dort wird als `source=/kontakt`, `service=seo` gespeichert, weil `/cases/…` nicht zu den bekannten Quellen in `src/lib/lead-source.ts` gehört.
+2. **Referenzseite: Anfrage nicht als SEO vorbelegen.** `serviceBySlug['patricks-fahrschule'] = 'seo'` in `src/pages/cases/[slug].astro` führt mit „Projekt anfragen“ zu `/kontakt?service=seo#anfrage`. Eine Zeile auf `fahrschulweb`. Damit ändert sich aber, wie Anfragen von dieser Seite im Anfrage-Speicher kategorisiert werden. Die Seite hatte im Zeitraum 11 Impressionen. Am 18.12.2026 freigegeben und im Branch umgesetzt: Beide Buttons öffnen jetzt `/kontakt?service=fahrschulweb#anfrage`. Als `source` bleibt `/kontakt` gespeichert, weil `/cases/…` nicht zu den bekannten Quellen in `src/lib/lead-source.ts` gehört. Das bleibt unverändert, denn eine neue Quelle wäre eine Tracking-Änderung.
 3. **Schluss-CTA ohne Ranking-Anklang.** „…wo Ihre Fahrschule bei Google steht – und was nötig ist, um nach oben zu kommen“ beschreibt das Gespräch als SEO-Check, nicht als Website-Bedarf. Es liegt außerdem nah an einem Rankingversprechen. Eine Zeile Text. Der Beleg ist nur der Text selbst, Daten zur Wirkung gibt es keine.
 
 Ebenfalls gefunden, aber nicht empfohlen: Die Case-Karte in der Seitenmitte führt zu `/case-study-patricks-fahrschule-local-seo`, der Hero dagegen zu `/cases/patricks-fahrschule`.
@@ -96,7 +96,8 @@ Ebenfalls gefunden, aber nicht empfohlen: Die Case-Karte in der Seitenmitte füh
 
 - Änderung: `src/pages/fahrschule-webdesign/index.astro`, ein zusätzlicher Link „Kostenloses Erstgespräch buchen (15 Min.)“ auf `/kontakt#termin`. „Kostenlos“ und „15 Minuten“ stehen so schon auf `/kontakt`.
 - Test: `tests/e2e/fahrschule.spec.ts`. Bei 390 × 844 sind der Link und der Referenzlink im ersten Bildschirm. Der Klick führt zu `#termin` mit sichtbarem „Call buchen“ und `source=/fahrschule-webdesign`.
-- Rückbau: `git revert` des Commits.
+- Zweite Änderung: `src/pages/cases/[slug].astro`, die Referenz Patricks Fahrschule belegt die Anfrage mit `fahrschulweb` statt `seo` vor. Test im selben Spec: Beide Buttons zeigen dorthin, das Formular steht auf „Fahrschul-Paket“.
+- Rückbau: `git revert` des jeweiligen Commits, beide sind unabhängig.
 - Kein Eingriff in Messung: Der Link fällt unter die bestehende Regel `contact_click`/`appointment` für `/kontakt#termin`.
 
 ## 28-Tage-Messplan ab Veröffentlichung
@@ -105,7 +106,7 @@ Tag 0 ist das Deploy-Datum. Es steht noch nicht fest und muss beim Merge notiert
 
 | Kennzahl | Quelle | Vorgehen |
 |---|---|---|
-| **Qualifizierte Anfragen** (Fahrschule mit konkretem Website-Bedarf) | Anfrage-Mails mit ID, `node src/lib/leads/cli.ts list <von> <bis>`, direkte Mails | Jede Anfrage im Zeitraum lesen, nicht vorab nach Quelle oder Leistung filtern. Eine Fahrschule kann als `unknown` (Terminlink), `package` (Menü), `seo` (Referenzseite), `fahrschulweb` (Paket) oder per Direktmail ankommen. Nach der obigen Definition zählen. `quality=yes` aus dem Repo getrennt berichten, weil es zusätzlich Budget und einen vereinbarten nächsten Schritt verlangt. |
+| **Qualifizierte Anfragen** (Fahrschule mit konkretem Website-Bedarf) | Anfrage-Mails mit ID, `node src/lib/leads/cli.ts list <von> <bis>`, direkte Mails | Jede Anfrage im Zeitraum lesen, nicht vorab nach Quelle oder Leistung filtern. Eine Fahrschule kann als `unknown` (Terminlink), `package` (Menü), `fahrschulweb` (Paket oder Referenzseite, Letztere mit `source=/kontakt`) oder per Direktmail ankommen. Nach der obigen Definition zählen. `quality=yes` aus dem Repo getrennt berichten, weil es zusätzlich Budget und einen vereinbarten nächsten Schritt verlangt. |
 | **Gebuchte Erstgespräche** von Fahrschulen | Buchungsliste in Cal.com | Jede Buchung einer Fahrschule mit `add appointment <Tag> fahrschulweb <Herkunft>` erfassen. `meeting=yes` erst nach dem geführten Gespräch setzen. Das bedeutet „stattgefunden“, nicht „gebucht“. |
 | Klicks auf Terminlinks | Umami `contact_click`/`appointment`, Seite `/fahrschule-webdesign` | Nur Hilfsgröße. Der neue Link erhöht die Klicks schon durch sein Dasein, und ein Klick ist keine Buchung. Die Klicks lassen sich nicht nach Link trennen. |
 | Paket-Klicks als Gegenprobe | Umami `pricing_click`/`checkout_click` für `fahrschulweb` | Prüfen, ob der zusätzliche Link Paket-Klicks verdrängt. |
