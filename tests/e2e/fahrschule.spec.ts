@@ -29,6 +29,18 @@ test('package section is reachable from the hero and links to checkout and AGB',
   await expect(preis.getByRole('link', { name: /AGB/ })).toHaveAttribute('href', '/fahrschule-webdesign/agb');
 });
 
+test('phone visitors can book a first call from the hero and still see the reference', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fahrschule-webdesign');
+  const booking = page.locator('.hero').getByRole('link', { name: /Erstgespräch buchen/ });
+  await expect(booking).toBeInViewport();
+  await expect(page.locator('.hero figcaption a[href="/cases/patricks-fahrschule"]')).toBeInViewport();
+  await booking.click();
+  await expect(page).toHaveURL(/\/kontakt#termin$/);
+  await expect(page.locator('#termin [data-contact-calendar]')).toBeInViewport();
+  await expect(page.locator('input[name=source]')).toHaveValue('/fahrschule-webdesign');
+});
+
 test('Mehrsprachigkeit ist überall als Extra beschrieben', async ({ page }) => {
   await page.goto('/fahrschule-webdesign');
   const kachel = page.locator('h3', { hasText: 'Mehrsprachig' }).locator('..');
